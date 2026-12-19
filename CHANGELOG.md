@@ -7,3 +7,5 @@
 - **alpha.6** verbetert meldingen en PDF-uitvoer, actualiseert methodiek, privacy en disclaimer en voegt reproduceerbare tests toe.
 
 Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
+
+- **alpha.7** berekent vermeden aircostroom, koelstroom en netto koelvoordeel automatisch. Eigen waarden blijven mogelijk.

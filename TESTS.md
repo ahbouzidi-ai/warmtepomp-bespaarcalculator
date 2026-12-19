@@ -12,3 +12,7 @@ Op 19 december 2026 uitgevoerd op Linux met Chromium 156.0.8078.79. Start vanuit
 | JavaScript | Geen ongehanteerde paginafouten tijdens de test |
 
 De controles dekken niet alle combinaties. Firefox, Safari, fysieke telefoons, daadwerkelijke Umami-ontvangst en de juridische of installatietechnische juistheid zijn niet onafhankelijk getest. De woningfactoren zijn niet gekalibreerd op gemeten verbruik.
+
+## Alpha.7
+
+126 controles geslaagd in Chromium 156, inclusief 16 nieuwe controles voor koeling met en zonder airco, drie rendementen, eigen waarden, validatie, stroomtarief, PV en terugkeer naar de oorspronkelijke NCW. Ook de vier schermbreedtes, PDF en gesimuleerde statistieken zijn opnieuw getest.

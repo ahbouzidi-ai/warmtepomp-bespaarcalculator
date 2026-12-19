@@ -432,7 +432,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · versie 3.0-alpha.6 / 19-12-2026</small
+        >NEDERLAND · ontwikkelversie 3.0-alpha.7 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -736,6 +736,28 @@
       ];
       const fields = [
         [
+          "coolDemand",
+          "Koelbehoefte (kWh koude/jaar)",
+          0,
+          "n",
+          "Laat 0 staan als u niet koelt. Voorbeeld: 2 kW koelvermogen × 500 vollasturen = 1.000 kWh koude. Gebruik geen stroomverbruik.",
+        ],
+        [
+          "coolMode",
+          "Wat zou u zonder warmtepomp doen?",
+          "Niet koelen",
+          "select",
+          "Alleen bij aircogebruik vervallen stroomkosten. Eigen bedragen bij de techniek hebben altijd voorrang.",
+          ["Niet koelen", "Airco gebruiken"],
+        ],
+        [
+          "acSeer",
+          "Koelrendement airco (SEER)",
+          5,
+          "n",
+          "Voorbeeldwaarde. Gebruik de SEER van het energielabel.",
+        ],
+        [
           "home",
           "Woningtype (optioneel)",
           "Onbekend",
@@ -864,18 +886,19 @@
         ["sub", "Exact ISDE-bedrag volgens meldcode (€)"],
         ["verified", "Overige ISDE-voorwaarden gecontroleerd (0/1)"],
         ["aux", "Hulpstroom (kWh/jaar)"],
-        ["cool", "Koelstroom (kWh/jaar)"],
+        ["cool", "Eigen koelstroom (kWh/jaar)"],
         ["airco", "Vermeden aanschaf airco nu (€)"],
-        ["coolValue", "Werkelijk vermeden koelkosten (€/jaar)"],
+        ["coolValue", "Eigen vermeden aircokosten (€/jaar)"],
         ["grid", "Extra vaste stroomkosten (€/jaar)"],
         ["extras", "Extra PV/batterij/EMS investering (€)"],
         ["extraReplace", "Vervanging extra apparatuur (€)"],
         ["extraLife", "Levensduur extra apparatuur (jaar)"],
         ["sourceReplace", "Vervanging bron (€)"],
         ["sourceLife", "Levensduur bron (jaar)"],
+        ["seer", "Koelrendement warmtepomp (SEER)"],
         ["expCost", "Meerkosten uitbreiding (€; leeg = automatisch)"],
       ];
-      const more = [1000, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 15, 0, 50, 0];
+      const more = [1000, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 15, 0, 50, 0, 0];
       const hints = {
         area: "Gebruik het woonoppervlak uit uw koopakte, BAG of woninggegevens, zonder eventuele toekomstige uitbreiding.",
         gj: "Zoek op de jaarafrekening van uw warmteleverancier naar het totale warmteverbruik in GJ over twaalf maanden. Gebruik niet het maandelijkse voorschot.",
@@ -994,6 +1017,7 @@
             ],
             [],
           ],
+          ["Koeling", ["coolDemand", "coolMode", "acSeer"], []],
           ["Toekomstige uitbreiding", [], ["extra", "extraHeat", "extraYear"]],
           [
             "Rekenperiode en prijsontwikkeling",
@@ -1027,7 +1051,7 @@
           [
             "Rendement en jaarlijks onderhoud",
             ["cop", "water", "maint"],
-            ["aux", "cool", "airco", "coolValue", "grid"],
+            ["aux", "seer", "cool", "airco", "coolValue", "grid"],
           ],
           [
             "Levensduur en vervanging",
@@ -1068,7 +1092,7 @@
             m,
             o,
             (k) => field(...fields.find((f) => f[0] === k)),
-            j >= 3 && t !== "Financiering",
+            j >= 4 && t !== "Financiering",
           );
           return t === "Toekomstige uitbreiding"
             ? html.replace(
@@ -1097,13 +1121,17 @@
                   return field(
                     i + "_" + k,
                     sf[j][1],
-                    [...defaults[i], ...more][j],
+                    k === "seer" ? [4, 12, 5][i] : [...defaults[i], ...more][j],
                     j < 7 ? "n" : "a",
-                    k === "airco"
-                      ? "Alleen bij een werkelijk vervallen aankoop. Tel aanschaf niet ook als jaarlijkse besparing. Vul koelstroom apart in."
-                      : k === "expCost"
-                        ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
-                        : "",
+                    k === "seer"
+                      ? "Rekenaanname voor kWh koude per kWh stroom. Bodem veronderstelt passieve koeling. Controleer uw installatie."
+                      : ["cool", "coolValue"].includes(k)
+                        ? "Leeg = automatisch. Een eigen waarde, ook 0, vervangt de berekening."
+                        : k === "airco"
+                          ? "Alleen bij een werkelijk vervallen aankoop. Tel aanschaf niet ook als jaarlijkse besparing."
+                          : k === "expCost"
+                            ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
+                            : "",
                     [],
                     optional,
                   );
@@ -1321,6 +1349,19 @@
           (el(i + "_smart").checked ? r.smart : 0)
         );
       }
+      function powerCost(kwh, price) {
+        const direct = Math.min(kwh, v("pv")),
+          bat = Math.min(kwh - direct, v("battery"));
+        return (
+          (kwh - direct - bat) * price * (1 - v("ems") / 100) +
+          (direct + bat / (v("batteryEff") / 100)) * v("feed")
+        );
+      }
+      function automaticAirco() {
+        return el("coolMode").value === "Airco gebruiken"
+          ? v("coolDemand") / v("acSeer")
+          : 0;
+      }
       function model(i, sc = 0, override = {}) {
         let N = Math.round(v("term")),
           h = v(gasMode() ? "gasPrice" : "heatPrice") * (1 + sc * 0.15),
@@ -1366,14 +1407,19 @@
         for (let y = 1; y <= N; y++) {
           let expanded = y >= v("extraYear"),
             q = base + (expanded ? v("extra") * v("extraHeat") : 0),
-            kwh = (q - tap) / cop + tap / wc + val(i, "aux") + val(i, "cool"),
-            direct = Math.min(kwh, v("pv")),
-            bat = Math.min(kwh - direct, v("battery")),
-            grid = kwh - direct - bat,
-            electricity =
-              (grid * p * (1 - v("ems") / 100) +
-                (direct + bat / (v("batteryEff") / 100)) * v("feed")) *
-              Math.pow(1 + v("powerGrowth") / 100, y - 1),
+            heating = (q - tap) / cop + tap / wc + val(i, "aux"),
+            cool =
+              el(i + "_cool").value.trim() === ""
+                ? v("coolDemand") / val(i, "seer")
+                : val(i, "cool"),
+            kwh = heating + cool,
+            growth = Math.pow(1 + v("powerGrowth") / 100, y - 1),
+            electricity = powerCost(kwh, p) * growth,
+            avoided =
+              el(i + "_coolValue").value.trim() === ""
+                ? automaticAirco() * p * growth
+                : val(i, "coolValue") *
+                  Math.pow(1 + v("inflation") / 100, y - 1),
             heat = electricMode()
               ? (q / unitHeat()) *
                 p *
@@ -1381,7 +1427,7 @@
               : ((q / unitHeat()) * h + fixed) *
                 Math.pow(1 + v("heatGrowth") / 100, y - 1),
             maint =
-              (val(i, "maint") + val(i, "grid") - val(i, "coolValue")) *
+              (val(i, "maint") + val(i, "grid")) *
               Math.pow(1 + v("inflation") / 100, y - 1),
             replacement = 0;
           for (let [life, cost] of [
@@ -1394,7 +1440,7 @@
           if (expanded && y === v("extraYear") && y > 1 && v("extra") > 0)
             replacement += expansionCost(i) * (1 - sc * 0.1);
           replacement *= Math.pow(1 + v("inflation") / 100, y - 1);
-          let op = electricity + maint,
+          let op = electricity + maint - avoided,
             debt = 0;
           for (let m = 0; m < 12 && (y - 1) * 12 + m < months; m++) {
             let due = Math.min(pay, balance * (1 + r));
@@ -1409,7 +1455,17 @@
           baseline += heat;
           npv += delta / Math.pow(1 + v("discount") / 100, y);
           fnpv += (delta - debt) / Math.pow(1 + v("discount") / 100, y);
-          if (y === 1) first = { heat, kwh, electricity, op, debt };
+          if (y === 1)
+            first = {
+              cool,
+              avoided,
+              coolingCost: electricity - powerCost(heating, p),
+              heat,
+              kwh,
+              electricity,
+              op,
+              debt,
+            };
         }
         ftco += balance;
         financed[N] -= balance;
@@ -1467,6 +1523,8 @@
           )
             return "Negatieve invoer niet toegestaan: " + k;
         }
+        if (!el("acSeer").disabled && v("acSeer") <= 0)
+          return "Vul een positief koelrendement in voor de airco.";
         if (v("area") <= 0) return "Vul een positief woonoppervlak in.";
         if (gasMode() && (!(v("eff") > 0) || v("eff") > 100))
           return "Kies een ketelrendement boven 0 en maximaal 100%.";
@@ -1495,6 +1553,8 @@
           return "Controleer percentages, looptijden, tapwater en deelnemers.";
         for (let i = 0; i < 3; i++) {
           if (!el("pick" + i).checked) continue;
+          if (val(i, "seer") <= 0)
+            return "Vul een positief koelrendement in voor de warmtepomp.";
           const kw = el(i + "_kw").value.trim();
           if (kw !== "" && (parseNumeric(kw) < 1 || parseNumeric(kw) > 70))
             return "Subsidiabel vermogen moet tussen 1 en 70 kW liggen.";
@@ -1579,6 +1639,21 @@
         }
 
         updateOrigins();
+        const useAirco = el("coolMode").value === "Airco gebruiken";
+        el("acSeer").disabled = !useAirco;
+        el("acSeer").closest("label").hidden = !useAirco;
+        for (let i = 0; i < 3; i++) {
+          for (const [key, value] of [
+            ["cool", v("coolDemand") / val(i, "seer")],
+            ["coolValue", automaticAirco() * v("power")],
+          ]) {
+            const id = i + "_" + key;
+            el(id).placeholder = Number.isFinite(value) ? fmt(value) : "—";
+            if (el(id).value === "")
+              el("origin_" + id).textContent = "Automatisch berekend";
+          }
+        }
+
         const extraKwh = v("extra") * v("extraHeat"),
           extraGj = extraKwh * 0.0036;
         const demandFmt = (n) =>
@@ -1637,7 +1712,16 @@
           ],
           [
             "Vermeden koelkosten jaar 1 vóór koelstroom",
-            (x) => euro(val(chosen[a.indexOf(x)], "coolValue")),
+            (x) => euro(x.first.avoided),
+          ],
+          ["Koelstroom warmtepomp jaar 1", (x) => fmt(x.first.cool) + " kWh"],
+          [
+            "Extra stroomkosten koeling jaar 1",
+            (x) => euro(x.first.coolingCost),
+          ],
+          [
+            "Netto koelvoordeel jaar 1 (al verrekend)",
+            (x) => euro(x.first.avoided - x.first.coolingCost),
           ],
           ["Netto investering na subsidie", (x) => euro(x.net)],
           ["Stroomverbruik jaar 1", (x) => fmt(x.first.kwh) + " kWh"],

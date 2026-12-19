@@ -16,7 +16,7 @@ Tapwater (aanname 8 GJ) plus m² × 24,92/150 GJ × woningfactor × labelfactor.
 ## Investering en exploitatie
 Bruto investering omvat installatie, bron, afkoppeling, overige werkzaamheden, vergunning en aanvullende apparatuur. Collectieve korting geldt voor installatie bij meerdere deelnemers; gedeelde bodembron wordt gelijk verdeeld. Netto investering = het maximum van nul en bruto minus subsidie, waarbij de netto investering niet negatief kan worden. Jaarlijkse exploitatie omvat stroom, onderhoud, extra vaste stroomkosten en eventueel werkelijk vermeden koelkosten. Vervangingen worden op de ingevoerde levensduur geboekt, behalve op het laatste rekenjaar.
 
-Vermeden airco-aanschaf verhoogt de kasstroom op tijdstip nul en verlaagt de vergelijkingskosten. De lening blijft gebaseerd op de netto warmtepompinvestering. Jaarlijks vervallen koelkosten volgen de inflatie. Extra koelstroom telt mee bij de stroomvraag. Vergelijk alleen gelijkwaardig comfort en vermijd dubbeltelling.
+Vermeden airco-aanschaf verhoogt de kasstroom op tijdstip nul en verlaagt de vergelijkingskosten. De lening blijft gebaseerd op de netto warmtepompinvestering. Handmatig ingevoerde jaarlijkse koelkosten volgen de inflatie. Extra koelstroom telt mee bij de stroomvraag. Vergelijk alleen gelijkwaardig comfort en vermijd dubbeltelling.
 
 ## ISDE
 [RVO wijzigingen 2027](https://www.rvo.nl/subsidies-financiering/isde/isde-wat-wijzigt-er-2027) bevestigt voor lucht-water € 120/kW, € 250 A+++ en € 200 voor geschikte slimme aansturing. De A+++-bonus voor bodem blijft € 225. Het bestand isde.js bevat de parameters voor 2026 en 2027. De automatische vermogensschatting gebruikt ruimtewarmte gedeeld door 1800 vollasturen, afgerond naar boven en begrensd op 2–70 kW. Dit is geen warmteverliesberekening. Exact ingevoerd meldcodebedrag heeft voorrang. De huidige code gebruikt bouwjaar vóór 2019 of vergunningsaanvraag vóór 1 juli 2018 als indicatieve toets; dit is geen volledige wettelijke toets. Bij onbekende overige voorwaarden kan een voorwaardelijke subsidie worden meegerekend. PVT wordt naar het type warmtepomp behandeld. De parameters en bonussen zijn nog niet onafhankelijk gevalideerd; controleer altijd de officiële meldcode en voorwaarden.
@@ -40,3 +40,11 @@ De huidige versie heeft geen volledige onafhankelijke financiële, technische of
 
 ## Bevestiging contracttarieven
 Vattenfall CW4 contractoverzicht van 17 december 2026 bevestigt inclusief btw: 2026 € 40,970600/GJ en € 487,28/jaar vast; 2027 € 56,499982/GJ en € 503,36/jaar vast (gebruiksonafhankelijk, meting en afleverset). Alleen tarieven overgenomen; het persoonlijke document is niet gepubliceerd. Afkoppelkosten staan niet in dit overzicht.
+
+## Automatisch koelvoordeel vanaf alpha.7
+
+Geef de nuttige koude in kWh per jaar op, standaard nul. Deel deze door het seizoensrendement voor de stroomvraag. De voorbeeldrendementen zijn 5 voor airco, 4 voor lucht-water, 12 voor passieve bodemkoeling en 5 voor PVT. Dit zijn instelbare scenarioaannames. Controleer of de installatie daadwerkelijk kan koelen en gebruik gegevens van uw leverancier.
+
+Bij de keuze **Airco gebruiken** volgt de vermeden aircostroom de netprijs inclusief scenario en jaarlijkse stroomprijsontwikkeling. De meerkosten van warmtepompkoeling zijn het verschil tussen de stroomrekening met en zonder koeling, inclusief PV, batterij en EMS. Het netto verschil zit al in de exploitatie en werkt door in kasstromen, NCW en terugverdientijd. Het kan negatief zijn.
+
+Een eigen jaarlijkse vergoeding volgt de inflatie. Een eigen stroomverbruik of vergoeding vervangt alleen de bijbehorende automatische waarde, ook bij nul. Maak het veld leeg om weer automatisch te rekenen. Een vervallen aankoop blijft een afzonderlijk offertebedrag bij aanvang.
