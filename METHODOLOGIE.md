@@ -41,10 +41,20 @@ De huidige versie heeft geen volledige onafhankelijke financiële, technische of
 ## Bevestiging contracttarieven
 Vattenfall CW4 contractoverzicht van 17 december 2026 bevestigt inclusief btw: 2026 € 40,970600/GJ en € 487,28/jaar vast; 2027 € 56,499982/GJ en € 503,36/jaar vast (gebruiksonafhankelijk, meting en afleverset). Alleen tarieven overgenomen; het persoonlijke document is niet gepubliceerd. Afkoppelkosten staan niet in dit overzicht.
 
-## Automatisch koelvoordeel vanaf alpha.7
+## Koeling vanaf alpha.8
 
-Geef de nuttige koude in kWh per jaar op, standaard nul. Deel deze door het seizoensrendement voor de stroomvraag. De voorbeeldrendementen zijn 5 voor airco, 4 voor lucht-water, 12 voor passieve bodemkoeling en 5 voor PVT. Dit zijn instelbare scenarioaannames. Controleer of de installatie daadwerkelijk kan koelen en gebruik gegevens van uw leverancier.
+Geen behoefte rekent zonder koeling. Extra comfort rekent alleen de extra stroom. Bij een bestaande airco vervalt geen aanschaf. Bij een nieuwe airco telt de vermeden aankoop nu mee, buiten de lening. Controleer of de warmtepomp werkelijk gelijkwaardig koelt. Zet kosten die blijven bestaan op nul in de velden voor vermeden kosten.
 
-Bij de keuze **Airco gebruiken** volgt de vermeden aircostroom de netprijs inclusief scenario en jaarlijkse stroomprijsontwikkeling. De meerkosten van warmtepompkoeling zijn het verschil tussen de stroomrekening met en zonder koeling, inclusief PV, batterij en EMS. Het netto verschil zit al in de exploitatie en werkt door in kasstromen, NCW en terugverdientijd. Het kan negatief zijn.
+### Uitgangspunten op 19 december 2026
 
-Een eigen jaarlijkse vergoeding volgt de inflatie. Een eigen stroomverbruik of vergoeding vervangt alleen de bijbehorende automatische waarde, ook bij nul. Maak het veld leeg om weer automatisch te rekenen. Een vervallen aankoop blijft een afzonderlijk offertebedrag bij aanvang.
+- [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/airco-en-ventilatoren/) geeft voor één kamer 80 kWh stroom per 110 gebruiksuren en een levensduur van 12 tot 15 jaar. Bij een aangenomen SEER van 5 komt dit neer op 400 kWh koude. Het voorbeeld gebruikt 15 jaar en bij een bestaand toestel een geschatte resterende 8 jaar.
+- [Aircobrabant](https://aircobrabant.nl/) vermeldt € 2.100 inclusief btw en standaardmontage voor een Daikin Sensira van 3,5 kW. Voor vervanging gebruiken we dezelfde prijs als afzonderlijk aanpasbare aanname.
+- [Aircoplan](https://aircoplan.nl/onderhoud/) noemt € 11,98 per maand inclusief btw voor Brons met jaarlijkse onderhoudsbeurt. Dat is € 143,76 per jaar. Deze commerciële prijsvoorbeelden zijn geen landelijke gemiddelden. Controleer uw offerte, aantal kamers en contract.
+
+### Berekening
+
+Lege koelbehoefte gebruikt 400 × huidig woonoppervlak / 150 × typefactor × labelfactor, afgerond op hele kWh koude. Onbekend telt als 1. Appartement tot vrijstaand gebruiken 0,9 / 0,95 / 1,05 / 1,1 / 1,15 in schermvolgorde. A++++ tot G gebruiken 0,85 / 0,85 / 0,9 / 0,9 / 0,95 / 0,98 / 1 / 1,03 / 1,06 / 1,09 / 1,12. Dit zijn ongetoetste correcties. Zonwering, glas, ventilatie en gebruik kunnen meer invloed hebben. Gebruik bij voorkeur de werkelijke koelvraag. Een eigen waarde, ook nul, vervangt de schatting.
+
+Stroom is koude gedeeld door koelrendement. De voorbeeldrendementen zijn 5 voor airco, 4 voor lucht-water, 12 voor passieve bodemkoeling en 5 voor PVT. Vermeden aircostroom volgt de netprijs. Extra koelstroom kost het verschil tussen de stroomrekening met en zonder koeling, inclusief PV, batterij en EMS. Het netto jaarvoordeel omvat ook vermeden onderhoud. Een handmatig jaarbedrag per techniek vervangt alleen de vermeden stroomkosten. Dat bedrag, onderhoud en vervanging volgen de inflatie.
+
+De eerste vermeden vervanging valt na de levensduur of resterende levensduur. Daarna herhaalt deze zich per volledige levensduur, behalve in het slotjaar. De bedragen zijn verwerkt in kasstromen, totale kosten en NCW. De tabel toont de som van vervangingen zonder discontering. Bij herstel uit alpha.7 wordt aircogebruik zonder ingevulde positieve aanschaf als bestaande airco geïnterpreteerd. Controleer die keuze en de bedragen. Eerder niet opgegeven onderhoud en vervanging blijven bij oude aircovergelijkingen op nul.

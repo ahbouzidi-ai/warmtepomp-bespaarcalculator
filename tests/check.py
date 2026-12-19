@@ -68,11 +68,31 @@ with sync_playwright() as pw:
     set('0_sub',1234);eq(subsidy(0),1234);
     set('build',2020);eq(subsidy(0),0);set('build',2018);
     set('loan',60);set('term',5);set('loanYears',10);
-    const dry=model(0);
+    set('inflation',0);const dry=model(0);
+    eq(dry.first.cool,0);
+    set('coolMode',coolingModes[1]);
+    eq(demandCooling(),400);eq(model(0).airco,2100);
+    eq(model(1).first.savedMaintenance,143.76);
+    eq(model(0).first.avoided,16.8);
+    eq(model(0).loan,dry.loan);
+    set('area',75);eq(demandCooling(),200);
+    set('home','Appartement');eq(demandCooling(),180);
+    set('energyLabel','A');eq(demandCooling(),171);
+    set('home','Onbekend');set('energyLabel','Onbekend');set('area',150);
+    set('coolDemand',2);eq(model(0).first.cool,.5);
+    eq(el('coolNote').textContent.includes('kW?'),true);
+    eq(euro(-.02),euro(0));
+    set('coolDemand','');set('inflation',0);set('acLife',2);
+    eq(model(0).acReplacements,4200);
+    set('coolMode',coolingModes[2]);set('acLeft',1);
+    eq(model(0).airco,0);eq(model(0).acReplacements,4200);
+    set('acLeft',3);eq(!!validate(),true);
+    set('acLeft',2);set('acLife',15);set('acReplace',0);set('acMaint',0);
+    set('coolMode',coolingModes[3]);eq(model(0).first.savedMaintenance,0);
     set('coolDemand',1200);
     eq(model(0).first.avoided,0);
     eq(model(0).first.op-dry.first.op,63);
-    set('coolMode','Airco gebruiken');
+    set('coolMode',coolingModes[2]);
     eq(model(0).first.avoided,50.4);
     eq(model(0).first.op-dry.first.op,12.6);
     eq(model(1).first.cool,100);
@@ -90,7 +110,7 @@ with sync_playwright() as pw:
     eq(model(0).first.cool,300);
     set('pv',0);set('power',.21);set('coolDemand',0);
     eq(model(0).npv,dry.npv);
-    const before=model(0);set('0_airco',2400);
+    set('coolMode',coolingModes[1]);set('acPrice',0);const before=model(0);set('0_airco',2400);
     eq(model(0).loan,before.loan);eq(model(0).npv-before.npv,2400);
     eq(model(0).fnpv-before.fnpv,2400);
     set('0_coolValue',100);set('0_cool',200);
@@ -110,6 +130,14 @@ with sync_playwright() as pw:
     save();set('kind','Aardgas');set('0_airco',0);load();
     eq(el('kind').value,'Elektrisch');eq(val(0,'airco'),2400);
     eq(validate(),'');
+    eq(mode(),1);eq(model(0).airco,2400);
+    const key='warmtepomp-landelijk-v30',stored=localStorage.getItem(key);
+    localStorage.setItem(key,JSON.stringify({coolMode:'Airco gebruiken',coolDemand:'2', '0_airco':'','0_cool':'','0_coolValue':''}));
+    load();eq(mode(),2);eq(model(0).airco,0);eq(demandCooling(),2);
+    eq(model(0).first.savedMaintenance,0);eq(coolingEuro(-.021).includes('0,02'),true);
+    set('coolMode',coolingModes[1]);eq(model(0).airco,2100);
+    set('coolMode',coolingModes[0]);eq(model(0).first.cool,0);
+    localStorage.setItem(key,stored);load();
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -117,6 +145,7 @@ with sync_playwright() as pw:
         p.evaluate('window.scrollTo(0,0)')
         p.screenshot(path=str(Path(gettempdir())/f'landelijk-{w}.png'))
         assert p.evaluate('document.documentElement.scrollWidth') == w
+        p.locator('#coolMode').locator('xpath=ancestor::fieldset').screenshot(path=str(Path(gettempdir())/f'cool-{w}.png'))
         p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))
     p.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=false)")
     from subprocess import check_output

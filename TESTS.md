@@ -16,3 +16,7 @@ De controles dekken niet alle combinaties. Firefox, Safari, fysieke telefoons, d
 ## Alpha.7
 
 126 controles geslaagd in Chromium 156, inclusief 16 nieuwe controles voor koeling met en zonder airco, drie rendementen, eigen waarden, validatie, stroomtarief, PV en terugkeer naar de oorspronkelijke NCW. Ook de vier schermbreedtes, PDF en gesimuleerde statistieken zijn opnieuw getest.
+
+## Alpha.8
+
+Op 19 december 2026 slaagden 152 controles in Chromium 156. De nieuwe gevallen omvatten vier situaties, woningschatting, 2 kWh invoer, afronding, levensduur, vervangingen, financiering en herstel uit alpha.7. De test controleert ook PDF, statistieken en pagina-overloop bij 320, 390, 768 en 1440 pixels. De mobiele koelsectie is visueel bekeken. Er is geen onafhankelijke validatie van de woningschatting.

@@ -9,3 +9,5 @@
 Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
 
 - **alpha.7** berekent vermeden aircostroom, koelstroom en netto koelvoordeel automatisch. Eigen waarden blijven mogelijk.
+
+- **alpha.8** biedt vier koelsituaties, schat de koelvraag, verwerkt aanschaf, onderhoud en vervanging en voorkomt negatieve nulbedragen.
