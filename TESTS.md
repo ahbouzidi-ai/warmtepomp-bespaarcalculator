@@ -20,3 +20,18 @@ De controles dekken niet alle combinaties. Firefox, Safari, fysieke telefoons, d
 ## Alpha.8
 
 Op 19 december 2026 slaagden 152 controles in Chromium 156. De nieuwe gevallen omvatten vier situaties, woningschatting, 2 kWh invoer, afronding, levensduur, vervangingen, financiering en herstel uit alpha.7. De test controleert ook PDF, statistieken en pagina-overloop bij 320, 390, 768 en 1440 pixels. De mobiele koelsectie is visueel bekeken. Er is geen onafhankelijke validatie van de woningschatting.
+
+## 3.0-beta.5 · 19 december 2026
+
+Chromium 156.0.8078.79, Firefox 153.0 en WebKit 26.5 op Linux slaagden elk voor dezelfde 169 controles, acht publieke kostenvoorbeelden en tien financiële schema’s. Zie [validatie](VALIDATIE.md). De tests gebruiken 320, 390, 768 en 1440 pixels. De mobiele samenvatting en de vijf pagina’s van het fictieve voorbeeld zijn visueel gecontroleerd. De PDF-test draait alleen in Chromium. WebKit op Linux is geen test op een fysieke iPhone. Umami is gesimuleerd.
+
+Gebruik Python met Playwright, Chromium op het zoekpad, pdftotext en de bijpassende Playwright-browsers met hun systeembibliotheken.
+
+```sh
+python tests/check.py
+ENGINE=firefox python tests/check.py
+ENGINE=webkit python tests/check.py
+python tests/example.py
+```
+
+De laatste opdracht vernieuwt Voorbeeldrapport.pdf. Elke testrun gebruikt een lokale server. Browserprofielen voor de openbare rekenvoorbeelden en de bediening zijn gescheiden omdat Firefox formulierwaarden kan behouden bij herladen.

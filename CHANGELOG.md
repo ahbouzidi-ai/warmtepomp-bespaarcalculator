@@ -11,3 +11,11 @@ Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
 - **alpha.7** berekent vermeden aircostroom, koelstroom en netto koelvoordeel automatisch. Eigen waarden blijven mogelijk.
 
 - **alpha.8** biedt vier koelsituaties, schat de koelvraag, verwerkt aanschaf, onderhoud en vervanging en voorkomt negatieve nulbedragen.
+
+## Landelijke bèta
+
+- Beta.1 voegt ketelkosten toe, begrenst subsidie en verbetert de renteberekening.
+- Beta.2 gebruikt woninggroepen, prijzen per techniek, aantallen kamers en actieve of passieve koeling.
+- Beta.3 toont herkomst van kernvelden en geeft waarschuwingen. Alleen geschat verbruik volgt de woninggegevens automatisch.
+- Beta.4 vergelijkt de NCW inclusief gekozen financiering, scenario’s en kostenopbouw.
+- Beta.5 voegt een compacte afdruk met invoeroverzicht, tests in drie browserengines en openbare rekenvoorbeelden toe.

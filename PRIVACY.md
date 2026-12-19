@@ -17,3 +17,5 @@ GitHub Pages levert de website en het lokale JavaScript-bestand. GitHub kan daar
 Bekijk index.html en isde.js in de openbare repository. Open de ontwikkelaarstools van de browser (F12), kies Network, herlaad de pagina en wis de lijst met verzoeken. Wijzig daarna invoerwaarden, selecteer een warmtepomp en bekijk de resultaten. Er kunnen verzoeken naar Umami ontstaan met vaste gebeurtenisnamen en technische bezoekgegevens, maar niet met ingevulde rekenwaarden. Controleer de request payload. Onder Application / Local Storage kunt u de lokale opslag controleren.
 
 Dit is een beschrijving van de huidige code, geen onafhankelijke beveiligingsaudit of garantie tegen toekomstige wijzigingen, browserextensies of kwetsbaarheden.
+
+De bèta verwerkt het aantal bewoners en kamers, de cv-ketelgegevens en de herkomst van kernvelden lokaal. Het rapport bevat een overzicht van de invoer. Controleer dit voordat u het met anderen deelt. Voor de openbare tests en het voorbeeldrapport zijn geen persoonlijke afrekeningen gebruikt.

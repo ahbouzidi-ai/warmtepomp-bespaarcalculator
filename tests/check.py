@@ -1,4 +1,5 @@
 """Run from repository root with Python Playwright and system Chromium."""
+import os
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
@@ -9,12 +10,18 @@ from playwright.sync_api import sync_playwright
 server = ThreadingHTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler)
 Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=which('chromium'))
+    engine=os.getenv('ENGINE','chromium')
+    browser=getattr(pw,engine).launch(executable_path=which('chromium') if engine=='chromium' else None)
     p = browser.new_page()
     errors = []
     p.on('pageerror', lambda error: errors.append(str(error)))
     p.goto(f'http://127.0.0.1:{server.server_port}/')
     assert not p.locator('[data-website-id]').count()
+    from benchmarks import check_benchmarks
+    reference = browser.new_page()
+    reference.goto(p.url)
+    check_benchmarks(reference)
+    reference.close()
     p.click('#modeAdvanced')
     for summary in p.locator('details.panel > summary').all():
         summary.click()
@@ -138,6 +145,24 @@ with sync_playwright() as pw:
     set('coolMode',coolingModes[1]);eq(model(0).airco,2100);
     set('coolMode',coolingModes[0]);eq(model(0).first.cool,0);
     localStorage.setItem(key,stored);load();
+    set('kind','Aardgas');set('eff',90);set('dhw',8);set('energyLabel','Onbekend');
+    set('people',2);set('home','Tussenwoning');set('area',115);set('build',1980);
+    el('estimateHeat').click();eq(v('gas'),1110);
+    set('build',2000);eq(v('gas'),900);
+    set('gas',789);set('area',155);eq(v('gas'),789);
+    set('home','Vrijstaand');set('build',1970);eq(profileGas(),1850);
+    set('people',1);set('home','Appartement');set('area',60);eq(profileGas(),690);
+    set('build',2010);eq(profileGas(),550);
+    set('coolDemand','');set('home','Onbekend');set('area',150);
+    origins.acPrice='start';origins.acReplace='start';set('rooms',2);
+    eq(v('acPrice'),4080);eq(demandCooling(),900);
+    set('acPrice',3333);set('rooms',3);eq(v('acPrice'),3333);
+    set('1_seer','');set('1_coolingType','Actief');eq(val(1,'seer'),4);
+    set('1_coolingType','Passief');eq(val(1,'seer'),12);
+    set('0_sub',1000000);eq(model(0).net,0);eq(model(0).sub,model(0).gross);
+    eq(!!el('decision'),true);eq(!!el('coverage'),true);
+    set('shared',2);eq(!!validate(),true);
+    localStorage.setItem(key,stored);load();eq(validate(),'');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -148,11 +173,13 @@ with sync_playwright() as pw:
         p.locator('#coolMode').locator('xpath=ancestor::fieldset').screenshot(path=str(Path(gettempdir())/f'cool-{w}.png'))
         p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))
     p.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=false)")
-    from subprocess import check_output
-    pdf=p.pdf(format='A4')
-    report=check_output(['pdftotext','-','-'],input=pdf).decode()
-    assert 'Netto investering' in report and 'Elektrisch' in report
-    assert not p.locator('details.panel[open]').count()
+    if engine=='chromium':
+        from subprocess import check_output
+        pdf=p.pdf(format='A4')
+        Path('/tmp/beta-report.pdf').write_bytes(pdf)
+        report=check_output(['pdftotext','-','-'],input=pdf).decode()
+        assert 'Netto investering' in report and 'Elektrisch' in report
+        assert not p.locator('details.panel[open]').count()
     # Intercept all requests, including the production URL and analytics.
     def mock(route):
         url=route.request.url

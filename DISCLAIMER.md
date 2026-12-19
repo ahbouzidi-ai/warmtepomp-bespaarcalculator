@@ -15,3 +15,5 @@ Het gebruik van de calculator is geheel vrijwillig en voor eigen rekening en ris
 De initiatiefnemer heeft geen commercieel belang bij de aanschaf van een specifiek merk, type warmtepomp of dienstverlening van een bepaalde leverancier of installateur.
 
 De ACM-maxima kunnen hoger liggen dan uw contractprijzen. De woningfactoren zijn indicatieve aannames. Koeling via de warmtepomp kan in vermogen, luchtontvochtiging en comfort afwijken van airconditioning. Controleer of een aankoop werkelijk vervalt.
+
+De rangschikking vergelijkt de gekozen opties met de huidige verwarming op basis van netto contante waarde. Het scenariobereik is geen waarschijnlijkheidsinterval. Het aantal zelf ingevulde velden geeft geen kwaliteitsgarantie. Vergelijkbaarheid met publieke kostenvoorbeelden bewijst geen individuele besparing.
