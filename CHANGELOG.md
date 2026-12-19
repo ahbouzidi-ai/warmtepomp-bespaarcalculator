@@ -6,4 +6,4 @@
 - **alpha.5** koppelt de landelijke uitgangspunten aan ACM, Milieu Centraal en RVO, corrigeert de bodemlabelbonus en onderscheidt landelijke Umami-gebeurtenissen.
 - **alpha.6** verbetert meldingen en PDF-uitvoer, actualiseert methodiek, privacy en disclaimer en voegt reproduceerbare tests toe.
 
-Deze reeks is niet vrijgegeven voor productie.
+Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.

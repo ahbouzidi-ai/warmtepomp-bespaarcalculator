@@ -1,9 +1,9 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-alpha.6 · ter beoordeling
+## 3.0-alpha.6 · gepubliceerd
 
-Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. Publicatie wacht op akkoord.
+Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de calculator](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
 1. Kies warmtenet, aardgas of elektrische verwarming. Het optionele Pascalkwartier-profiel biedt eigen tarieven en een lokale schattingsregel. Wisselen bewaart uw verbruik.
 2. Open **Uw woning en tarieven**. Vul uw jaarverbruik inclusief tapwater in of gebruik de schatknop. Woningtype en label zijn facultatief.
