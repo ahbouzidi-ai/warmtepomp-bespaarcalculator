@@ -408,6 +408,51 @@
         font-size: 9px;
       }
     }
+    nav {
+      display: flex;
+      gap: 6px;
+      max-width: 1100px;
+      margin: 12px auto;
+      padding: 0 12px;
+    }
+    nav button {
+      flex: 1;
+      padding: 10px 4px;
+      min-height: 44px;
+      font-size: clamp(12px, 2.7vw, 16px);
+    }
+    :focus-visible {
+      outline: 3px solid #a35412;
+      outline-offset: 3px;
+    }
+    #checks:empty {
+      display: none;
+    }
+    #checks {
+      background: #fff5da;
+      padding: 12px 16px;
+      border-left: 4px solid #ae6d05;
+    }
+    @media (max-width: 600px) {
+      input,
+      select {
+        font-size: 16px;
+      }
+      .comparison-cards {
+        grid-template-columns: 1fr !important;
+      }
+      .comparison-cards .metric {
+        font-size: 15px;
+      }
+      .comparison {
+        font-size: 13px;
+      }
+    }
+    @media print {
+      nav {
+        display: none;
+      }
+    }
   </style>
   <script>
     // Alleen het beoogde productiepad. Geen testverkeer of URL-parameters.
@@ -432,7 +477,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · versie 3.0-beta.2 / 19-12-2026</small
+        >NEDERLAND · versie 3.0-beta.3 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -440,6 +485,11 @@
         registratie.
       </p>
     </header>
+    <nav aria-label="Rekenstappen">
+      <button type="button" data-step="0">1 Woning</button>
+      <button type="button" data-step="1">2 Techniek</button>
+      <button type="button" data-step="2">3 Resultaat</button>
+    </nav>
     <main>
       <section>
         <strong>Welke verwarming gebruikt u nu?</strong>
@@ -560,6 +610,7 @@
       <section>
         <details class="panel">
           <summary>3. Resultaten</summary>
+          <div id="checks" role="status"></div>
           <div id="results" aria-live="polite"></div>
         </details>
       </section>
@@ -1940,7 +1991,57 @@
           window.wpEvent?.("berekening_gestart");
         }
       }
+      document.querySelectorAll("nav button").forEach(
+        (button) =>
+          (button.onclick = () => {
+            const panel =
+              document.querySelectorAll("details.panel")[
+                Number(button.dataset.step)
+              ];
+            panel.open = true;
+            panel.querySelector("summary").focus();
+            panel.scrollIntoView();
+          }),
+      );
+      function coverage(chosen) {
+        const keys = [
+          meter(),
+          "build",
+          "area",
+          "power",
+          ...(gasMode()
+            ? ["eff", "gasPrice", "gasFixed", "cvCost", "cvMaint"]
+            : network()
+              ? ["heatPrice", "fixed", "disconnect"]
+              : ["factor"]),
+          ...chosen.flatMap((i) =>
+            [
+              "install",
+              "cop",
+              "water",
+              "maint",
+              ...(i === 1 && v("shared") === 1 ? [] : ["source"]),
+            ].map((k) => i + "_" + k),
+          ),
+        ];
+        const own = keys.filter(
+          (k) => origins[k] === "own" && el(k).value !== "",
+        ).length;
+        const estimate = keys.filter((k) => origins[k] === "estimate").length;
+        return (
+          own +
+          " van " +
+          keys.length +
+          " kernvelden zelf ingevuld · " +
+          estimate +
+          " geschat · " +
+          (keys.length - own - estimate) +
+          " startwaarden. Dit zegt hoeveel u hebt aangepast, niet hoe nauwkeurig uw invoer is."
+        );
+      }
       function render() {
+        el("checks").textContent = "";
+
         el("district").hidden = !network();
         for (const [ids, show] of [
           ["year gj heatPrice fixed disconnect", network()],
@@ -2042,6 +2143,30 @@
           chart.innerHTML = cash.innerHTML = sensitivity.innerHTML = "";
           return;
         }
+        const notes = [];
+        if (origins[meter()] !== "own")
+          notes.push("Controleer het verbruik met uw jaarafrekening.");
+        if (network() && tariffs === national && origins.heatPrice !== "own")
+          notes.push("Het ACM-plafond kan uw besparing overschatten.");
+        if (gasMode() && (!v("cvMaint") || !v("cvCost")))
+          notes.push(
+            "Controleer of ketelonderhoud en vervanging vervallen. Nul laat die kosten buiten de vergelijking.",
+          );
+        if (mode() && v("rooms") > 2)
+          notes.push(
+            "Bij meer dan twee kamers is de koelvraag geëxtrapoleerd. Vul een eigen offerte in.",
+          );
+        if (
+          chosen.some(
+            (i) => subsidy(i) > 0 && el(i + "_eligibility").value === "unknown",
+          )
+        )
+          notes.push("Controleer of u recht hebt op de meegerekende subsidie.");
+        if (v("extra") > 0 && v("extraYear") > N)
+          notes.push("De uitbreiding valt buiten de looptijd.");
+        if (v("loan") && v("loanYears") > N)
+          notes.push("De restschuld wordt in het laatste jaar afgetrokken.");
+        el("checks").textContent = notes.join(" ");
         const hasLoan = v("loan") > 0;
         let rows = [
           ...(gasMode()
@@ -2157,7 +2282,7 @@
           wpCompleted = true;
           window.wpEvent?.("berekening_resultaat_berekend");
         }
-        results.innerHTML = `<p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">${el("kind").value} jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>${el("kind").value} totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
+        results.innerHTML = `<p id="coverage">${coverage(chosen)}</p><p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">${el("kind").value} jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>${el("kind").value} totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
         let years = [
           ...new Set([
             ...Array.from({ length: Math.floor(N / 5) + 1 }, (_, i) => i * 5),
@@ -2292,10 +2417,9 @@
         .closest("label")
         .insertAdjacentHTML(
           "afterend",
-          '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Overschrijft alleen het actieve verbruik. <span id="profileHelp"></span></small>',
+          '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Na klikken volgt het verbruik uw woninggegevens tot u zelf verbruik invult. <span id="profileHelp"></span></small>',
         );
-      el("estimateHeat").addEventListener("click", () => {
-        wpStart();
+      function estimateHome(manual = false) {
         const type = [1, 0.8, 0.95, 1.1, 1.15, 1.35][el("home").selectedIndex];
         const insulation = [
           1, 0.4, 0.45, 0.5, 0.6, 0.7, 0.85, 1, 1.15, 1.3, 1.45, 1.6,
@@ -2313,11 +2437,17 @@
           unitHeat() > 0 &&
           Number.isFinite(total)
         ))
-          return alert("Controleer oppervlak, tapwater en rendement.");
+          return (
+            manual && alert("Controleer oppervlak, tapwater en rendement.")
+          );
         el(meter()).value = (total / 0.0036 / unitHeat()).toFixed(2);
         origins[meter()] = "estimate";
+      }
+      el("estimateHeat").onclick = () => {
+        wpStart();
+        estimateHome(true);
         render();
-      });
+      };
       document.addEventListener("input", (e) => {
         if (e.isTrusted && e.target.matches("input,select")) {
           wpStart();
@@ -2340,6 +2470,22 @@
           tariffs = el("districtChoice").selectedIndex ? localRates : national;
           applyTariffYear(v("year"));
         }
+        if (
+          origins[meter()] === "estimate" &&
+          [
+            "area",
+            "build",
+            "people",
+            "home",
+            "energyLabel",
+            "dhw",
+            "districtChoice",
+            "eff",
+            "factor",
+            "kind",
+          ].includes(e.target.id)
+        )
+          estimateHome();
         render();
       });
       render();
