@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-alpha.7 · ontwikkelversie
+## 3.0-alpha.7 · gepubliceerd
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de calculator](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
