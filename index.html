@@ -415,7 +415,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · ontwikkelversie 3.0-alpha.3 / 19-12-2026</small
+        >NEDERLAND · ontwikkelversie 3.0-alpha.4 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -775,7 +775,7 @@ defaultTariffYear = 2027,
         ["verified", "Overige ISDE-voorwaarden gecontroleerd (0/1)"],
         ["aux", "Hulpstroom (kWh/jaar)"],
         ["cool", "Koelstroom (kWh/jaar)"],
-        ["coolValue", "Werkelijk vermeden koelkosten (€/jaar)"],
+        ["airco","Vermeden aanschaf airco nu (€)"],["coolValue", "Werkelijk vermeden koelkosten (€/jaar)"],
         ["grid", "Extra vaste stroomkosten (€/jaar)"],
         ["extras", "Extra PV/batterij/EMS investering (€)"],
         ["extraReplace", "Vervanging extra apparatuur (€)"],
@@ -784,7 +784,7 @@ defaultTariffYear = 2027,
         ["sourceLife", "Levensduur bron (jaar)"],
         ["expCost", "Meerkosten uitbreiding (€; leeg = automatisch)"],
       ];
-      const more = [1000, 0, 0, 0, 100, 0, 0, 0, 0, 0, 15, 0, 50, 0];
+      const more = [1000, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 15, 0, 50, 0];
       const hints = {
         area: "Gebruik het woonoppervlak uit uw koopakte, BAG of woninggegevens, zonder eventuele toekomstige uitbreiding.",
         gj: "Zoek op de jaarafrekening van uw warmteleverancier naar het totale warmteverbruik in GJ over twaalf maanden. Gebruik niet het maandelijkse voorschot.",
@@ -917,7 +917,7 @@ defaultTariffYear = 2027,
           [
             "Rendement en jaarlijks onderhoud",
             ["cop", "water", "maint"],
-            ["aux", "cool", "coolValue", "grid"],
+            ["aux", "cool","airco", "coolValue", "grid"],
           ],
           [
             "Levensduur en vervanging",
@@ -989,7 +989,7 @@ defaultTariffYear = 2027,
                     sf[j][1],
                     [...defaults[i], ...more][j],
                     j < 7 ? "n" : "a",
-                    k === "expCost"
+                    k==="airco"?"Alleen bij een werkelijk vervallen aankoop. Tel aanschaf niet ook als jaarlijkse besparing. Vul koelstroom apart in.":k === "expCost"
                       ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
                       : "",
                     [],
@@ -1229,13 +1229,13 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
             r === 0
               ? loan / months
               : (loan * r) / (1 - Math.pow(1 + r, -months)),
-          cash = [-net],
-          financed = [-(net - loan)],
-          tco = net,
-          ftco = net - loan,
+          airco=val(i,"airco"),cash = [airco-net],
+          financed = [airco-(net - loan)],
+          tco = net-airco,
+          ftco = net - loan-airco,
           baseline = 0,
-          npv = -net,
-          fnpv = -(net - loan),
+          npv = airco-net,
+          fnpv = airco-(net - loan),
           balance = loan,
           first = {};
         for (let y = 1; y <= N; y++) {
@@ -1472,7 +1472,9 @@ for(const id of ids.split(" ")){
             (x) => euro(expansionCost(chosen[a.indexOf(x)])),
           ],
           ["Indicatieve subsidie meegerekend", (x) => euro(x.sub)],
-          ["Netto investering", (x) => euro(x.net)],
+          ["Vermeden airco bij start (voordeel buiten lening)",x=>euro(val(chosen[a.indexOf(x)],"airco"))],
+["Vermeden koelkosten jaar 1 vóór koelstroom",x=>euro(val(chosen[a.indexOf(x)],"coolValue"))],
+["Netto investering na subsidie", (x) => euro(x.net)],
           ["Stroomverbruik jaar 1", (x) => fmt(x.first.kwh) + " kWh"],
           ["Energiekosten jaar 1", (x) => euro(x.first.electricity)],
           ["Exploitatie jaar 1", (x) => euro(x.first.op)],
