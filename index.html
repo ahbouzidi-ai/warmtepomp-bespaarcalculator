@@ -1,48 +1,1666 @@
-<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Warmtepomp Bespaarcalculator</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#18332f;font:16px system-ui,sans-serif}header{background:#173f39;color:white;padding:32px max(5%,calc((100% - 1200px)/2));}h1{font-size:clamp(25px,4vw,40px);margin:8px 0}main{max-width:1200px;margin:auto;padding:20px}section{background:white;border:1px solid #dce5e1;border-radius:14px;padding:20px;margin-bottom:16px}h2{font-size:21px;margin:0 0 16px}h3{font-size:17px}p,small{line-height:1.55}small{display:block;color:#526761} .fields,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}label{display:block;font-size:14px;font-weight:600}input,select,button{font:inherit;border:1px solid #b5c8c0;border-radius:8px;padding:10px;width:100%;margin:5px 0;background:white;color:inherit}button{width:auto;cursor:pointer;background:#235e50;color:white;border:0}button.secondary{background:#e5efeb;color:#173f39}.toolbar{display:flex;flex-wrap:wrap;gap:8px}.metric{background:#edf4f0;border-radius:10px;padding:16px}.metric strong{display:block;font-size:25px;margin:8px 0}.negative{color:#a03928}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;text-align:right;border-bottom:1px solid #dce5e1;white-space:nowrap}td:first-child,th:first-child{text-align:left}svg{width:100%;height:auto}details{margin:12px 0}summary{cursor:pointer;font-weight:600}.note{background:#fff5df;padding:12px;border-radius:8px}a{color:#176452}body.simple .advanced{display:none}@media print{body{background:white}header{background:white;color:black;padding:10px}button,.toolbar{display:none}section{break-inside:avoid;border:0;padding:8px}body.simple .advanced{display:block}input,select{border:0;padding:0}main{padding:0} .scroll{overflow:visible}table{font-size:10px}td,th{padding:4px}}.panel{margin:0}.panel>summary{font-size:21px;padding:4px 0}.choice{display:flex;align-items:center;gap:10px;font-size:17px;padding:10px;background:#edf4f0;border-radius:8px;margin:8px 0}.choice input{width:20px;height:20px;margin:0}.pump details{padding:0 12px}.panel[open]>summary{margin-bottom:16px}[hidden]{display:none!important}.mode-switch{display:flex;gap:4px;flex-wrap:wrap;background:#e5efeb;padding:4px;border-radius:10px}.mode-switch button{margin:0;background:transparent;color:#173f39}.mode-switch button[aria-pressed=true]{background:#235e50;color:white}.input-group{min-width:0;border:1px solid #dce5e1;border-radius:10px;padding:14px;margin:12px 0}.input-group legend{font-weight:700;padding:0 6px}.group-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.group-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}.optional-column{background:#f2f6f4;border-radius:8px;padding:10px}.group-columns h3{margin:0 0 10px}.group-fields input::placeholder{color:#64756e;opacity:1}body.simple .optional-column:has(.group-fields):not(:has(label:not(.advanced))){display:none}.privacy{background:#e8f3ed;border-color:#b9d6c6}.privacy p{margin:6px 0 0}.origin{display:inline-block;font-size:11px;font-weight:600;padding:3px 6px;border-radius:5px;background:#fff0d6;color:#74501b;margin-top:4px}.origin.own{background:#dceee2;color:#245b3a}.origin.empty{background:#eee;color:#555}.field-help{margin:5px 0;font-weight:400}.field-help summary{font-size:12px;color:#176452}.field-help small{padding:5px 0}.field-help[open]{background:#f2f6f4;padding:5px;border-radius:5px}.print-disclaimer{display:none}@media print{.print-disclaimer{display:block;font-size:10pt}.screen-disclaimer,#disclaimer{display:none}}.comparison{table-layout:fixed;width:100%;min-width:0}.comparison th,.comparison td{white-space:normal;overflow-wrap:anywhere;vertical-align:middle}.comparison th:first-child,.comparison td:first-child{width:36%;text-align:left}.comparison th:not(:first-child),.comparison td:not(:first-child){text-align:center}.comparison th{background:#edf4f0}.comparison tr:nth-child(even) td{background:#f7faf8}.comparison td:first-child{font-weight:500}.comparison-cards{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:10px}.comparison-cards .metric{min-width:0;border-top:4px solid var(--tech);overflow-wrap:anywhere}.comparison-cards .metric strong{font-size:clamp(16px,2.4vw,25px)}.chart-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}.chart-legend span{font-weight:600}.chart-scroll{overflow-x:auto}.chart-scroll svg{min-width:420px;display:block}@media(max-width:600px){.comparison th,.comparison td{font-size:11px;padding:7px 3px}.comparison-cards{gap:4px}.comparison-cards .metric{padding:7px;font-size:11px}.comparison-cards .metric strong{font-size:15px}}@media print{.chart-scroll svg{min-width:0}.comparison th,.comparison td{font-size:9px}}</style>
-<script>window.wpEvent=function(){};</script><body class="simple"><header><small style="color:#c6e0d5">NEDERLAND · ontwikkelversie 3.0-alpha.1 / 19-12-2026</small><h1>Warmtepomp Bespaarcalculator</h1><p>Vergelijk uw warmtevoorziening. Onafhankelijk, lokaal en zonder registratie.</p></header><main><section><strong>Ontwikkelversie – nog niet geschikt voor landelijke berekeningen.</strong><p>Deze technische basis gebruikt voorlopig het oorspronkelijke Pascalkwartier-warmtenetprofiel. Aardgas, woningprofielen en uitgebreide koelvergelijking worden nog ontwikkeld. Analytics is uitgeschakeld.</p></section><section class="note screen-disclaimer"><strong>Belangrijk:</strong> De uitkomsten zijn indicatief, geen professioneel advies of garantie. Aan de inhoud en uitkomsten kunnen geen rechten worden ontleend. Controleer uw gegevens, voorwaarden en offertes zelf. <a href="#disclaimer" onclick="document.getElementById('disclaimer').open=true">Lees de volledige disclaimer</a>.</section><section class="privacy"><strong>Uw privacy staat voorop</strong><p>U hoeft geen account aan te maken, persoonsgegevens in te vullen of documenten te uploaden. De berekeningen vinden plaats in uw eigen browser. Alleen als u kiest voor ‘Bewaar instellingen’ worden uw invoergegevens lokaal in deze browser opgeslagen. Umami verwerkt beperkte bezoek- en gebruiksstatistieken zonder trackingcookies; ingevulde rekenwaarden worden niet meegestuurd. Zie de privacyverklaring onderaan.</p></section>
-<section><div class="toolbar"><div class="mode-switch" role="group" aria-label="Rekenmodus"><button id="modeBasic" type="button" aria-pressed="true" onclick="setMode(true)">Eenvoudige modus</button><button id="modeAdvanced" type="button" aria-pressed="false" onclick="setMode(false)">Uitgebreide modus</button></div><button class="secondary" onclick="save()">Bewaar instellingen</button><button class="secondary" onclick="load()">Herstel instellingen</button><button class="secondary" onclick="window.wpEvent?.('rapport_print_geopend');window.print()">Print / PDF-rapport</button></div><p>Vul uw eigen woonoppervlak in (standaard 150 m²). Gebruik bij voorkeur uw werkelijke jaarlijkse energieverbruik zoals vermeld op uw jaarafrekening.<br><br>Is uw jaarverbruik niet bekend? Gebruik dan de knop ‘Schat warmteverbruik’. In een volgende ontwikkelversie kunt u facultatief uw woningtype en energielabel opgeven voor een nauwkeurigere schatting.<br><br>De berekende warmtebehoefte is indicatief en kan afwijken van uw werkelijke verbruik door onder andere isolatie, bewonersgedrag en weersomstandigheden. Controleer ook het bouwjaar en, indien relevant voor subsidie, de datum van de bouwvergunning.</p><p id="status" role="status"></p><div class="note">Rekenvoorbeeld, geen offerte of subsidieadvies. Alle installatiekosten en rendementen zijn aannames totdat u ze vervangt door eigen gegevens. Controleer uw contract, vergunning en warmteverlies.</div></section>
-<section><details class="panel"><summary>1. Uw woning en tarieven</summary><div class="fields" id="general"></div><p id="elig"></p><p id="demand"></p></details></section>
-<section><details class="panel"><summary>2. Investeringen en techniek</summary><p>Vink één of meerdere warmtepompen aan om de instellingen te openen en te vergelijken. Bedragen per woning, inclusief btw. Collectieve bronkosten worden gelijk verdeeld; laat de bron technisch dimensioneren voor alle deelnemers.</p><div id="systems"></div></details></section>
-<section><details class="panel"><summary>3. Resultaten</summary><div id="results" aria-live="polite"></div></details></section>
-<section><details class="panel"><summary>4. Cumulatieve besparing tegenover stadswarmte</summary><div id="chart"></div><div class="scroll" id="cash"></div></details></section>
-<section><details class="panel"><summary>5. Scenario's en gevoeligheid</summary><p>Optimistisch: warmte +15%, stroom −15%, investering −10%, rendement +10%. Pessimistisch: omgekeerd. Geen voorspellingen.</p><div class="scroll" id="sensitivity"></div></details></section>
-<section><details class="panel"><summary>6. Comfort en haalbaarheid</summary><p><b>Lucht-water:</b> buitenunit, geluid en winterrendement controleren. <b>Bodem:</b> stabiele bron, mogelijk passieve koeling; vergunning, interferentie en bronontwerp controleren. <b>PVT:</b> dakoppervlak, bronvermogen, geluid en eventuele PV-opbrengst controleren. Vloerkoeling vraagt condensbeveiliging. Laat een warmteverliesberekening maken, zeker bij uitbreiding.</p><p>Koelwaardering is uitsluitend een vermeden uitgave als u werkelijk een alternatief zou gebruiken. Anders is het een subjectieve comfortwaarde en geen kasstroom.</p></details></section>
-<section><details class="panel"><summary>7. Bronnen en rekenverantwoording</summary><div id="sources"></div><details><summary>Rekenregels</summary><p>1 GJ = 277,7778 kWh warmte. Tapwater wordt apart gehouden bij uitbreiding. Stroom = ruimtewarmte / seizoensrendement + tapwater / rendement tapwater + hulpstroom + koelstroom. PV vervangt alleen daadwerkelijk extra zelfgebruik tegen gemiste terugleververgoeding. EMS-korting geldt alleen voor netstroom. Batterij/EMS/PV-investeringen en vervanging kunnen worden toegevoegd aan de systeemkosten; geen dubbeltelling met bestaande installaties.</p><p>Netto investering = installatie + bron + afkoppeling + overige kosten − korting − toegestane ingevoerde subsidie. Jaarlijkse kasstroom = vermeden warmtekosten − exploitatie − vervanging − eventuele leningbetaling. NCW gebruikt nominale discontovoet; kosten groeien jaarlijks met ingevoerde percentages. Geen restwaarde, belastingen of subsidie-uitbetalingstermijn gemodelleerd. Terugverdientijd wordt geschat door lineaire interpolatie tussen jaarlijkse kasstromen rond het eerste nulpunt; dit is geen exacte maandberekening en niet gegarandeerd blijvend. Terugverdientijd eigen inleg is niet de aflostermijn. Financiering is een annuïteit op basis van effectieve jaarrente, met maandbetalingen.</p></details></details></section><footer style="padding:16px 0;color:#526761"><p><strong>Open en controleerbaar</strong> · <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator">Bekijk de openbare broncode</a> · <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/PRIVACY.md">Privacy en zelf controleren</a> · <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/METHODOLOGIE.md">Rekenmethodiek</a> · <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/CHANGELOG.md">Wijzigingen</a></p><details id="disclaimer"><summary>Disclaimer – gebruik en aansprakelijkheid</summary><p>De Warmtepomp Bespaarcalculator is een onafhankelijk bewonersinitiatief zonder commercieel oogmerk. De calculator is uitsluitend bedoeld om bewoners op informatieve en indicatieve wijze inzicht te geven in de mogelijke financiële gevolgen van een overstap van stadsverwarming naar een alternatieve warmtevoorziening.</p><p>Hoewel de calculator met zorg is samengesteld, kunnen de gebruikte gegevens, tarieven, subsidieregelingen, aannames en rekenmodellen onvolledig, onjuist of verouderd zijn.</p><p>De weergegeven resultaten, besparingen, subsidiebedragen en terugverdientijden zijn indicatief en bieden geen garantie voor toekomstige resultaten. Aan de inhoud en uitkomsten van deze calculator kunnen geen rechten worden ontleend.</p><p>De calculator vormt geen financieel, fiscaal, juridisch of installatietechnisch advies en vervangt geen professioneel advies, warmteverliesberekening of offerte van een deskundige installateur.</p><p>Gebruikers zijn zelf verantwoordelijk voor het controleren van de ingevoerde gegevens, de toepasselijke tarieven, subsidievoorwaarden, technische mogelijkheden en eventuele vergunningseisen, evenals voor de beslissingen die zij op basis daarvan nemen.</p><p>Het gebruik van de calculator is geheel vrijwillig en voor eigen rekening en risico. Voor zover wettelijk toegestaan, aanvaardt de initiatiefnemer geen aansprakelijkheid voor directe of indirecte schade die voortvloeit uit het gebruik van de calculator of het vertrouwen op de weergegeven resultaten.</p><p>De initiatiefnemer heeft geen commercieel belang bij de aanschaf van een specifiek merk, type warmtepomp of dienstverlening van een bepaalde leverancier of installateur.</p></details><p class="print-disclaimer"><strong>Disclaimer:</strong> De uitkomsten zijn indicatief, geen professioneel advies of garantie. Aan de inhoud en uitkomsten kunnen geen rechten worden ontleend. Controleer uw gegevens, voorwaarden en offertes zelf.</p></footer></main>
-<script src="isde.js"></script><script>
-const defaultTariffYear=2027,tariffs={2026:{gj:40.970600,fixed:487.28,cap:3904.26},2027:{gj:56.499982,fixed:503.36,cap:1180.09}};
-const legacyFixed={2026:827.88,2027:873},tariffKeys={heatPrice:'gj',fixed:'fixed',disconnect:'cap'};
-let activeTariffYear=defaultTariffYear,tariffOverrides={};const techColors=['#237a70','#a66a24','#6859a0'];const names=['Lucht-water','Bodem','PVT'];const defaults=[[12000,0,3.8,2.5,180,15,8500],[13000,6500,4.8,2.8,180,20,10000],[16000,4000,4.2,2.6,180,18,10000]];
-const fields=[['year','Tariefjaar',defaultTariffYear,'select','Standaard: Vattenfall Rotterdam. Eigen bedragen blijven bewaard per tariefjaar.',[2026,2027]],['area','Huidig oppervlak (m²)',150],['extra','Uitbreiding (m²)',0],['extraHeat','Extra warmtevraag (kWh/m²/jaar)',35,'a'],['extraYear','Uitbreiding vanaf jaar',1,'a'],['gj','Warmteverbruik (GJ/jaar)',25.7,'n','Indicatieve startwaarde; vervang door uw jaarafrekening.'],['people','Personen (informatief)',4,'a'],['build','Bouwjaar (controleer bij twijfel)',2018],['permit','Datum aanvraag bouwvergunning','','date'],['fixed','Vaste warmtekosten (€/jaar)',tariffs[defaultTariffYear].fixed],['heatPrice','Warmteprijs (€/GJ)',tariffs[defaultTariffYear].gj],['disconnect','Afkoppeling (€)',tariffs[defaultTariffYear].cap,'n','ACM maximum 2027, geen offerte.'],['power','Stroomprijs (€/kWh)',0.28],['dhw','Tapwater (GJ/jaar)',8,'a'],['heatGrowth','Warmteprijsstijging (%/jaar)',2,'a'],['powerGrowth','Stroomprijsstijging (%/jaar)',2,'a'],['inflation','Onderhoud / vervanging (%/jaar)',2,'a'],['discount','Discontovoet (%/jaar)',4,'a'],['term','Rekenperiode (jaar)',50,'a'],['loan','Financiering (% netto investering)',0,'n'],['rate','Effectieve leenrente (%)',4.68,'n'],['loanYears','Lening (jaar)',15,'n'],['pv','Extra beschikbare eigen zonnestroom (kWh/jaar)',0,'a'],['feed','Gemiste terugleververgoeding (€/kWh)',0.06,'a'],['ems','Netstroomkorting door EMS/dynamisch (%)',0,'a'],['battery','Extra via batterij geleverde zonnestroom (kWh/jaar)',0,'a'],['batteryEff','Batterijrendement (%)',85,'a'],['participants','Deelnemende woningen inkoop',1,'a'],['groupDiscount','Offertekorting installatie (%)',0,'a'],['shared','Gedeelde bodembron (0=nee, 1=ja)',0,'a'],['sharedCost','Totale gedeelde bronkosten (€)',0,'a'],['sharedN','Woningen gedeelde bron',1,'a']];
-const sf=[['install','Installatie (€)'],['source','Eigen bron / PVT meerkosten (€)'],['cop','Seizoensrendement ruimte'],['water','Rendement tapwater'],['maint','Onderhoud (€/jaar)'],['life','Levensduur toestel (jaar)'],['replace','Vervanging toestel (€)'],['other','Overige werkzaamheden (€)'],['permitCost','Vergunning / onderzoek (€)'],['sub','Exact ISDE-bedrag volgens meldcode (€)'],['verified','Overige ISDE-voorwaarden gecontroleerd (0/1)'],['aux','Hulpstroom (kWh/jaar)'],['cool','Koelstroom (kWh/jaar)'],['coolValue','Werkelijk vermeden koelkosten (€/jaar)'],['grid','Extra vaste stroomkosten (€/jaar)'],['extras','Extra PV/batterij/EMS investering (€)'],['extraReplace','Vervanging extra apparatuur (€)'],['extraLife','Levensduur extra apparatuur (jaar)'],['sourceReplace','Vervanging bron (€)'],['sourceLife','Levensduur bron (jaar)'],['expCost','Meerkosten uitbreiding (€; leeg = automatisch)']];
-const more=[1000,0,0,0,100,0,0,0,0,0,15,0,50,0];
-const hints={"area":"Gebruik het woonoppervlak uit uw koopakte, BAG of woninggegevens, zonder eventuele toekomstige uitbreiding.","gj":"Zoek op de jaarafrekening van uw warmteleverancier naar het totale warmteverbruik in GJ over twaalf maanden. Gebruik niet het maandelijkse voorschot.","build":"Gebruik het bouwjaar uit uw woninggegevens. Controleer bij twijfel de datum van de aanvraag van de bouwvergunning.","permit":"Gebruik de aanvraagdatum, niet de datum van oplevering. Laat leeg als onbekend.","fixed":"Tel de jaarlijkse vaste warmtekosten, meetkosten en eventuele huur van de afleverset op, inclusief btw. Laat verbruiksafhankelijke kosten buiten beschouwing.","heatPrice":"Zoek het variabele tarief per GJ inclusief btw. Gebruik bij voorkeur het tarief voor het gekozen rekenjaar, niet automatisch het historische factuurtarief.","power":"Gebruik de verwachte marginale stroomprijs per kWh inclusief energiebelasting en btw. Laat vaste leverings- en netbeheerkosten buiten beschouwing.","disconnect":"Gebruik een offerte voor definitieve verwijdering van de warmteaansluiting. De startwaarde is een wettelijk maximum, geen offerte.","dhw":"Warmte voor tapwater in GJ per jaar. Als dit niet apart gemeten is, mag u de schatting laten staan.","feed":"Gebruik de vergoeding per extra teruggeleverde kWh die u misloopt door eigen zonnestroom te gebruiken.","install":"Neem de installatieofferte inclusief btw, zonder apart ingevoerde bronkosten of subsidie.","source":"Vul alleen bron- of PVT-kosten in die nog niet in de installatieprijs zitten.","cop":"Gebruik het verwachte seizoensrendement voor ruimteverwarming, niet het maximale rendement uit een brochure.","water":"Gebruik het verwachte rendement voor warm tapwater.","sub":"Gebruik het subsidiebedrag bij de exacte meldcode en controleer de voorwaarden.","maint":"Gebruik de jaarlijkse onderhoudskosten volgens offerte of onderhoudscontract.","verified":"Vul 1 in als de overige subsidievoorwaarden gecontroleerd zijn; anders 0."};const initialValues={},origins={};const fallback={};const optionalIds=new Set(['extra','extraHeat','extraYear','people','permit','dhw','heatGrowth','powerGrowth','inflation','discount','term','loan','rate','loanYears','pv','feed','ems','battery','batteryEff','participants','groupDiscount','shared','sharedCost','sharedN']);
-function setMode(simple){window.wpEvent?.(simple?'modus_eenvoudig':'modus_uitgebreid');document.body.classList.toggle('simple',simple);document.getElementById('modeBasic').setAttribute('aria-pressed',simple);document.getElementById('modeAdvanced').setAttribute('aria-pressed',!simple)}
-function field(id,label,val,type='n',help='',opts=[],optional=false){optional=optional||optionalIds.has(id);if(optional&&type!=='date')fallback[id]=val;initialValues[id]=optional?'':String(val);origins[id]='start';let advanced=type==='a';let hint=hints[id.replace(/^\d_/,'')]||help||'Gebruik uw eigen gegevens of een offerte indien beschikbaar. De startwaarde is een rekenaanname.';return `<label class="${advanced?'advanced':''}">${label}${type==='select'?`<select id="${id}">${opts.map(x=>`<option ${x==val?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="${id}" type="${type==='date'?'date':'text'}" value="${optional?'':val}" ${type==='date'?'':'inputmode="decimal" data-numeric="true"'} ${optional&&type!=='date'?`placeholder="${val}"`:''}>`}<small>${help|| (type==='date'?'Onbekend: laat leeg.':optional?'Optioneel · leeg = '+val:'Aanpasbare invoer; controleer uw eigen situatie.')}</small><span class="origin" id="origin_${id}"></span><details class="field-help"><summary aria-label="Uitleg bij ${label}">ⓘ Waar vind ik dit?</summary><small>${hint}</small></details></label>`}
-const generalGroups=[["Woning en warmteverbruik",["area","gj","build"],["people","permit","dhw"]],["Energietarieven en afkoppeling",["year","fixed","heatPrice","disconnect","power"],[]],["Toekomstige uitbreiding",[],["extra","extraHeat","extraYear"]],["Rekenperiode en prijsontwikkeling",[],["term","heatGrowth","powerGrowth","inflation","discount"]],["Financiering",["loan","rate","loanYears"],[]],["Zonnestroom, batterij en slim sturen",[],["pv","feed","ems","battery","batteryEff"]],["Collectieve inkoop en bodembron",[],["participants","groupDiscount","shared","sharedCost","sharedN"]]],systemGroups=[["Aanschaf en installatie",["install","source"],["other","permitCost","sub","extras"]],["Rendement en jaarlijks onderhoud",["cop","water","maint"],["aux","cool","coolValue","grid"]],["Levensduur en vervanging",["life","replace"],["extraReplace","extraLife","sourceReplace","sourceLife","expCost"]]];
-function group(title,main,opt,make,advanced=false){return '<fieldset class="input-group '+(advanced?'advanced':'')+'"><legend>'+title+'</legend><div class="group-columns">'+(main.length?'<div><h3>Basisgegevens</h3><div class="group-fields">'+main.map(k=>make(k,false)).join('')+'</div></div>':'')+(opt.length?'<div class="optional-column"><h3>Optioneel / indien bekend</h3><div class="group-fields">'+opt.map(k=>make(k,true)).join('')+'</div></div>':'')+'</div></fieldset>'}
-general.innerHTML=generalGroups.map(([t,m,o],j)=>{const html=group(t,m,o,(k)=>field(...fields.find(f=>f[0]===k)),j>=3&&t!=='Financiering');return t==='Toekomstige uitbreiding'?html.replace('</fieldset>','<div class="group-fields" style="margin-top:12px"><label>Geschat extra warmteverbruik (GJ/jaar)<output id="extraDemand" style="display:block;font-weight:bold;font-size:1.2em" aria-live="polite"></output><small id="extraDemandDetail"></small></label><label>Geschat totaal warmteverbruik na uitbreiding (GJ/jaar)<output id="futureDemand" style="display:block;font-weight:bold;font-size:1.2em"></output><small>Het huidige warmteverbruik hierboven blijft ongewijzigd. De extra warmtevraag wordt vanaf het gekozen uitbreidingsjaar meegerekend.</small></label></div></fieldset>'):html}).join('');
-systems.innerHTML=names.map((n,i)=>'<div class="pump"><label class="choice"><input type="checkbox" id="pick'+i+'" value="1"> '+n+'</label><details id="pump'+i+'" hidden><summary>Instellingen '+n+'</summary>'+systemGroups.map(([t,m,o])=>group(t,m,o,(k,optional)=>{let j=sf.findIndex(f=>f[0]===k);return field(i+'_'+k,sf[j][1],[...defaults[i],...more][j],j<7?'n':'a',k==='expCost'?'Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie.':'',[],optional)})).join('')+'<fieldset class="input-group"><legend>ISDE-subsidie</legend><p id="'+i+'_subPreview"></p><small>Voorwaardelijke schatting voor één eerste warmtepomp; geen toezegging. PVT: alleen de warmtepomp, niet de panelen. Controleer de RVO-meldcode.</small><div class="group-fields advanced"><label>Aanschafjaar<select id="'+i+'_subYear"><option>2027</option><option>2026</option></select></label><label>Subsidiabel vermogen (kW)<input type="text" inputmode="decimal" data-numeric="true" id="'+i+'_kw" placeholder="Automatisch geschat"></label><label>Energielabel<select id="'+i+'_label"><option>A+++</option><option>A++</option><option value="none">Niet subsidiabel / lager</option></select></label><label>Subsidievoorwaarden<select id="'+i+'_eligibility"><option value="unknown">Nog te controleren</option><option value="yes">Gecontroleerd</option><option value="no">Voldoet niet</option></select></label><label '+(i===2?'':'hidden')+'>PVT type warmtepomp<select id="'+i+'_pvtType"><option value="ground">Water-water</option><option value="air">Lucht-water</option></select></label><label class="choice"><input type="checkbox" id="'+i+'_smart"> Slimme aansturing bevestigd (RVO)</label></div></fieldset></details></div>').join('');
-function parseNumeric(raw){const s=String(raw).trim();return /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s)?Number(s.replace(',','.')):NaN}
-const el=id=>document.getElementById(id), v=id=>el(id).value===''&&Object.hasOwn(fallback,id)?Number(fallback[id]):(el(id).dataset.numeric==='true'?parseNumeric(el(id).value):Number(el(id).value)), val=(i,k)=>v(i+'_'+k), euro=x=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(x), fmt=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:1});
-function eligible(){return v('build')<2019||(el('permit').value!==''&&el('permit').value<'2018-07-01')}
-function profile(area){el('area').value=area;el('extra').value=0;el('extraYear').value=1;el('gj').value=(v('dhw')+22*area/186).toFixed(1);render()}
-function rememberTariffOverrides(){const own={};for(const k of Object.keys(tariffKeys)){if(origins[k]==='own')own[k]=el(k).value;}tariffOverrides[activeTariffYear]=own;}
-function applyTariffYear(year){activeTariffYear=year;const own=tariffOverrides[year]||{};for(const [k,t] of Object.entries(tariffKeys)){const custom=Object.hasOwn(own,k);el(k).value=custom?own[k]:tariffs[year][t];origins[k]=custom?'own':'start';}}
-function save(){try{rememberTariffOverrides();localStorage.setItem('warmtepomp-landelijk-v30',JSON.stringify(Object.fromEntries([...document.querySelectorAll('input,select')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]))));localStorage.setItem('warmtepomp-landelijk-origins',JSON.stringify(origins));localStorage.setItem('warmtepomp-landelijk-tariff-overrides',JSON.stringify(tariffOverrides));status.textContent='Instellingen lokaal bewaard.'}catch(e){status.textContent='Lokale opslag niet beschikbaar.'}}
-function load(){try{let d=JSON.parse(localStorage.getItem('warmtepomp-landelijk-v30'));if(!d)throw 0;Object.entries(d).forEach(([k,x])=>{if(el(k)){if(el(k).type==='checkbox'){el(k).checked=x===true;if(/^pick/.test(k))el('pump'+k.slice(4)).open=x===true}else el(k).value=x}});const savedOrigins=JSON.parse(localStorage.getItem('warmtepomp-landelijk-origins')||'{}');Object.assign(origins,savedOrigins);
-const year=tariffs[d.year]?Number(d.year):defaultTariffYear;
-el('year').value=year;
-const savedOverrides=JSON.parse(localStorage.getItem('warmtepomp-landelijk-tariff-overrides')||'null');
-tariffOverrides=savedOverrides||{};
-if(!savedOverrides){const own={};for(const [k,t] of Object.entries(tariffKeys)){if(!Object.hasOwn(d,k))continue;const amount=k==='fixed'?legacyFixed[year]:tariffs[year][t];if(savedOrigins[k]!=='start'||(Number(d[k])!==amount&&Number(d[k])!==tariffs[year][t]))own[k]=d[k];}tariffOverrides[year]=own;}
-applyTariffYear(year);render();status.textContent='Instellingen hersteld.'}catch(e){status.textContent='Geen opgeslagen instellingen beschikbaar.'}}
-function estimatedKw(expanded=v('extraYear')===1){return Math.max(2,Math.min(70,Math.ceil((Math.max(0,v('gj')-v('dhw'))*1000/3.6+(expanded?v('extra')*v('extraHeat'):0))/1800)))} function expansionCost(i){if(v('extra')<=0)return 0;const manual=el(i+'_expCost').value.trim();if(manual!=='')return parseNumeric(manual);const base=v('gj')*1000/3.6,ratio=v('extra')*v('extraHeat')/Math.max(1,base),source=i===1&&v('shared')===1?v('sharedCost')/v('sharedN'):val(i,'source'),install=val(i,'install')*(1-(v('participants')>1?v('groupDiscount')/100:0));return ratio*(0.5*install+source)}
-function subsidy(i){if(!eligible()||el(i+'_eligibility').value==='no')return 0;const exact=el(i+'_sub').value;if(exact!=='')return Math.max(0,parseNumeric(exact));const year=Number(el(i+'_subYear').value),r=ISDE[year],kw=(el(i+'_kw').value.trim()===''?estimatedKw():parseNumeric(el(i+'_kw').value)),label=el(i+'_label').value,ground=i===1||(i===2&&el(i+'_pvtType').value==='ground');if(!r||!Number.isFinite(kw)||kw<1||kw>70||label==='none')return 0;return (ground?r.groundBase+Math.max(0,kw-10)*r.groundKw+(label==='A+++'?r.groundLabel:0):r.airBase+kw*r.airKw+(label==='A+++'?r.airLabel:0))+(el(i+'_smart').checked?r.smart:0)}
-function model(i,sc=0,override={}){let N=Math.round(v('term')), h=v('heatPrice')*(1+sc*.15), p=v('power')*(1-sc*.15), fixed=v('fixed'), base=v('gj')*1000/3.6, tap=v('dhw')*1000/3.6, cop=val(i,'cop')*(1+sc*.1), wc=val(i,'water')*(1+sc*.1), source=i===1&&v('shared')===1?v('sharedCost')/v('sharedN'):val(i,'source'), gross=(val(i,'install')*(1-(v('participants')>1?v('groupDiscount')/100:0))+source+v('disconnect')+val(i,'other')+val(i,'permitCost')+val(i,'extras')+(v('extraYear')===1?expansionCost(i):0))*(1-sc*.1), sub=override.noSub?0:subsidy(i), net=Math.max(0,gross-sub), loan=net*v('loan')/100, months=Math.round(v('loanYears'))*12, r=Math.pow(1+v('rate')/100,1/12)-1, pay=r===0?loan/months:loan*r/(1-Math.pow(1+r,-months)), cash=[-net], financed=[-(net-loan)], tco=net, ftco=net-loan, baseline=0,npv=-net,fnpv=-(net-loan), balance=loan, first={};for(let y=1;y<=N;y++){let expanded=y>=v('extraYear'), q=base+(expanded?v('extra')*v('extraHeat'):0), kwh=(q-tap)/cop+tap/wc+val(i,'aux')+val(i,'cool'), direct=Math.min(kwh,v('pv')), bat=Math.min(kwh-direct,v('battery')), grid=kwh-direct-bat, electricity=(grid*p*(1-v('ems')/100)+(direct+bat/(v('batteryEff')/100))*v('feed'))*Math.pow(1+v('powerGrowth')/100,y-1), heat=(q*3.6/1000*h+fixed)*Math.pow(1+v('heatGrowth')/100,y-1), maint=(val(i,'maint')+val(i,'grid')-val(i,'coolValue'))*Math.pow(1+v('inflation')/100,y-1), replacement=0;for(let [life,cost] of [['life','replace'],['extraLife','extraReplace'],['sourceLife','sourceReplace']])if(y%Math.round(val(i,life))===0&&y<N)replacement+=val(i,cost);if(expanded&&y===v('extraYear')&&y>1&&v('extra')>0)replacement+=expansionCost(i)*(1-sc*.1);replacement*=Math.pow(1+v('inflation')/100,y-1);let op=electricity+maint, debt=0;for(let m=0;m<12&&((y-1)*12+m)<months;m++){let due=Math.min(pay,balance*(1+r));balance=Math.max(0,balance*(1+r)-due);debt+=due}let delta=heat-op-replacement;cash.push(cash[y-1]+delta);financed.push(financed[y-1]+delta-debt);tco+=op+replacement;ftco+=op+replacement+debt;baseline+=heat;npv+=delta/Math.pow(1+v('discount')/100,y);fnpv+=(delta-debt)/Math.pow(1+v('discount')/100,y);if(y===1)first={heat,kwh,electricity,op,debt};}ftco+=balance;financed[N]-=balance;fnpv-=balance/Math.pow(1+v('discount')/100,N);return {gross,sub,net,cash,financed,tco,ftco,baseline,npv,fnpv,first,pay,loan,balance}}
-function pb(a){let k=a.findIndex(x=>x>=-0.00001);if(k<0)return 'Niet binnen looptijd';if(k===0)return 'Direct';let f=-a[k-1]/(a[k]-a[k-1]);return (k-1+Math.max(0,Math.min(1,f))).toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' jaar'}
-function validate(){for(let e of document.querySelectorAll('input[data-numeric=true]'))if((!e.id.endsWith('_kw')||e.value.trim()!=='')&&(!/^\d_/.test(e.id)||el('pick'+e.id[0]).checked)&&((e.value===''&&!Object.hasOwn(fallback,e.id))||!Number.isFinite(v(e.id))))return 'Controleer het getal bij '+(e.closest('label')?.firstChild?.textContent?.trim()||e.id)+'. Gebruik een komma of punt als decimaalteken, zonder duizendtalscheiding.';for(let [k] of fields){if(!['heatGrowth','powerGrowth','inflation'].includes(k)&&k!=='permit'&&v(k)<0)return 'Negatieve invoer niet toegestaan: '+k}if(v('dhw')>v('gj')||v('term')<1||v('term')>60||v('term')%1||v('loanYears')<1||v('loanYears')%1||v('extraYear')<1||v('extraYear')%1||v('sharedN')<1||v('sharedN')%1||v('participants')<1||v('participants')%1||v('batteryEff')<=0||v('batteryEff')>100||['loan','ems','groupDiscount'].some(k=>v(k)>100)||['heatGrowth','powerGrowth','inflation'].some(k=>v(k)<=-100))return 'Controleer percentages, looptijden, tapwater en deelnemers.';for(let i=0;i<3;i++){if(!el('pick'+i).checked)continue;const kw=el(i+'_kw').value.trim();if(kw!==''&&(parseNumeric(kw)<1||parseNumeric(kw)>70))return 'Subsidiabel vermogen moet tussen 1 en 70 kW liggen.';for(let [k] of sf)if(k!=='verified'&&val(i,k)<0)return 'Negatieve systeemwaarde.';if(['cop','water','life','extraLife','sourceLife'].some(k=>val(i,k)<1)||['life','extraLife','sourceLife'].some(k=>val(i,k)%1))return 'Rendement en levensduur moeten minimaal 1 zijn; levensduur in hele jaren.'}return ''}
-function updateOrigins(){for(let i=0;i<3;i++){const e=el(i+'_subPreview');if(e)e.textContent='Indicatieve ISDE: '+euro(subsidy(i))+' · vermogen '+(el(i+'_kw').value||estimatedKw())+' kW (controleer meldcode).';}for(const id of Object.keys(initialValues)){const e=el(id),badge=el('origin_'+id);if(!e||!badge)continue;let kind=origins[id];if(e.value==='')kind=Object.hasOwn(fallback,id)?'start':'empty';badge.textContent=kind==='own'?'Zelf ingevuld':kind==='estimate'?'Berekende schatting':kind==='empty'?'Niet ingevuld':'Startwaarde / aanname';badge.className='origin '+kind} }
-let wpStarted=false,wpCompleted=false;function wpStart(){if(!wpStarted){wpStarted=true;window.wpEvent?.('berekening_gestart')}}function render(){updateOrigins();const extraKwh=v('extra')*v('extraHeat'),extraGj=extraKwh*.0036;const demandFmt=n=>n.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});el('extraDemand').textContent=Number.isFinite(extraGj)&&extraGj>=0?demandFmt(extraGj)+' GJ/jaar':'Controleer invoer';el('extraDemandDetail').textContent=Number.isFinite(extraGj)&&extraGj>=0?fmt(extraKwh)+' kWh warmte per jaar (geen stroomverbruik)':'';el('futureDemand').textContent=Number.isFinite(v('gj')+extraGj)&&extraGj>=0?demandFmt(v('gj')+extraGj)+' GJ/jaar':'Controleer invoer';const chosen=names.map((_,i)=>i).filter(i=>el('pick'+i).checked);for(let i=0;i<names.length;i++)el('pump'+i).hidden=!chosen.includes(i);if(!chosen.length){results.textContent='Vink eerst minstens één warmtepomp aan bij Investeringen en techniek.';chart.innerHTML=cash.innerHTML=sensitivity.innerHTML='';return}let error=validate();elig.textContent=eligible()?'Bouwjaar/vergunningsdatum voldoet indicatief; overige voorwaarden en meldcode blijven vereist.':'Bouwjaar/vergunningsdatum niet aangetoond of voldoet niet: subsidie wordt op nul gezet.';demand.textContent=`Totaal oppervlak ${fmt(v('area')+v('extra'))} m²; warmte na uitbreiding ${fmt(v('gj')+v('extra')*v('extraHeat')*.0036)} GJ/jaar. ${v('extra')>0?`Indicatief vermogen ruimteverwarming: ${estimatedKw(false)} → ${estimatedKw(true)} kW. Automatische meerkosten: extra warmtevraag als aandeel van totale huidige warmtevraag × (50% van installatieprijs + 100% van bron-/PVT-kosten). Dit zijn voorlopige rekenaannames, geen marktprijzen. Bij uitbreiding in jaar 1 worden de meerkosten direct geïnvesteerd; anders in het gekozen jaar, zonder extra subsidie of lening. Per techniek handmatig aanpasbaar.`:''}`;if(error){results.textContent=error;chart.innerHTML=cash.innerHTML=sensitivity.innerHTML='';return}let selectedNames=chosen.map(i=>names[i]),colors=chosen.map(i=>techColors[i]),a=chosen.map(i=>model(i)),N=v('term');const hasLoan=v('loan')>0;let rows=[['Bruto investering',x=>euro(x.gross)],['Meerkosten uitbreiding (prijspeil nu)',x=>euro(expansionCost(chosen[a.indexOf(x)]))],['Indicatieve subsidie meegerekend',x=>euro(x.sub)],['Netto investering',x=>euro(x.net)],['Stroomverbruik jaar 1',x=>fmt(x.first.kwh)+' kWh'],['Energiekosten jaar 1',x=>euro(x.first.electricity)],['Exploitatie jaar 1',x=>euro(x.first.op)],['Exploitatie per maand',x=>euro(x.first.op/12)],['Besparing jaar 1 vóór financiering',x=>euro(x.first.heat-x.first.op)],['Benodigde eigen middelen',x=>euro(x.net-x.loan)],['Leningbedrag',x=>euro(x.loan)],['Lening per maand',x=>euro(x.pay)],['Totale rente volledige lening',x=>euro(Math.max(0,x.pay*Math.round(v('loanYears'))*12-x.loan))],['Maandvoordeel na lening (jaar 1)',x=>euro((x.first.heat-x.first.op-x.first.debt)/12)],['Terugverdientijd met indicatieve subsidie, zonder lening',x=>pb(x.cash)],['Terugverdientijd zonder subsidie of lening',x=>pb(model(chosen[a.indexOf(x)],0,{noSub:true}).cash)],['Terugverdientijd eigen inleg (met lening)',x=>x.loan>=x.net-0.00001?'Geen eigen inleg':pb(x.financed)],['Totale kosten zonder lening',x=>euro(x.tco)],['Totale kosten met lening',x=>euro(x.ftco)],['NCW zonder lening',x=>euro(x.npv)],['NCW met lening',x=>euro(x.fnpv)],['Verschil NCW door financiering',x=>euro(x.fnpv-x.npv)]];if(v('extra')===0)rows=rows.filter(([n])=>n!=='Meerkosten uitbreiding (prijspeil nu)');if(!hasLoan)rows=rows.filter(([n])=>!['Benodigde eigen middelen','Leningbedrag','Lening per maand','Totale rente volledige lening','Maandvoordeel na lening (jaar 1)','Terugverdientijd eigen inleg (met lening)','Totale kosten met lening','NCW met lening','Verschil NCW door financiering'].includes(n));if(wpStarted&&!wpCompleted&&a.every(x=>Number.isFinite(x.net)&&Number.isFinite(x.first.op))){wpCompleted=true;window.wpEvent?.('berekening_resultaat_berekend')}results.innerHTML=`<p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">Stadswarmte jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat/12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x,i)=>`<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat-x.first.op<0?'negative':''}">${euro(x.first.heat-x.first.op)}</strong>besparing vóór lening</div>`).join('')}</div><p>Stadswarmte totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan?'<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>':'<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>'}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n,i)=>`<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join('')}</tr>${rows.map(([n,f])=>`<tr><td>${n}</td>${a.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</table></div>${hasLoan?`<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v('rate').toLocaleString('nl-NL')}% en uw discontovoet is ${v('discount').toLocaleString('nl-NL')}%. ${v('rate')>v('discount')?'De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW.':v('rate')<v('discount')?'De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen.':'De rente en discontovoet zijn gelijk; het verschil is doorgaans klein.'} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>`:""}`;let years=[...new Set([...Array.from({length:Math.floor(N/5)+1},(_,i)=>i*5),N])].sort((a,b)=>a-b);cash.innerHTML=`<table class="comparison"><tr><th>Jaar</th>${selectedNames.map((n,i)=>`<th style="border-top:4px solid ${colors[i]}">${n}${hasLoan?'<br><small>zonder / met lening</small>':''}</th>`).join('')}</tr>${years.map(y=>`<tr><td>${y}</td>${a.map(x=>`<td>${euro(x.cash[y])}${hasLoan?`<br><small>${euro(x.financed[y])}</small>`:''}</td>`).join('')}</tr>`).join('')}</table>`;const chartMode=hasLoan?(el("chartMode")?.value||"cash"):"cash";let all=a.flatMap(x=>x[chartMode]),lo=Math.min(0,...all),hi=Math.max(1,...all),X=y=>65+y/N*675,Y=z=>25+(hi-z)/(hi-lo)*230;chart.innerHTML=`${hasLoan?`<label>Grafiek vergelijken <select id="chartMode"><option value="cash" ${chartMode==="cash"?"selected":""}>Zonder lening</option><option value="financed" ${chartMode==="financed"?"selected":""}>Met lening</option></select></label>`:""}<div class="chart-scroll"><svg viewBox="0 0 770 300" role="img" aria-label="Cumulatieve kasstromen ${chartMode==="cash"?"zonder":"met"} financiering"><line x1="65" x2="740" y1="${Y(0)}" y2="${Y(0)}" stroke="#667" stroke-dasharray="5 4"/>${[lo,0,hi].map(z=>`<text x="60" y="${Y(z)+4}" text-anchor="end" font-size="10">${Math.round(z)}</text>`).join('')}${a.map((x,i)=>`<polyline fill="none" stroke="${colors[i]}" stroke-width="3" points="${x[chartMode].map((z,y)=>X(y)+','+Y(z)).join(' ')}"/>`).join('')}${years.map(y=>`<text x="${X(y)}" y="275" font-size="12" text-anchor="middle">${y}</text>`).join('')}</svg></div><p class="chart-legend">${selectedNames.map((n,i)=>`<span style="color:${colors[i]}">● ${n}</span>`).join(' &nbsp; ')}</p><small>Rekenperiode: ${N} jaar (standaard 50 jaar, indicatieve levensduur gesloten bodembron; aanpasbaar bij Rekenperiode en prijsontwikkeling). Vervangingen volgens de ingevoerde levensduren en kosten. Langetermijnuitkomsten zijn sterk afhankelijk van prijsontwikkeling. Cumulatief voordeel in euro tegenover stadswarmte, ${chartMode==="cash"?"zonder":"met"} financiering. De stippellijn is het nulpunt; horizontale as: jaren.</small>`;sensitivity.innerHTML=`<table class="comparison"><tr><th>Scenario (NCW)</th>${selectedNames.map((n,i)=>`<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join('')}</tr>${[[1,'Optimistisch'],[0,'Realistisch'],[-1,'Pessimistisch']].map(([s,n])=>`<tr><td>${n}</td>${chosen.map(i=>`<td>${euro(model(i,s).npv)}</td>`).join('')}</tr>`).join('')}${[['heatPrice','Warmteprijs'],['power','Stroomprijs'],['disconnect','Afkoppeling']].flatMap(([k,n])=>[-.2,.2].map(d=>{let old=el(k).value;el(k).value=v(k)*(1+d);let row=`<tr><td>${n} ${d>0?'+':''}${d*100}%</td>${chosen.map(i=>`<td>${euro(model(i).npv)}</td>`).join('')}</tr>`;el(k).value=old;return row})).join('')}</table>`}
-const links=[['RVO ISDE 2027','https://www.rvo.nl/subsidies-financiering/isde/isde-wat-wijzigt-er-2027'],['RVO meldcodelijsten','https://www.rvo.nl/subsidies-financiering/isde/meldcodelijsten'],['Woningoppervlakten Jean-Paul Sartrestraat','https://www.woningbase.nl/woonplaats/rotterdam/jean-paul-sartrestraat'],['ACM afkoppeling 2027','https://consument.acm.nl/stadsverwarming-en-blokverwarming/warmtetarieven'],['Vattenfall Rotterdam 2026 (tarievenblad)','https://www.vattenfall.nl/media/1.-thuis/stadsverwarming/tarieven-rotterdam-def.pdf'],['Vattenfall Rotterdam 2027 (tarievenblad)','https://www.vattenfall.nl/media/_0sitewide-blokken/stadsverwarming--tn-bd-vb/tarieven-2027/tarievenblad-2027-stadswarmte-rotterdam.pdf'],['ACM wettelijke maxima','https://www.acm.nl/nl/energie/warmte-en-koude/warmtetarieven/tarieven-warmte-en-koude'],['RVO ISDE voorwaarden','https://www.rvo.nl/subsidies-financiering/isde/woningeigenaren/warmtepomp'],['Warmtefonds rente','https://www.warmtefonds.nl/particulieren/actuele-rentetarieven'],['Warmtefonds voorwaarden','https://www.warmtefonds.nl/particulieren/energiebesparende-maatregelen/warmtepomp'],['Gemeente Rotterdam bodemenergie','https://www.rotterdam.nl/bodemenergie'],['WKO eerste verkenning','https://www.rvo.nl/onderwerpen/duurzaam-verwarmen-koelen/wko-bodemenergietool'],['NIBE technisch voorbeeld (geen aanbeveling)','https://www.nibe.com/products/heat-pump/ground-source-heat-pump/s1256'],['DCMR – nog locatiespecifiek te controleren','https://www.dcmr.nl/']];sources.innerHTML='<p>Vattenfall contracttarieven bevestigd met een tarievenoverzicht van 17 december 2026 (CW4, inclusief btw): 2026 € 275,04 + € 33,73 + € 178,51 = € 487,28 per jaar; 2027 € 283,77 + € 35,51 + € 184,08 = € 503,36 per jaar. Variabel respectievelijk € 40,970600 en € 56,499982 per GJ. Controleer uw eigen contract. Het persoonlijke document wordt niet gepubliceerd.</p><p>Geraadpleegd 16 december 2026 (DCMR: verwijzing, niet inhoudelijk geverifieerd). Stadswarmte: Vattenfall Rotterdam, verwarming en warm tapwater t/m 49 kW, inclusief btw. Afkoppeling: ACM-maximum. Alle overige startwaarden zijn illustratief, geen offertes.</p>'+links.map(([n,u])=>`<p><a href="${u}" target="_blank" rel="noopener">${n}</a></p>`).join('');el('area').insertAdjacentHTML('afterend','<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Uw jaarverbruik blijft behouden totdat u deze knop gebruikt.</small>');el('estimateHeat').addEventListener('click',()=>{wpStart();el('gj').value=(v('dhw')+22*v('area')/186).toFixed(1);origins.gj='estimate';render()});document.addEventListener('input',e=>{if(e.isTrusted&&e.target.matches('input,select')){wpStart();if(/^pick[0-2]$/.test(e.target.id)&&e.target.checked)window.wpEvent?.(['type_lucht_water','type_bodem','type_pvt'][Number(e.target.id.slice(4))]);}if(Object.hasOwn(initialValues,e.target.id))origins[e.target.id]='own';if(/^pick[0-2]$/.test(e.target.id)){const d=el('pump'+e.target.id.slice(4));d.open=e.target.checked;d.hidden=!e.target.checked;}if(e.target.id==='year'){rememberTariffOverrides();applyTariffYear(v('year'));}render()});render();
-</script></body></html>
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Warmtepomp Bespaarcalculator</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f5f4;
+      color: #18332f;
+      font:
+        16px system-ui,
+        sans-serif;
+    }
+    header {
+      background: #173f39;
+      color: white;
+      padding: 32px max(5%, calc((100% - 1200px) / 2));
+    }
+    h1 {
+      font-size: clamp(25px, 4vw, 40px);
+      margin: 8px 0;
+    }
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+    }
+    section {
+      background: white;
+      border: 1px solid #dce5e1;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0 0 16px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+    p,
+    small {
+      line-height: 1.55;
+    }
+    small {
+      display: block;
+      color: #526761;
+    }
+    .fields,
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #b5c8c0;
+      border-radius: 8px;
+      padding: 10px;
+      width: 100%;
+      margin: 5px 0;
+      background: white;
+      color: inherit;
+    }
+    button {
+      width: auto;
+      cursor: pointer;
+      background: #235e50;
+      color: white;
+      border: 0;
+    }
+    button.secondary {
+      background: #e5efeb;
+      color: #173f39;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .metric {
+      background: #edf4f0;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .metric strong {
+      display: block;
+      font-size: 25px;
+      margin: 8px 0;
+    }
+    .negative {
+      color: #a03928;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 10px;
+      text-align: right;
+      border-bottom: 1px solid #dce5e1;
+      white-space: nowrap;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+    }
+    details {
+      margin: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .note {
+      background: #fff5df;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    a {
+      color: #176452;
+    }
+    body.simple .advanced {
+      display: none;
+    }
+    @media print {
+      body {
+        background: white;
+      }
+      header {
+        background: white;
+        color: black;
+        padding: 10px;
+      }
+      button,
+      .toolbar {
+        display: none;
+      }
+      section {
+        break-inside: avoid;
+        border: 0;
+        padding: 8px;
+      }
+      body.simple .advanced {
+        display: block;
+      }
+      input,
+      select {
+        border: 0;
+        padding: 0;
+      }
+      main {
+        padding: 0;
+      }
+      .scroll {
+        overflow: visible;
+      }
+      table {
+        font-size: 10px;
+      }
+      td,
+      th {
+        padding: 4px;
+      }
+    }
+    .panel {
+      margin: 0;
+    }
+    .panel > summary {
+      font-size: 21px;
+      padding: 4px 0;
+    }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      padding: 10px;
+      background: #edf4f0;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+    .choice input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+    }
+    .pump details {
+      padding: 0 12px;
+    }
+    .panel[open] > summary {
+      margin-bottom: 16px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: #e5efeb;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .mode-switch button {
+      margin: 0;
+      background: transparent;
+      color: #173f39;
+    }
+    .mode-switch button[aria-pressed="true"] {
+      background: #235e50;
+      color: white;
+    }
+    .input-group {
+      min-width: 0;
+      border: 1px solid #dce5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .input-group legend {
+      font-weight: 700;
+      padding: 0 6px;
+    }
+    .group-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 16px;
+    }
+    .group-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+      gap: 10px;
+    }
+    .optional-column {
+      background: #f2f6f4;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .group-columns h3 {
+      margin: 0 0 10px;
+    }
+    .group-fields input::placeholder {
+      color: #64756e;
+      opacity: 1;
+    }
+    body.simple
+      .optional-column:has(.group-fields):not(:has(label:not(.advanced))) {
+      display: none;
+    }
+    .privacy {
+      background: #e8f3ed;
+      border-color: #b9d6c6;
+    }
+    .privacy p {
+      margin: 6px 0 0;
+    }
+    .origin {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: #fff0d6;
+      color: #74501b;
+      margin-top: 4px;
+    }
+    .origin.own {
+      background: #dceee2;
+      color: #245b3a;
+    }
+    .origin.empty {
+      background: #eee;
+      color: #555;
+    }
+    .field-help {
+      margin: 5px 0;
+      font-weight: 400;
+    }
+    .field-help summary {
+      font-size: 12px;
+      color: #176452;
+    }
+    .field-help small {
+      padding: 5px 0;
+    }
+    .field-help[open] {
+      background: #f2f6f4;
+      padding: 5px;
+      border-radius: 5px;
+    }
+    .print-disclaimer {
+      display: none;
+    }
+    @media print {
+      .print-disclaimer {
+        display: block;
+        font-size: 10pt;
+      }
+      .screen-disclaimer,
+      #disclaimer {
+        display: none;
+      }
+    }
+    .comparison {
+      table-layout: fixed;
+      width: 100%;
+      min-width: 0;
+    }
+    .comparison th,
+    .comparison td {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      vertical-align: middle;
+    }
+    .comparison th:first-child,
+    .comparison td:first-child {
+      width: 36%;
+      text-align: left;
+    }
+    .comparison th:not(:first-child),
+    .comparison td:not(:first-child) {
+      text-align: center;
+    }
+    .comparison th {
+      background: #edf4f0;
+    }
+    .comparison tr:nth-child(even) td {
+      background: #f7faf8;
+    }
+    .comparison td:first-child {
+      font-weight: 500;
+    }
+    .comparison-cards {
+      display: grid;
+      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+      gap: 10px;
+    }
+    .comparison-cards .metric {
+      min-width: 0;
+      border-top: 4px solid var(--tech);
+      overflow-wrap: anywhere;
+    }
+    .comparison-cards .metric strong {
+      font-size: clamp(16px, 2.4vw, 25px);
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .chart-legend span {
+      font-weight: 600;
+    }
+    .chart-scroll {
+      overflow-x: auto;
+    }
+    .chart-scroll svg {
+      min-width: 420px;
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .comparison th,
+      .comparison td {
+        font-size: 11px;
+        padding: 7px 3px;
+      }
+      .comparison-cards {
+        gap: 4px;
+      }
+      .comparison-cards .metric {
+        padding: 7px;
+        font-size: 11px;
+      }
+      .comparison-cards .metric strong {
+        font-size: 15px;
+      }
+    }
+    @media print {
+      .chart-scroll svg {
+        min-width: 0;
+      }
+      .comparison th,
+      .comparison td {
+        font-size: 9px;
+      }
+    }
+  </style>
+  <script>
+    window.wpEvent = function () {};
+  </script>
+  <body class="simple">
+    <header>
+      <small style="color: #c6e0d5"
+        >NEDERLAND · ontwikkelversie 3.0-alpha.1 / 19-12-2026</small
+      >
+      <h1>Warmtepomp Bespaarcalculator</h1>
+      <p>
+        Vergelijk uw warmtevoorziening. Onafhankelijk, lokaal en zonder
+        registratie.
+      </p>
+    </header>
+    <main>
+      <section>
+        <strong
+          >Ontwikkelversie – nog niet geschikt voor landelijke
+          berekeningen.</strong
+        >
+        <p>
+          Deze technische basis gebruikt voorlopig het oorspronkelijke
+          Pascalkwartier-warmtenetprofiel. Aardgas, woningprofielen en
+          uitgebreide koelvergelijking worden nog ontwikkeld. Analytics is
+          uitgeschakeld.
+        </p>
+      </section>
+      <section class="note screen-disclaimer">
+        <strong>Belangrijk:</strong> De uitkomsten zijn indicatief, geen
+        professioneel advies of garantie. Aan de inhoud en uitkomsten kunnen
+        geen rechten worden ontleend. Controleer uw gegevens, voorwaarden en
+        offertes zelf.
+        <a
+          href="#disclaimer"
+          onclick="document.getElementById('disclaimer').open = true"
+          >Lees de volledige disclaimer</a
+        >.
+      </section>
+      <section class="privacy">
+        <strong>Uw privacy staat voorop</strong>
+        <p>
+          U hoeft geen account aan te maken, persoonsgegevens in te vullen of
+          documenten te uploaden. De berekeningen vinden plaats in uw eigen
+          browser. Alleen als u kiest voor ‘Bewaar instellingen’ worden uw
+          invoergegevens lokaal in deze browser opgeslagen. Umami verwerkt
+          beperkte bezoek- en gebruiksstatistieken zonder trackingcookies;
+          ingevulde rekenwaarden worden niet meegestuurd. Zie de
+          privacyverklaring onderaan.
+        </p>
+      </section>
+      <section>
+        <div class="toolbar">
+          <div class="mode-switch" role="group" aria-label="Rekenmodus">
+            <button
+              id="modeBasic"
+              type="button"
+              aria-pressed="true"
+              onclick="setMode(true)"
+            >
+              Eenvoudige modus</button
+            ><button
+              id="modeAdvanced"
+              type="button"
+              aria-pressed="false"
+              onclick="setMode(false)"
+            >
+              Uitgebreide modus
+            </button>
+          </div>
+          <button class="secondary" onclick="save()">Bewaar instellingen</button
+          ><button class="secondary" onclick="load()">
+            Herstel instellingen</button
+          ><button
+            class="secondary"
+            onclick="
+              window.wpEvent?.('rapport_print_geopend');
+              window.print();
+            "
+          >
+            Print / PDF-rapport
+          </button>
+        </div>
+        <p>
+          Vul uw eigen woonoppervlak in (standaard 150 m²). Gebruik bij voorkeur
+          uw werkelijke jaarlijkse energieverbruik zoals vermeld op uw
+          jaarafrekening.<br /><br />Is uw jaarverbruik niet bekend? Gebruik dan
+          de knop ‘Schat warmteverbruik’. In een volgende ontwikkelversie kunt u
+          facultatief uw woningtype en energielabel opgeven voor een
+          nauwkeurigere schatting.<br /><br />De berekende warmtebehoefte is
+          indicatief en kan afwijken van uw werkelijke verbruik door onder
+          andere isolatie, bewonersgedrag en weersomstandigheden. Controleer ook
+          het bouwjaar en, indien relevant voor subsidie, de datum van de
+          bouwvergunning.
+        </p>
+        <p id="status" role="status"></p>
+        <div class="note">
+          Rekenvoorbeeld, geen offerte of subsidieadvies. Alle installatiekosten
+          en rendementen zijn aannames totdat u ze vervangt door eigen gegevens.
+          Controleer uw contract, vergunning en warmteverlies.
+        </div>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>1. Uw woning en tarieven</summary>
+          <div class="fields" id="general"></div>
+          <p id="elig"></p>
+          <p id="demand"></p>
+        </details>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>2. Investeringen en techniek</summary>
+          <p>
+            Vink één of meerdere warmtepompen aan om de instellingen te openen
+            en te vergelijken. Bedragen per woning, inclusief btw. Collectieve
+            bronkosten worden gelijk verdeeld; laat de bron technisch
+            dimensioneren voor alle deelnemers.
+          </p>
+          <div id="systems"></div>
+        </details>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>3. Resultaten</summary>
+          <div id="results" aria-live="polite"></div>
+        </details>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>4. Cumulatieve besparing tegenover stadswarmte</summary>
+          <div id="chart"></div>
+          <div class="scroll" id="cash"></div>
+        </details>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>5. Scenario's en gevoeligheid</summary>
+          <p>
+            Optimistisch: warmte +15%, stroom −15%, investering −10%, rendement
+            +10%. Pessimistisch: omgekeerd. Geen voorspellingen.
+          </p>
+          <div class="scroll" id="sensitivity"></div>
+        </details>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>6. Comfort en haalbaarheid</summary>
+          <p>
+            <b>Lucht-water:</b> buitenunit, geluid en winterrendement
+            controleren. <b>Bodem:</b> stabiele bron, mogelijk passieve koeling;
+            vergunning, interferentie en bronontwerp controleren.
+            <b>PVT:</b> dakoppervlak, bronvermogen, geluid en eventuele
+            PV-opbrengst controleren. Vloerkoeling vraagt condensbeveiliging.
+            Laat een warmteverliesberekening maken, zeker bij uitbreiding.
+          </p>
+          <p>
+            Koelwaardering is uitsluitend een vermeden uitgave als u werkelijk
+            een alternatief zou gebruiken. Anders is het een subjectieve
+            comfortwaarde en geen kasstroom.
+          </p>
+        </details>
+      </section>
+      <section>
+        <details class="panel">
+          <summary>7. Bronnen en rekenverantwoording</summary>
+          <div id="sources"></div>
+          <details>
+            <summary>Rekenregels</summary>
+            <p>
+              1 GJ = 277,7778 kWh warmte. Tapwater wordt apart gehouden bij
+              uitbreiding. Stroom = ruimtewarmte / seizoensrendement + tapwater
+              / rendement tapwater + hulpstroom + koelstroom. PV vervangt alleen
+              daadwerkelijk extra zelfgebruik tegen gemiste
+              terugleververgoeding. EMS-korting geldt alleen voor netstroom.
+              Batterij/EMS/PV-investeringen en vervanging kunnen worden
+              toegevoegd aan de systeemkosten; geen dubbeltelling met bestaande
+              installaties.
+            </p>
+            <p>
+              Netto investering = installatie + bron + afkoppeling + overige
+              kosten − korting − toegestane ingevoerde subsidie. Jaarlijkse
+              kasstroom = vermeden warmtekosten − exploitatie − vervanging −
+              eventuele leningbetaling. NCW gebruikt nominale discontovoet;
+              kosten groeien jaarlijks met ingevoerde percentages. Geen
+              restwaarde, belastingen of subsidie-uitbetalingstermijn
+              gemodelleerd. Terugverdientijd wordt geschat door lineaire
+              interpolatie tussen jaarlijkse kasstromen rond het eerste nulpunt;
+              dit is geen exacte maandberekening en niet gegarandeerd blijvend.
+              Terugverdientijd eigen inleg is niet de aflostermijn. Financiering
+              is een annuïteit op basis van effectieve jaarrente, met
+              maandbetalingen.
+            </p>
+          </details>
+        </details>
+      </section>
+      <footer style="padding: 16px 0; color: #526761">
+        <p>
+          <strong>Open en controleerbaar</strong> ·
+          <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator"
+            >Bekijk de openbare broncode</a
+          >
+          ·
+          <a
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/PRIVACY.md"
+            >Privacy en zelf controleren</a
+          >
+          ·
+          <a
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/METHODOLOGIE.md"
+            >Rekenmethodiek</a
+          >
+          ·
+          <a
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/CHANGELOG.md"
+            >Wijzigingen</a
+          >
+        </p>
+        <details id="disclaimer">
+          <summary>Disclaimer – gebruik en aansprakelijkheid</summary>
+          <p>
+            De Warmtepomp Bespaarcalculator is een onafhankelijk
+            bewonersinitiatief zonder commercieel oogmerk. De calculator is
+            uitsluitend bedoeld om bewoners op informatieve en indicatieve wijze
+            inzicht te geven in de mogelijke financiële gevolgen van een
+            overstap van stadsverwarming naar een alternatieve
+            warmtevoorziening.
+          </p>
+          <p>
+            Hoewel de calculator met zorg is samengesteld, kunnen de gebruikte
+            gegevens, tarieven, subsidieregelingen, aannames en rekenmodellen
+            onvolledig, onjuist of verouderd zijn.
+          </p>
+          <p>
+            De weergegeven resultaten, besparingen, subsidiebedragen en
+            terugverdientijden zijn indicatief en bieden geen garantie voor
+            toekomstige resultaten. Aan de inhoud en uitkomsten van deze
+            calculator kunnen geen rechten worden ontleend.
+          </p>
+          <p>
+            De calculator vormt geen financieel, fiscaal, juridisch of
+            installatietechnisch advies en vervangt geen professioneel advies,
+            warmteverliesberekening of offerte van een deskundige installateur.
+          </p>
+          <p>
+            Gebruikers zijn zelf verantwoordelijk voor het controleren van de
+            ingevoerde gegevens, de toepasselijke tarieven, subsidievoorwaarden,
+            technische mogelijkheden en eventuele vergunningseisen, evenals voor
+            de beslissingen die zij op basis daarvan nemen.
+          </p>
+          <p>
+            Het gebruik van de calculator is geheel vrijwillig en voor eigen
+            rekening en risico. Voor zover wettelijk toegestaan, aanvaardt de
+            initiatiefnemer geen aansprakelijkheid voor directe of indirecte
+            schade die voortvloeit uit het gebruik van de calculator of het
+            vertrouwen op de weergegeven resultaten.
+          </p>
+          <p>
+            De initiatiefnemer heeft geen commercieel belang bij de aanschaf van
+            een specifiek merk, type warmtepomp of dienstverlening van een
+            bepaalde leverancier of installateur.
+          </p>
+        </details>
+        <p class="print-disclaimer">
+          <strong>Disclaimer:</strong> De uitkomsten zijn indicatief, geen
+          professioneel advies of garantie. Aan de inhoud en uitkomsten kunnen
+          geen rechten worden ontleend. Controleer uw gegevens, voorwaarden en
+          offertes zelf.
+        </p>
+      </footer>
+    </main>
+    <script src="isde.js"></script>
+    <script>
+      const defaultTariffYear = 2027,
+        tariffs = {
+          2026: { gj: 40.9706, fixed: 487.28, cap: 3904.26 },
+          2027: { gj: 56.499982, fixed: 503.36, cap: 1180.09 },
+        };
+      const legacyFixed = { 2026: 827.88, 2027: 873 },
+        tariffKeys = { heatPrice: "gj", fixed: "fixed", disconnect: "cap" };
+      let activeTariffYear = defaultTariffYear,
+        tariffOverrides = {};
+      const techColors = ["#237a70", "#a66a24", "#6859a0"];
+      const names = ["Lucht-water", "Bodem", "PVT"];
+      const defaults = [
+        [12000, 0, 3.8, 2.5, 180, 15, 8500],
+        [13000, 6500, 4.8, 2.8, 180, 20, 10000],
+        [16000, 4000, 4.2, 2.6, 180, 18, 10000],
+      ];
+      const fields = [
+        [
+          "year",
+          "Tariefjaar",
+          defaultTariffYear,
+          "select",
+          "Standaard: Vattenfall Rotterdam. Eigen bedragen blijven bewaard per tariefjaar.",
+          [2026, 2027],
+        ],
+        ["area", "Huidig oppervlak (m²)", 150],
+        ["extra", "Uitbreiding (m²)", 0],
+        ["extraHeat", "Extra warmtevraag (kWh/m²/jaar)", 35, "a"],
+        ["extraYear", "Uitbreiding vanaf jaar", 1, "a"],
+        [
+          "gj",
+          "Warmteverbruik (GJ/jaar)",
+          25.7,
+          "n",
+          "Indicatieve startwaarde; vervang door uw jaarafrekening.",
+        ],
+        ["people", "Personen (informatief)", 4, "a"],
+        ["build", "Bouwjaar (controleer bij twijfel)", 2018],
+        ["permit", "Datum aanvraag bouwvergunning", "", "date"],
+        [
+          "fixed",
+          "Vaste warmtekosten (€/jaar)",
+          tariffs[defaultTariffYear].fixed,
+        ],
+        ["heatPrice", "Warmteprijs (€/GJ)", tariffs[defaultTariffYear].gj],
+        [
+          "disconnect",
+          "Afkoppeling (€)",
+          tariffs[defaultTariffYear].cap,
+          "n",
+          "ACM maximum 2027, geen offerte.",
+        ],
+        ["power", "Stroomprijs (€/kWh)", 0.28],
+        ["dhw", "Tapwater (GJ/jaar)", 8, "a"],
+        ["heatGrowth", "Warmteprijsstijging (%/jaar)", 2, "a"],
+        ["powerGrowth", "Stroomprijsstijging (%/jaar)", 2, "a"],
+        ["inflation", "Onderhoud / vervanging (%/jaar)", 2, "a"],
+        ["discount", "Discontovoet (%/jaar)", 4, "a"],
+        ["term", "Rekenperiode (jaar)", 50, "a"],
+        ["loan", "Financiering (% netto investering)", 0, "n"],
+        ["rate", "Effectieve leenrente (%)", 4.68, "n"],
+        ["loanYears", "Lening (jaar)", 15, "n"],
+        ["pv", "Extra beschikbare eigen zonnestroom (kWh/jaar)", 0, "a"],
+        ["feed", "Gemiste terugleververgoeding (€/kWh)", 0.06, "a"],
+        ["ems", "Netstroomkorting door EMS/dynamisch (%)", 0, "a"],
+        [
+          "battery",
+          "Extra via batterij geleverde zonnestroom (kWh/jaar)",
+          0,
+          "a",
+        ],
+        ["batteryEff", "Batterijrendement (%)", 85, "a"],
+        ["participants", "Deelnemende woningen inkoop", 1, "a"],
+        ["groupDiscount", "Offertekorting installatie (%)", 0, "a"],
+        ["shared", "Gedeelde bodembron (0=nee, 1=ja)", 0, "a"],
+        ["sharedCost", "Totale gedeelde bronkosten (€)", 0, "a"],
+        ["sharedN", "Woningen gedeelde bron", 1, "a"],
+      ];
+      const sf = [
+        ["install", "Installatie (€)"],
+        ["source", "Eigen bron / PVT meerkosten (€)"],
+        ["cop", "Seizoensrendement ruimte"],
+        ["water", "Rendement tapwater"],
+        ["maint", "Onderhoud (€/jaar)"],
+        ["life", "Levensduur toestel (jaar)"],
+        ["replace", "Vervanging toestel (€)"],
+        ["other", "Overige werkzaamheden (€)"],
+        ["permitCost", "Vergunning / onderzoek (€)"],
+        ["sub", "Exact ISDE-bedrag volgens meldcode (€)"],
+        ["verified", "Overige ISDE-voorwaarden gecontroleerd (0/1)"],
+        ["aux", "Hulpstroom (kWh/jaar)"],
+        ["cool", "Koelstroom (kWh/jaar)"],
+        ["coolValue", "Werkelijk vermeden koelkosten (€/jaar)"],
+        ["grid", "Extra vaste stroomkosten (€/jaar)"],
+        ["extras", "Extra PV/batterij/EMS investering (€)"],
+        ["extraReplace", "Vervanging extra apparatuur (€)"],
+        ["extraLife", "Levensduur extra apparatuur (jaar)"],
+        ["sourceReplace", "Vervanging bron (€)"],
+        ["sourceLife", "Levensduur bron (jaar)"],
+        ["expCost", "Meerkosten uitbreiding (€; leeg = automatisch)"],
+      ];
+      const more = [1000, 0, 0, 0, 100, 0, 0, 0, 0, 0, 15, 0, 50, 0];
+      const hints = {
+        area: "Gebruik het woonoppervlak uit uw koopakte, BAG of woninggegevens, zonder eventuele toekomstige uitbreiding.",
+        gj: "Zoek op de jaarafrekening van uw warmteleverancier naar het totale warmteverbruik in GJ over twaalf maanden. Gebruik niet het maandelijkse voorschot.",
+        build:
+          "Gebruik het bouwjaar uit uw woninggegevens. Controleer bij twijfel de datum van de aanvraag van de bouwvergunning.",
+        permit:
+          "Gebruik de aanvraagdatum, niet de datum van oplevering. Laat leeg als onbekend.",
+        fixed:
+          "Tel de jaarlijkse vaste warmtekosten, meetkosten en eventuele huur van de afleverset op, inclusief btw. Laat verbruiksafhankelijke kosten buiten beschouwing.",
+        heatPrice:
+          "Zoek het variabele tarief per GJ inclusief btw. Gebruik bij voorkeur het tarief voor het gekozen rekenjaar, niet automatisch het historische factuurtarief.",
+        power:
+          "Gebruik de verwachte marginale stroomprijs per kWh inclusief energiebelasting en btw. Laat vaste leverings- en netbeheerkosten buiten beschouwing.",
+        disconnect:
+          "Gebruik een offerte voor definitieve verwijdering van de warmteaansluiting. De startwaarde is een wettelijk maximum, geen offerte.",
+        dhw: "Warmte voor tapwater in GJ per jaar. Als dit niet apart gemeten is, mag u de schatting laten staan.",
+        feed: "Gebruik de vergoeding per extra teruggeleverde kWh die u misloopt door eigen zonnestroom te gebruiken.",
+        install:
+          "Neem de installatieofferte inclusief btw, zonder apart ingevoerde bronkosten of subsidie.",
+        source:
+          "Vul alleen bron- of PVT-kosten in die nog niet in de installatieprijs zitten.",
+        cop: "Gebruik het verwachte seizoensrendement voor ruimteverwarming, niet het maximale rendement uit een brochure.",
+        water: "Gebruik het verwachte rendement voor warm tapwater.",
+        sub: "Gebruik het subsidiebedrag bij de exacte meldcode en controleer de voorwaarden.",
+        maint:
+          "Gebruik de jaarlijkse onderhoudskosten volgens offerte of onderhoudscontract.",
+        verified:
+          "Vul 1 in als de overige subsidievoorwaarden gecontroleerd zijn; anders 0.",
+      };
+      const initialValues = {},
+        origins = {};
+      const fallback = {};
+      const optionalIds = new Set([
+        "extra",
+        "extraHeat",
+        "extraYear",
+        "people",
+        "permit",
+        "dhw",
+        "heatGrowth",
+        "powerGrowth",
+        "inflation",
+        "discount",
+        "term",
+        "loan",
+        "rate",
+        "loanYears",
+        "pv",
+        "feed",
+        "ems",
+        "battery",
+        "batteryEff",
+        "participants",
+        "groupDiscount",
+        "shared",
+        "sharedCost",
+        "sharedN",
+      ]);
+      function setMode(simple) {
+        window.wpEvent?.(simple ? "modus_eenvoudig" : "modus_uitgebreid");
+        document.body.classList.toggle("simple", simple);
+        document
+          .getElementById("modeBasic")
+          .setAttribute("aria-pressed", simple);
+        document
+          .getElementById("modeAdvanced")
+          .setAttribute("aria-pressed", !simple);
+      }
+      function field(
+        id,
+        label,
+        val,
+        type = "n",
+        help = "",
+        opts = [],
+        optional = false,
+      ) {
+        optional = optional || optionalIds.has(id);
+        if (optional && type !== "date") fallback[id] = val;
+        initialValues[id] = optional ? "" : String(val);
+        origins[id] = "start";
+        let advanced = type === "a";
+        let hint =
+          hints[id.replace(/^\d_/, "")] ||
+          help ||
+          "Gebruik uw eigen gegevens of een offerte indien beschikbaar. De startwaarde is een rekenaanname.";
+        return `<label class="${advanced ? "advanced" : ""}">${label}${type === "select" ? `<select id="${id}">${opts.map((x) => `<option ${x == val ? "selected" : ""}>${x}</option>`).join("")}</select>` : `<input id="${id}" type="${type === "date" ? "date" : "text"}" value="${optional ? "" : val}" ${type === "date" ? "" : 'inputmode="decimal" data-numeric="true"'} ${optional && type !== "date" ? `placeholder="${val}"` : ""}>`}<small>${help || (type === "date" ? "Onbekend: laat leeg." : optional ? "Optioneel · leeg = " + val : "Aanpasbare invoer; controleer uw eigen situatie.")}</small><span class="origin" id="origin_${id}"></span><details class="field-help"><summary aria-label="Uitleg bij ${label}">ⓘ Waar vind ik dit?</summary><small>${hint}</small></details></label>`;
+      }
+      const generalGroups = [
+          [
+            "Woning en warmteverbruik",
+            ["area", "gj", "build"],
+            ["people", "permit", "dhw"],
+          ],
+          [
+            "Energietarieven en afkoppeling",
+            ["year", "fixed", "heatPrice", "disconnect", "power"],
+            [],
+          ],
+          ["Toekomstige uitbreiding", [], ["extra", "extraHeat", "extraYear"]],
+          [
+            "Rekenperiode en prijsontwikkeling",
+            [],
+            ["term", "heatGrowth", "powerGrowth", "inflation", "discount"],
+          ],
+          ["Financiering", ["loan", "rate", "loanYears"], []],
+          [
+            "Zonnestroom, batterij en slim sturen",
+            [],
+            ["pv", "feed", "ems", "battery", "batteryEff"],
+          ],
+          [
+            "Collectieve inkoop en bodembron",
+            [],
+            [
+              "participants",
+              "groupDiscount",
+              "shared",
+              "sharedCost",
+              "sharedN",
+            ],
+          ],
+        ],
+        systemGroups = [
+          [
+            "Aanschaf en installatie",
+            ["install", "source"],
+            ["other", "permitCost", "sub", "extras"],
+          ],
+          [
+            "Rendement en jaarlijks onderhoud",
+            ["cop", "water", "maint"],
+            ["aux", "cool", "coolValue", "grid"],
+          ],
+          [
+            "Levensduur en vervanging",
+            ["life", "replace"],
+            [
+              "extraReplace",
+              "extraLife",
+              "sourceReplace",
+              "sourceLife",
+              "expCost",
+            ],
+          ],
+        ];
+      function group(title, main, opt, make, advanced = false) {
+        return (
+          '<fieldset class="input-group ' +
+          (advanced ? "advanced" : "") +
+          '"><legend>' +
+          title +
+          '</legend><div class="group-columns">' +
+          (main.length
+            ? '<div><h3>Basisgegevens</h3><div class="group-fields">' +
+              main.map((k) => make(k, false)).join("") +
+              "</div></div>"
+            : "") +
+          (opt.length
+            ? '<div class="optional-column"><h3>Optioneel / indien bekend</h3><div class="group-fields">' +
+              opt.map((k) => make(k, true)).join("") +
+              "</div></div>"
+            : "") +
+          "</div></fieldset>"
+        );
+      }
+      general.innerHTML = generalGroups
+        .map(([t, m, o], j) => {
+          const html = group(
+            t,
+            m,
+            o,
+            (k) => field(...fields.find((f) => f[0] === k)),
+            j >= 3 && t !== "Financiering",
+          );
+          return t === "Toekomstige uitbreiding"
+            ? html.replace(
+                "</fieldset>",
+                '<div class="group-fields" style="margin-top:12px"><label>Geschat extra warmteverbruik (GJ/jaar)<output id="extraDemand" style="display:block;font-weight:bold;font-size:1.2em" aria-live="polite"></output><small id="extraDemandDetail"></small></label><label>Geschat totaal warmteverbruik na uitbreiding (GJ/jaar)<output id="futureDemand" style="display:block;font-weight:bold;font-size:1.2em"></output><small>Het huidige warmteverbruik hierboven blijft ongewijzigd. De extra warmtevraag wordt vanaf het gekozen uitbreidingsjaar meegerekend.</small></label></div></fieldset>',
+              )
+            : html;
+        })
+        .join("");
+      systems.innerHTML = names
+        .map(
+          (n, i) =>
+            '<div class="pump"><label class="choice"><input type="checkbox" id="pick' +
+            i +
+            '" value="1"> ' +
+            n +
+            '</label><details id="pump' +
+            i +
+            '" hidden><summary>Instellingen ' +
+            n +
+            "</summary>" +
+            systemGroups
+              .map(([t, m, o]) =>
+                group(t, m, o, (k, optional) => {
+                  let j = sf.findIndex((f) => f[0] === k);
+                  return field(
+                    i + "_" + k,
+                    sf[j][1],
+                    [...defaults[i], ...more][j],
+                    j < 7 ? "n" : "a",
+                    k === "expCost"
+                      ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
+                      : "",
+                    [],
+                    optional,
+                  );
+                }),
+              )
+              .join("") +
+            '<fieldset class="input-group"><legend>ISDE-subsidie</legend><p id="' +
+            i +
+            '_subPreview"></p><small>Voorwaardelijke schatting voor één eerste warmtepomp; geen toezegging. PVT: alleen de warmtepomp, niet de panelen. Controleer de RVO-meldcode.</small><div class="group-fields advanced"><label>Aanschafjaar<select id="' +
+            i +
+            '_subYear"><option>2027</option><option>2026</option></select></label><label>Subsidiabel vermogen (kW)<input type="text" inputmode="decimal" data-numeric="true" id="' +
+            i +
+            '_kw" placeholder="Automatisch geschat"></label><label>Energielabel<select id="' +
+            i +
+            '_label"><option>A+++</option><option>A++</option><option value="none">Niet subsidiabel / lager</option></select></label><label>Subsidievoorwaarden<select id="' +
+            i +
+            '_eligibility"><option value="unknown">Nog te controleren</option><option value="yes">Gecontroleerd</option><option value="no">Voldoet niet</option></select></label><label ' +
+            (i === 2 ? "" : "hidden") +
+            '>PVT type warmtepomp<select id="' +
+            i +
+            '_pvtType"><option value="ground">Water-water</option><option value="air">Lucht-water</option></select></label><label class="choice"><input type="checkbox" id="' +
+            i +
+            '_smart"> Slimme aansturing bevestigd (RVO)</label></div></fieldset></details></div>',
+        )
+        .join("");
+      function parseNumeric(raw) {
+        const s = String(raw).trim();
+        return /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s)
+          ? Number(s.replace(",", "."))
+          : NaN;
+      }
+      const el = (id) => document.getElementById(id),
+        v = (id) =>
+          el(id).value === "" && Object.hasOwn(fallback, id)
+            ? Number(fallback[id])
+            : el(id).dataset.numeric === "true"
+              ? parseNumeric(el(id).value)
+              : Number(el(id).value),
+        val = (i, k) => v(i + "_" + k),
+        euro = (x) =>
+          new Intl.NumberFormat("nl-NL", {
+            style: "currency",
+            currency: "EUR",
+            maximumFractionDigits: 0,
+          }).format(x),
+        fmt = (x) => x.toLocaleString("nl-NL", { maximumFractionDigits: 1 });
+      function eligible() {
+        return (
+          v("build") < 2019 ||
+          (el("permit").value !== "" && el("permit").value < "2018-07-01")
+        );
+      }
+      function profile(area) {
+        el("area").value = area;
+        el("extra").value = 0;
+        el("extraYear").value = 1;
+        el("gj").value = (v("dhw") + (22 * area) / 186).toFixed(1);
+        render();
+      }
+      function rememberTariffOverrides() {
+        const own = {};
+        for (const k of Object.keys(tariffKeys)) {
+          if (origins[k] === "own") own[k] = el(k).value;
+        }
+        tariffOverrides[activeTariffYear] = own;
+      }
+      function applyTariffYear(year) {
+        activeTariffYear = year;
+        const own = tariffOverrides[year] || {};
+        for (const [k, t] of Object.entries(tariffKeys)) {
+          const custom = Object.hasOwn(own, k);
+          el(k).value = custom ? own[k] : tariffs[year][t];
+          origins[k] = custom ? "own" : "start";
+        }
+      }
+      function save() {
+        try {
+          rememberTariffOverrides();
+          localStorage.setItem(
+            "warmtepomp-landelijk-v30",
+            JSON.stringify(
+              Object.fromEntries(
+                [...document.querySelectorAll("input,select")].map((e) => [
+                  e.id,
+                  e.type === "checkbox" ? e.checked : e.value,
+                ]),
+              ),
+            ),
+          );
+          localStorage.setItem(
+            "warmtepomp-landelijk-origins",
+            JSON.stringify(origins),
+          );
+          localStorage.setItem(
+            "warmtepomp-landelijk-tariff-overrides",
+            JSON.stringify(tariffOverrides),
+          );
+          status.textContent = "Instellingen lokaal bewaard.";
+        } catch (e) {
+          status.textContent = "Lokale opslag niet beschikbaar.";
+        }
+      }
+      function load() {
+        try {
+          let d = JSON.parse(localStorage.getItem("warmtepomp-landelijk-v30"));
+          if (!d) throw 0;
+          Object.entries(d).forEach(([k, x]) => {
+            if (el(k)) {
+              if (el(k).type === "checkbox") {
+                el(k).checked = x === true;
+                if (/^pick/.test(k)) el("pump" + k.slice(4)).open = x === true;
+              } else el(k).value = x;
+            }
+          });
+          const savedOrigins = JSON.parse(
+            localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
+          );
+          Object.assign(origins, savedOrigins);
+          const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
+          el("year").value = year;
+          const savedOverrides = JSON.parse(
+            localStorage.getItem("warmtepomp-landelijk-tariff-overrides") ||
+              "null",
+          );
+          tariffOverrides = savedOverrides || {};
+          if (!savedOverrides) {
+            const own = {};
+            for (const [k, t] of Object.entries(tariffKeys)) {
+              if (!Object.hasOwn(d, k)) continue;
+              const amount =
+                k === "fixed" ? legacyFixed[year] : tariffs[year][t];
+              if (
+                savedOrigins[k] !== "start" ||
+                (Number(d[k]) !== amount && Number(d[k]) !== tariffs[year][t])
+              )
+                own[k] = d[k];
+            }
+            tariffOverrides[year] = own;
+          }
+          applyTariffYear(year);
+          render();
+          status.textContent = "Instellingen hersteld.";
+        } catch (e) {
+          status.textContent = "Geen opgeslagen instellingen beschikbaar.";
+        }
+      }
+      function estimatedKw(expanded = v("extraYear") === 1) {
+        return Math.max(
+          2,
+          Math.min(
+            70,
+            Math.ceil(
+              ((Math.max(0, v("gj") - v("dhw")) * 1000) / 3.6 +
+                (expanded ? v("extra") * v("extraHeat") : 0)) /
+                1800,
+            ),
+          ),
+        );
+      }
+      function expansionCost(i) {
+        if (v("extra") <= 0) return 0;
+        const manual = el(i + "_expCost").value.trim();
+        if (manual !== "") return parseNumeric(manual);
+        const base = (v("gj") * 1000) / 3.6,
+          ratio = (v("extra") * v("extraHeat")) / Math.max(1, base),
+          source =
+            i === 1 && v("shared") === 1
+              ? v("sharedCost") / v("sharedN")
+              : val(i, "source"),
+          install =
+            val(i, "install") *
+            (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0));
+        return ratio * (0.5 * install + source);
+      }
+      function subsidy(i) {
+        if (!eligible() || el(i + "_eligibility").value === "no") return 0;
+        const exact = el(i + "_sub").value;
+        if (exact !== "") return Math.max(0, parseNumeric(exact));
+        const year = Number(el(i + "_subYear").value),
+          r = ISDE[year],
+          kw =
+            el(i + "_kw").value.trim() === ""
+              ? estimatedKw()
+              : parseNumeric(el(i + "_kw").value),
+          label = el(i + "_label").value,
+          ground =
+            i === 1 || (i === 2 && el(i + "_pvtType").value === "ground");
+        if (!r || !Number.isFinite(kw) || kw < 1 || kw > 70 || label === "none")
+          return 0;
+        return (
+          (ground
+            ? r.groundBase +
+              Math.max(0, kw - 10) * r.groundKw +
+              (label === "A+++" ? r.groundLabel : 0)
+            : r.airBase + kw * r.airKw + (label === "A+++" ? r.airLabel : 0)) +
+          (el(i + "_smart").checked ? r.smart : 0)
+        );
+      }
+      function model(i, sc = 0, override = {}) {
+        let N = Math.round(v("term")),
+          h = v("heatPrice") * (1 + sc * 0.15),
+          p = v("power") * (1 - sc * 0.15),
+          fixed = v("fixed"),
+          base = (v("gj") * 1000) / 3.6,
+          tap = (v("dhw") * 1000) / 3.6,
+          cop = val(i, "cop") * (1 + sc * 0.1),
+          wc = val(i, "water") * (1 + sc * 0.1),
+          source =
+            i === 1 && v("shared") === 1
+              ? v("sharedCost") / v("sharedN")
+              : val(i, "source"),
+          gross =
+            (val(i, "install") *
+              (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0)) +
+              source +
+              v("disconnect") +
+              val(i, "other") +
+              val(i, "permitCost") +
+              val(i, "extras") +
+              (v("extraYear") === 1 ? expansionCost(i) : 0)) *
+            (1 - sc * 0.1),
+          sub = override.noSub ? 0 : subsidy(i),
+          net = Math.max(0, gross - sub),
+          loan = (net * v("loan")) / 100,
+          months = Math.round(v("loanYears")) * 12,
+          r = Math.pow(1 + v("rate") / 100, 1 / 12) - 1,
+          pay =
+            r === 0
+              ? loan / months
+              : (loan * r) / (1 - Math.pow(1 + r, -months)),
+          cash = [-net],
+          financed = [-(net - loan)],
+          tco = net,
+          ftco = net - loan,
+          baseline = 0,
+          npv = -net,
+          fnpv = -(net - loan),
+          balance = loan,
+          first = {};
+        for (let y = 1; y <= N; y++) {
+          let expanded = y >= v("extraYear"),
+            q = base + (expanded ? v("extra") * v("extraHeat") : 0),
+            kwh = (q - tap) / cop + tap / wc + val(i, "aux") + val(i, "cool"),
+            direct = Math.min(kwh, v("pv")),
+            bat = Math.min(kwh - direct, v("battery")),
+            grid = kwh - direct - bat,
+            electricity =
+              (grid * p * (1 - v("ems") / 100) +
+                (direct + bat / (v("batteryEff") / 100)) * v("feed")) *
+              Math.pow(1 + v("powerGrowth") / 100, y - 1),
+            heat =
+              (((q * 3.6) / 1000) * h + fixed) *
+              Math.pow(1 + v("heatGrowth") / 100, y - 1),
+            maint =
+              (val(i, "maint") + val(i, "grid") - val(i, "coolValue")) *
+              Math.pow(1 + v("inflation") / 100, y - 1),
+            replacement = 0;
+          for (let [life, cost] of [
+            ["life", "replace"],
+            ["extraLife", "extraReplace"],
+            ["sourceLife", "sourceReplace"],
+          ])
+            if (y % Math.round(val(i, life)) === 0 && y < N)
+              replacement += val(i, cost);
+          if (expanded && y === v("extraYear") && y > 1 && v("extra") > 0)
+            replacement += expansionCost(i) * (1 - sc * 0.1);
+          replacement *= Math.pow(1 + v("inflation") / 100, y - 1);
+          let op = electricity + maint,
+            debt = 0;
+          for (let m = 0; m < 12 && (y - 1) * 12 + m < months; m++) {
+            let due = Math.min(pay, balance * (1 + r));
+            balance = Math.max(0, balance * (1 + r) - due);
+            debt += due;
+          }
+          let delta = heat - op - replacement;
+          cash.push(cash[y - 1] + delta);
+          financed.push(financed[y - 1] + delta - debt);
+          tco += op + replacement;
+          ftco += op + replacement + debt;
+          baseline += heat;
+          npv += delta / Math.pow(1 + v("discount") / 100, y);
+          fnpv += (delta - debt) / Math.pow(1 + v("discount") / 100, y);
+          if (y === 1) first = { heat, kwh, electricity, op, debt };
+        }
+        ftco += balance;
+        financed[N] -= balance;
+        fnpv -= balance / Math.pow(1 + v("discount") / 100, N);
+        return {
+          gross,
+          sub,
+          net,
+          cash,
+          financed,
+          tco,
+          ftco,
+          baseline,
+          npv,
+          fnpv,
+          first,
+          pay,
+          loan,
+          balance,
+        };
+      }
+      function pb(a) {
+        let k = a.findIndex((x) => x >= -0.00001);
+        if (k < 0) return "Niet binnen looptijd";
+        if (k === 0) return "Direct";
+        let f = -a[k - 1] / (a[k] - a[k - 1]);
+        return (
+          (k - 1 + Math.max(0, Math.min(1, f))).toLocaleString("nl-NL", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          }) + " jaar"
+        );
+      }
+      function validate() {
+        for (let e of document.querySelectorAll("input[data-numeric=true]"))
+          if (
+            (!e.id.endsWith("_kw") || e.value.trim() !== "") &&
+            (!/^\d_/.test(e.id) || el("pick" + e.id[0]).checked) &&
+            ((e.value === "" && !Object.hasOwn(fallback, e.id)) ||
+              !Number.isFinite(v(e.id)))
+          )
+            return (
+              "Controleer het getal bij " +
+              (e.closest("label")?.firstChild?.textContent?.trim() || e.id) +
+              ". Gebruik een komma of punt als decimaalteken, zonder duizendtalscheiding."
+            );
+        for (let [k] of fields) {
+          if (
+            !["heatGrowth", "powerGrowth", "inflation"].includes(k) &&
+            k !== "permit" &&
+            v(k) < 0
+          )
+            return "Negatieve invoer niet toegestaan: " + k;
+        }
+        if (
+          v("dhw") > v("gj") ||
+          v("term") < 1 ||
+          v("term") > 60 ||
+          v("term") % 1 ||
+          v("loanYears") < 1 ||
+          v("loanYears") % 1 ||
+          v("extraYear") < 1 ||
+          v("extraYear") % 1 ||
+          v("sharedN") < 1 ||
+          v("sharedN") % 1 ||
+          v("participants") < 1 ||
+          v("participants") % 1 ||
+          v("batteryEff") <= 0 ||
+          v("batteryEff") > 100 ||
+          ["loan", "ems", "groupDiscount"].some((k) => v(k) > 100) ||
+          ["heatGrowth", "powerGrowth", "inflation"].some((k) => v(k) <= -100)
+        )
+          return "Controleer percentages, looptijden, tapwater en deelnemers.";
+        for (let i = 0; i < 3; i++) {
+          if (!el("pick" + i).checked) continue;
+          const kw = el(i + "_kw").value.trim();
+          if (kw !== "" && (parseNumeric(kw) < 1 || parseNumeric(kw) > 70))
+            return "Subsidiabel vermogen moet tussen 1 en 70 kW liggen.";
+          for (let [k] of sf)
+            if (k !== "verified" && val(i, k) < 0)
+              return "Negatieve systeemwaarde.";
+          if (
+            ["cop", "water", "life", "extraLife", "sourceLife"].some(
+              (k) => val(i, k) < 1,
+            ) ||
+            ["life", "extraLife", "sourceLife"].some((k) => val(i, k) % 1)
+          )
+            return "Rendement en levensduur moeten minimaal 1 zijn; levensduur in hele jaren.";
+        }
+        return "";
+      }
+      function updateOrigins() {
+        for (let i = 0; i < 3; i++) {
+          const e = el(i + "_subPreview");
+          if (e)
+            e.textContent =
+              "Indicatieve ISDE: " +
+              euro(subsidy(i)) +
+              " · vermogen " +
+              (el(i + "_kw").value || estimatedKw()) +
+              " kW (controleer meldcode).";
+        }
+        for (const id of Object.keys(initialValues)) {
+          const e = el(id),
+            badge = el("origin_" + id);
+          if (!e || !badge) continue;
+          let kind = origins[id];
+          if (e.value === "")
+            kind = Object.hasOwn(fallback, id) ? "start" : "empty";
+          badge.textContent =
+            kind === "own"
+              ? "Zelf ingevuld"
+              : kind === "estimate"
+                ? "Berekende schatting"
+                : kind === "empty"
+                  ? "Niet ingevuld"
+                  : "Startwaarde / aanname";
+          badge.className = "origin " + kind;
+        }
+      }
+      let wpStarted = false,
+        wpCompleted = false;
+      function wpStart() {
+        if (!wpStarted) {
+          wpStarted = true;
+          window.wpEvent?.("berekening_gestart");
+        }
+      }
+      function render() {
+        updateOrigins();
+        const extraKwh = v("extra") * v("extraHeat"),
+          extraGj = extraKwh * 0.0036;
+        const demandFmt = (n) =>
+          n.toLocaleString("nl-NL", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        el("extraDemand").textContent =
+          Number.isFinite(extraGj) && extraGj >= 0
+            ? demandFmt(extraGj) + " GJ/jaar"
+            : "Controleer invoer";
+        el("extraDemandDetail").textContent =
+          Number.isFinite(extraGj) && extraGj >= 0
+            ? fmt(extraKwh) + " kWh warmte per jaar (geen stroomverbruik)"
+            : "";
+        el("futureDemand").textContent =
+          Number.isFinite(v("gj") + extraGj) && extraGj >= 0
+            ? demandFmt(v("gj") + extraGj) + " GJ/jaar"
+            : "Controleer invoer";
+        const chosen = names
+          .map((_, i) => i)
+          .filter((i) => el("pick" + i).checked);
+        for (let i = 0; i < names.length; i++)
+          el("pump" + i).hidden = !chosen.includes(i);
+        if (!chosen.length) {
+          results.textContent =
+            "Vink eerst minstens één warmtepomp aan bij Investeringen en techniek.";
+          chart.innerHTML = cash.innerHTML = sensitivity.innerHTML = "";
+          return;
+        }
+        let error = validate();
+        elig.textContent = eligible()
+          ? "Bouwjaar/vergunningsdatum voldoet indicatief; overige voorwaarden en meldcode blijven vereist."
+          : "Bouwjaar/vergunningsdatum niet aangetoond of voldoet niet: subsidie wordt op nul gezet.";
+        demand.textContent = `Totaal oppervlak ${fmt(v("area") + v("extra"))} m²; warmte na uitbreiding ${fmt(v("gj") + v("extra") * v("extraHeat") * 0.0036)} GJ/jaar. ${v("extra") > 0 ? `Indicatief vermogen ruimteverwarming: ${estimatedKw(false)} → ${estimatedKw(true)} kW. Automatische meerkosten: extra warmtevraag als aandeel van totale huidige warmtevraag × (50% van installatieprijs + 100% van bron-/PVT-kosten). Dit zijn voorlopige rekenaannames, geen marktprijzen. Bij uitbreiding in jaar 1 worden de meerkosten direct geïnvesteerd; anders in het gekozen jaar, zonder extra subsidie of lening. Per techniek handmatig aanpasbaar.` : ""}`;
+        if (error) {
+          results.textContent = error;
+          chart.innerHTML = cash.innerHTML = sensitivity.innerHTML = "";
+          return;
+        }
+        let selectedNames = chosen.map((i) => names[i]),
+          colors = chosen.map((i) => techColors[i]),
+          a = chosen.map((i) => model(i)),
+          N = v("term");
+        const hasLoan = v("loan") > 0;
+        let rows = [
+          ["Bruto investering", (x) => euro(x.gross)],
+          [
+            "Meerkosten uitbreiding (prijspeil nu)",
+            (x) => euro(expansionCost(chosen[a.indexOf(x)])),
+          ],
+          ["Indicatieve subsidie meegerekend", (x) => euro(x.sub)],
+          ["Netto investering", (x) => euro(x.net)],
+          ["Stroomverbruik jaar 1", (x) => fmt(x.first.kwh) + " kWh"],
+          ["Energiekosten jaar 1", (x) => euro(x.first.electricity)],
+          ["Exploitatie jaar 1", (x) => euro(x.first.op)],
+          ["Exploitatie per maand", (x) => euro(x.first.op / 12)],
+          [
+            "Besparing jaar 1 vóór financiering",
+            (x) => euro(x.first.heat - x.first.op),
+          ],
+          ["Benodigde eigen middelen", (x) => euro(x.net - x.loan)],
+          ["Leningbedrag", (x) => euro(x.loan)],
+          ["Lening per maand", (x) => euro(x.pay)],
+          [
+            "Totale rente volledige lening",
+            (x) =>
+              euro(
+                Math.max(0, x.pay * Math.round(v("loanYears")) * 12 - x.loan),
+              ),
+          ],
+          [
+            "Maandvoordeel na lening (jaar 1)",
+            (x) => euro((x.first.heat - x.first.op - x.first.debt) / 12),
+          ],
+          [
+            "Terugverdientijd met indicatieve subsidie, zonder lening",
+            (x) => pb(x.cash),
+          ],
+          [
+            "Terugverdientijd zonder subsidie of lening",
+            (x) => pb(model(chosen[a.indexOf(x)], 0, { noSub: true }).cash),
+          ],
+          [
+            "Terugverdientijd eigen inleg (met lening)",
+            (x) =>
+              x.loan >= x.net - 0.00001 ? "Geen eigen inleg" : pb(x.financed),
+          ],
+          ["Totale kosten zonder lening", (x) => euro(x.tco)],
+          ["Totale kosten met lening", (x) => euro(x.ftco)],
+          ["NCW zonder lening", (x) => euro(x.npv)],
+          ["NCW met lening", (x) => euro(x.fnpv)],
+          ["Verschil NCW door financiering", (x) => euro(x.fnpv - x.npv)],
+        ];
+        if (v("extra") === 0)
+          rows = rows.filter(
+            ([n]) => n !== "Meerkosten uitbreiding (prijspeil nu)",
+          );
+        if (!hasLoan)
+          rows = rows.filter(
+            ([n]) =>
+              ![
+                "Benodigde eigen middelen",
+                "Leningbedrag",
+                "Lening per maand",
+                "Totale rente volledige lening",
+                "Maandvoordeel na lening (jaar 1)",
+                "Terugverdientijd eigen inleg (met lening)",
+                "Totale kosten met lening",
+                "NCW met lening",
+                "Verschil NCW door financiering",
+              ].includes(n),
+          );
+        if (
+          wpStarted &&
+          !wpCompleted &&
+          a.every((x) => Number.isFinite(x.net) && Number.isFinite(x.first.op))
+        ) {
+          wpCompleted = true;
+          window.wpEvent?.("berekening_resultaat_berekend");
+        }
+        results.innerHTML = `<p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">Stadswarmte jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>Stadswarmte totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
+        let years = [
+          ...new Set([
+            ...Array.from({ length: Math.floor(N / 5) + 1 }, (_, i) => i * 5),
+            N,
+          ]),
+        ].sort((a, b) => a - b);
+        cash.innerHTML = `<table class="comparison"><tr><th>Jaar</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}${hasLoan ? "<br><small>zonder / met lening</small>" : ""}</th>`).join("")}</tr>${years.map((y) => `<tr><td>${y}</td>${a.map((x) => `<td>${euro(x.cash[y])}${hasLoan ? `<br><small>${euro(x.financed[y])}</small>` : ""}</td>`).join("")}</tr>`).join("")}</table>`;
+        const chartMode = hasLoan ? el("chartMode")?.value || "cash" : "cash";
+        let all = a.flatMap((x) => x[chartMode]),
+          lo = Math.min(0, ...all),
+          hi = Math.max(1, ...all),
+          X = (y) => 65 + (y / N) * 675,
+          Y = (z) => 25 + ((hi - z) / (hi - lo)) * 230;
+        chart.innerHTML = `${hasLoan ? `<label>Grafiek vergelijken <select id="chartMode"><option value="cash" ${chartMode === "cash" ? "selected" : ""}>Zonder lening</option><option value="financed" ${chartMode === "financed" ? "selected" : ""}>Met lening</option></select></label>` : ""}<div class="chart-scroll"><svg viewBox="0 0 770 300" role="img" aria-label="Cumulatieve kasstromen ${chartMode === "cash" ? "zonder" : "met"} financiering"><line x1="65" x2="740" y1="${Y(0)}" y2="${Y(0)}" stroke="#667" stroke-dasharray="5 4"/>${[lo, 0, hi].map((z) => `<text x="60" y="${Y(z) + 4}" text-anchor="end" font-size="10">${Math.round(z)}</text>`).join("")}${a.map((x, i) => `<polyline fill="none" stroke="${colors[i]}" stroke-width="3" points="${x[chartMode].map((z, y) => X(y) + "," + Y(z)).join(" ")}"/>`).join("")}${years.map((y) => `<text x="${X(y)}" y="275" font-size="12" text-anchor="middle">${y}</text>`).join("")}</svg></div><p class="chart-legend">${selectedNames.map((n, i) => `<span style="color:${colors[i]}">● ${n}</span>`).join(" &nbsp; ")}</p><small>Rekenperiode: ${N} jaar (standaard 50 jaar, indicatieve levensduur gesloten bodembron; aanpasbaar bij Rekenperiode en prijsontwikkeling). Vervangingen volgens de ingevoerde levensduren en kosten. Langetermijnuitkomsten zijn sterk afhankelijk van prijsontwikkeling. Cumulatief voordeel in euro tegenover stadswarmte, ${chartMode === "cash" ? "zonder" : "met"} financiering. De stippellijn is het nulpunt; horizontale as: jaren.</small>`;
+        sensitivity.innerHTML = `<table class="comparison"><tr><th>Scenario (NCW)</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${[
+          [1, "Optimistisch"],
+          [0, "Realistisch"],
+          [-1, "Pessimistisch"],
+        ]
+          .map(
+            ([s, n]) =>
+              `<tr><td>${n}</td>${chosen.map((i) => `<td>${euro(model(i, s).npv)}</td>`).join("")}</tr>`,
+          )
+          .join("")}${[
+          ["heatPrice", "Warmteprijs"],
+          ["power", "Stroomprijs"],
+          ["disconnect", "Afkoppeling"],
+        ]
+          .flatMap(([k, n]) =>
+            [-0.2, 0.2].map((d) => {
+              let old = el(k).value;
+              el(k).value = v(k) * (1 + d);
+              let row = `<tr><td>${n} ${d > 0 ? "+" : ""}${d * 100}%</td>${chosen.map((i) => `<td>${euro(model(i).npv)}</td>`).join("")}</tr>`;
+              el(k).value = old;
+              return row;
+            }),
+          )
+          .join("")}</table>`;
+      }
+      const links = [
+        [
+          "RVO ISDE 2027",
+          "https://www.rvo.nl/subsidies-financiering/isde/isde-wat-wijzigt-er-2027",
+        ],
+        [
+          "RVO meldcodelijsten",
+          "https://www.rvo.nl/subsidies-financiering/isde/meldcodelijsten",
+        ],
+        [
+          "Woningoppervlakten Jean-Paul Sartrestraat",
+          "https://www.woningbase.nl/woonplaats/rotterdam/jean-paul-sartrestraat",
+        ],
+        [
+          "ACM afkoppeling 2027",
+          "https://consument.acm.nl/stadsverwarming-en-blokverwarming/warmtetarieven",
+        ],
+        [
+          "Vattenfall Rotterdam 2026 (tarievenblad)",
+          "https://www.vattenfall.nl/media/1.-thuis/stadsverwarming/tarieven-rotterdam-def.pdf",
+        ],
+        [
+          "Vattenfall Rotterdam 2027 (tarievenblad)",
+          "https://www.vattenfall.nl/media/_0sitewide-blokken/stadsverwarming--tn-bd-vb/tarieven-2027/tarievenblad-2027-stadswarmte-rotterdam.pdf",
+        ],
+        [
+          "ACM wettelijke maxima",
+          "https://www.acm.nl/nl/energie/warmte-en-koude/warmtetarieven/tarieven-warmte-en-koude",
+        ],
+        [
+          "RVO ISDE voorwaarden",
+          "https://www.rvo.nl/subsidies-financiering/isde/woningeigenaren/warmtepomp",
+        ],
+        [
+          "Warmtefonds rente",
+          "https://www.warmtefonds.nl/particulieren/actuele-rentetarieven",
+        ],
+        [
+          "Warmtefonds voorwaarden",
+          "https://www.warmtefonds.nl/particulieren/energiebesparende-maatregelen/warmtepomp",
+        ],
+        [
+          "Gemeente Rotterdam bodemenergie",
+          "https://www.rotterdam.nl/bodemenergie",
+        ],
+        [
+          "WKO eerste verkenning",
+          "https://www.rvo.nl/onderwerpen/duurzaam-verwarmen-koelen/wko-bodemenergietool",
+        ],
+        [
+          "NIBE technisch voorbeeld (geen aanbeveling)",
+          "https://www.nibe.com/products/heat-pump/ground-source-heat-pump/s1256",
+        ],
+        ["DCMR – nog locatiespecifiek te controleren", "https://www.dcmr.nl/"],
+      ];
+      sources.innerHTML =
+        "<p>Vattenfall contracttarieven bevestigd met een tarievenoverzicht van 17 december 2026 (CW4, inclusief btw): 2026 € 275,04 + € 33,73 + € 178,51 = € 487,28 per jaar; 2027 € 283,77 + € 35,51 + € 184,08 = € 503,36 per jaar. Variabel respectievelijk € 40,970600 en € 56,499982 per GJ. Controleer uw eigen contract. Het persoonlijke document wordt niet gepubliceerd.</p><p>Geraadpleegd 16 december 2026 (DCMR: verwijzing, niet inhoudelijk geverifieerd). Stadswarmte: Vattenfall Rotterdam, verwarming en warm tapwater t/m 49 kW, inclusief btw. Afkoppeling: ACM-maximum. Alle overige startwaarden zijn illustratief, geen offertes.</p>" +
+        links
+          .map(
+            ([n, u]) =>
+              `<p><a href="${u}" target="_blank" rel="noopener">${n}</a></p>`,
+          )
+          .join("");
+      el("area").insertAdjacentHTML(
+        "afterend",
+        '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Uw jaarverbruik blijft behouden totdat u deze knop gebruikt.</small>',
+      );
+      el("estimateHeat").addEventListener("click", () => {
+        wpStart();
+        el("gj").value = (v("dhw") + (22 * v("area")) / 186).toFixed(1);
+        origins.gj = "estimate";
+        render();
+      });
+      document.addEventListener("input", (e) => {
+        if (e.isTrusted && e.target.matches("input,select")) {
+          wpStart();
+          if (/^pick[0-2]$/.test(e.target.id) && e.target.checked)
+            window.wpEvent?.(
+              ["type_lucht_water", "type_bodem", "type_pvt"][
+                Number(e.target.id.slice(4))
+              ],
+            );
+        }
+        if (Object.hasOwn(initialValues, e.target.id))
+          origins[e.target.id] = "own";
+        if (/^pick[0-2]$/.test(e.target.id)) {
+          const d = el("pump" + e.target.id.slice(4));
+          d.open = e.target.checked;
+          d.hidden = !e.target.checked;
+        }
+        if (e.target.id === "year") {
+          rememberTariffOverrides();
+          applyTariffYear(v("year"));
+        }
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>
