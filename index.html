@@ -410,12 +410,29 @@
     }
   </style>
   <script>
-    window.wpEvent = function () {};
+    // Alleen het beoogde productiepad. Geen testverkeer of URL-parameters.
+    if (
+      location.origin === "https://ahbouzidi-ai.github.io" &&
+      /^\/warmtepomp-bespaarcalculator\/(index\.html)?$/.test(
+        location.pathname,
+      ) &&
+      !location.search &&
+      !location.hash
+    ) {
+      const script = document.createElement("script");
+      script.src = "https://cloud.umami.is/script.js";
+      script.dataset.websiteId = "778b4df3-6778-44ce-b8a1-ec57d33ba996";
+      script.dataset.excludeSearch = "true";
+      script.dataset.excludeHash = "true";
+      script.defer = true;
+      document.head.append(script);
+      window.wpEvent = (name) => window.umami?.track?.("landelijk_" + name);
+    }
   </script>
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · ontwikkelversie 3.0-alpha.4 / 19-12-2026</small
+        >NEDERLAND · ontwikkelversie 3.0-alpha.5 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -426,10 +443,27 @@
     <main>
       <section>
         <strong>Welke verwarming gebruikt u nu?</strong>
-<div class="group-fields"><label>Huidige verwarming<select id="kind"><option>Warmtenet</option><option>Aardgas</option><option>Elektrisch</option></select></label>
-<label id="district">Startprofiel<select id="districtChoice"><option>Nederland (ACM-maxima)</option><option>Pascalkwartier (Rotterdam)</option></select></label></div>
-<p>Gebruik het jaarverbruik voor verwarming én warm water. Laat koken en huishoudelijke stroom buiten beschouwing. Controleer de tarieven bij uw leverancier.</p>
-</section>
+        <div class="group-fields">
+          <label
+            >Huidige verwarming<select id="kind">
+              <option>Warmtenet</option>
+              <option>Aardgas</option>
+              <option>Elektrisch</option>
+            </select></label
+          >
+          <label id="district"
+            >Tarief- en schattingsprofiel<select id="districtChoice">
+              <option>Nederland (ACM-maxima)</option>
+              <option>Pascalkwartier (Rotterdam)</option>
+            </select></label
+          >
+        </div>
+        <p>
+          Gebruik het jaarverbruik voor verwarming én warm water. Laat koken en
+          huishoudelijke stroom buiten beschouwing. Controleer de tarieven bij
+          uw leverancier.
+        </p>
+      </section>
       <section class="note screen-disclaimer">
         <strong>Belangrijk:</strong> De uitkomsten zijn indicatief, geen
         professioneel advies of garantie. Aan de inhoud en uitkomsten kunnen
@@ -447,10 +481,10 @@
           U hoeft geen account aan te maken, persoonsgegevens in te vullen of
           documenten te uploaden. De berekeningen vinden plaats in uw eigen
           browser. Alleen als u kiest voor ‘Bewaar instellingen’ worden uw
-          invoergegevens lokaal in deze browser opgeslagen. Umami verwerkt
-          beperkte bezoek- en gebruiksstatistieken zonder trackingcookies;
-          ingevulde rekenwaarden worden niet meegestuurd. Zie de
-          privacyverklaring onderaan.
+          invoergegevens lokaal in deze browser opgeslagen. Alleen op het
+          landelijke productieadres verwerkt Umami beperkte bezoek- en
+          gebruiksstatistieken zonder trackingcookies; ingevulde rekenwaarden
+          worden niet meegestuurd. Zie de privacyverklaring onderaan.
         </p>
       </section>
       <section>
@@ -489,13 +523,12 @@
           Vul uw eigen woonoppervlak in (standaard 150 m²). Gebruik bij voorkeur
           uw werkelijke jaarlijkse energieverbruik zoals vermeld op uw
           jaarafrekening.<br /><br />Is uw jaarverbruik niet bekend? Gebruik dan
-          de knop ‘Schat warmteverbruik’. In een volgende ontwikkelversie kunt u
-          facultatief uw woningtype en energielabel opgeven voor een
-          nauwkeurigere schatting.<br /><br />De berekende warmtebehoefte is
-          indicatief en kan afwijken van uw werkelijke verbruik door onder
-          andere isolatie, bewonersgedrag en weersomstandigheden. Controleer ook
-          het bouwjaar en, indien relevant voor subsidie, de datum van de
-          bouwvergunning.
+          de knop ‘Schat warmteverbruik’. Woningtype en energielabel zijn
+          optioneel en werken alleen via die knop. De schatting is geen
+          meting.<br /><br />De berekende warmtebehoefte is indicatief en kan
+          afwijken van uw werkelijke verbruik door onder andere isolatie,
+          bewonersgedrag en weersomstandigheden. Controleer ook het bouwjaar en,
+          indien relevant voor subsidie, de datum van de bouwvergunning.
         </p>
         <p id="status" role="status"></p>
         <div class="note">
@@ -532,7 +565,9 @@
       </section>
       <section>
         <details class="panel">
-          <summary>4. Cumulatieve besparing tegenover huidige verwarming</summary>
+          <summary>
+            4. Cumulatieve besparing tegenover huidige verwarming
+          </summary>
           <div id="chart"></div>
           <div class="scroll" id="cash"></div>
         </details>
@@ -582,18 +617,19 @@
               installaties.
             </p>
             <p>
-              Netto investering = installatie + bron + afkoppeling + overige
-              kosten − korting − toegestane ingevoerde subsidie. Jaarlijkse
-              kasstroom = vermeden warmtekosten − exploitatie − vervanging −
-              eventuele leningbetaling. NCW gebruikt nominale discontovoet;
-              kosten groeien jaarlijks met ingevoerde percentages. Geen
-              restwaarde, belastingen of subsidie-uitbetalingstermijn
-              gemodelleerd. Terugverdientijd wordt geschat door lineaire
-              interpolatie tussen jaarlijkse kasstromen rond het eerste nulpunt;
-              dit is geen exacte maandberekening en niet gegarandeerd blijvend.
-              Terugverdientijd eigen inleg is niet de aflostermijn. Financiering
-              is een annuïteit op basis van effectieve jaarrente, met
-              maandbetalingen.
+              Vermeden airco-aanschaf telt één keer op het startmoment mee,
+              buiten subsidie en financiering. Netto investering = installatie +
+              bron + afkoppeling + overige kosten − korting − toegestane
+              ingevoerde subsidie. Jaarlijkse kasstroom = vermeden warmtekosten
+              − exploitatie − vervanging − eventuele leningbetaling. NCW
+              gebruikt nominale discontovoet; kosten groeien jaarlijks met
+              ingevoerde percentages. Geen restwaarde, belastingen of
+              subsidie-uitbetalingstermijn gemodelleerd. Terugverdientijd wordt
+              geschat door lineaire interpolatie tussen jaarlijkse kasstromen
+              rond het eerste nulpunt; dit is geen exacte maandberekening en
+              niet gegarandeerd blijvend. Terugverdientijd eigen inleg is niet
+              de aflostermijn. Financiering is een annuïteit op basis van
+              effectieve jaarrente, met maandbetalingen.
             </p>
           </details>
         </details>
@@ -675,14 +711,17 @@
     </main>
     <script src="isde.js"></script>
     <script>
-      const national={2026:{gj:40.97,fixed:827.90,cap:3904.26},2027:{gj:59.31,fixed:903.54,cap:1180.09}},
-defaultTariffYear = 2027,
+      const national = {
+          2026: { gj: 40.97, fixed: 827.9, cap: 3904.26 },
+          2027: { gj: 59.31, fixed: 903.54, cap: 1180.09 },
+        },
+        defaultTariffYear = 2027,
         localRates = {
           2026: { gj: 40.9706, fixed: 487.28, cap: 3904.26 },
           2027: { gj: 56.499982, fixed: 503.36, cap: 1180.09 },
         };
-      let tariffs=national;
- const legacyFixed = { 2026: 827.88, 2027: 873 },
+      let tariffs = national;
+      const legacyFixed = { 2026: 827.88, 2027: 873 },
         tariffKeys = { heatPrice: "gj", fixed: "fixed", disconnect: "cap" };
       let activeTariffYear = defaultTariffYear,
         tariffOverrides = {};
@@ -694,12 +733,55 @@ defaultTariffYear = 2027,
         [16000, 4000, 4.2, 2.6, 180, 18, 10000],
       ];
       const fields = [
-["home","Woningtype (optioneel)","Onbekend","select","Alleen voor de schatting.",["Onbekend","Appartement","Tussenwoning","Hoekwoning","Twee-onder-een-kap","Vrijstaand"]],
-["energyLabel","Energielabel (optioneel)","Onbekend","select","Alleen voor de schatting.",["Onbekend","A++++","A+++","A++","A+","A","B","C","D","E","F","G"]],
-["gas","Gas (m³/jaar)",1040],["eff","Ketelrendement op bovenwaarde (%)",90],
-["gasPrice","Gasprijs (€/m³)",1.37],["gasFixed","Vervallende gaskosten (€/jaar)",360],
-["electric","Verwarmingsstroom (kWh/jaar)",9146],["factor","Huidig seizoensrendement",1,"n","1 bij directe elektrische verwarming. Gebruik het jaargemiddelde inclusief tapwater."],
-["exitCost","Overstapkosten (€)",0],
+        [
+          "home",
+          "Woningtype (optioneel)",
+          "Onbekend",
+          "select",
+          "Alleen voor de schatting.",
+          [
+            "Onbekend",
+            "Appartement",
+            "Tussenwoning",
+            "Hoekwoning",
+            "Twee-onder-een-kap",
+            "Vrijstaand",
+          ],
+        ],
+        [
+          "energyLabel",
+          "Energielabel (optioneel)",
+          "Onbekend",
+          "select",
+          "Alleen voor de schatting.",
+          [
+            "Onbekend",
+            "A++++",
+            "A+++",
+            "A++",
+            "A+",
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+          ],
+        ],
+        ["gas", "Gas (m³/jaar)", 1040],
+        ["eff", "Ketelrendement op bovenwaarde (%)", 90],
+        ["gasPrice", "Gasprijs (€/m³)", 1.37],
+        ["gasFixed", "Vervallende gaskosten (€/jaar)", 360],
+        ["electric", "Verwarmingsstroom (kWh/jaar)", 9145],
+        [
+          "factor",
+          "Huidig seizoensrendement",
+          1,
+          "n",
+          "1 bij directe elektrische verwarming. Gebruik het jaargemiddelde inclusief tapwater.",
+        ],
+        ["exitCost", "Overstapkosten (€)", 0],
         [
           "year",
           "Tariefjaar",
@@ -735,10 +817,10 @@ defaultTariffYear = 2027,
           "n",
           "ACM-maximum gekozen jaar, geen offerte.",
         ],
-        ["power", "Stroomprijs (€/kWh)", 0.28],
+        ["power", "Stroomprijs (€/kWh)", 0.21],
         ["dhw", "Tapwater (GJ/jaar)", 8, "a"],
-        ["heatGrowth", "Warmteprijsstijging (%/jaar)", 2, "a"],
-        ["powerGrowth", "Stroomprijsstijging (%/jaar)", 2, "a"],
+        ["heatGrowth", "Warmte- of gasprijsstijging (%/jaar)", 0, "a"],
+        ["powerGrowth", "Stroomprijsstijging (%/jaar)", 0, "a"],
         ["inflation", "Onderhoud / vervanging (%/jaar)", 2, "a"],
         ["discount", "Discontovoet (%/jaar)", 4, "a"],
         ["term", "Rekenperiode (jaar)", 50, "a"],
@@ -775,7 +857,8 @@ defaultTariffYear = 2027,
         ["verified", "Overige ISDE-voorwaarden gecontroleerd (0/1)"],
         ["aux", "Hulpstroom (kWh/jaar)"],
         ["cool", "Koelstroom (kWh/jaar)"],
-        ["airco","Vermeden aanschaf airco nu (€)"],["coolValue", "Werkelijk vermeden koelkosten (€/jaar)"],
+        ["airco", "Vermeden aanschaf airco nu (€)"],
+        ["coolValue", "Werkelijk vermeden koelkosten (€/jaar)"],
         ["grid", "Extra vaste stroomkosten (€/jaar)"],
         ["extras", "Extra PV/batterij/EMS investering (€)"],
         ["extraReplace", "Vervanging extra apparatuur (€)"],
@@ -876,12 +959,31 @@ defaultTariffYear = 2027,
       const generalGroups = [
           [
             "Woning en warmteverbruik",
-            ["area","home","energyLabel","gj","gas","eff","electric","factor","build"],
+            [
+              "area",
+              "home",
+              "energyLabel",
+              "gj",
+              "gas",
+              "eff",
+              "electric",
+              "factor",
+              "build",
+            ],
             ["people", "permit", "dhw"],
           ],
           [
             "Energietarieven en afkoppeling",
-            ["year", "fixed", "heatPrice", "disconnect","gasPrice","gasFixed","exitCost", "power"],
+            [
+              "year",
+              "fixed",
+              "heatPrice",
+              "disconnect",
+              "gasPrice",
+              "gasFixed",
+              "exitCost",
+              "power",
+            ],
             [],
           ],
           ["Toekomstige uitbreiding", [], ["extra", "extraHeat", "extraYear"]],
@@ -917,7 +1019,7 @@ defaultTariffYear = 2027,
           [
             "Rendement en jaarlijks onderhoud",
             ["cop", "water", "maint"],
-            ["aux", "cool","airco", "coolValue", "grid"],
+            ["aux", "cool", "airco", "coolValue", "grid"],
           ],
           [
             "Levensduur en vervanging",
@@ -989,9 +1091,11 @@ defaultTariffYear = 2027,
                     sf[j][1],
                     [...defaults[i], ...more][j],
                     j < 7 ? "n" : "a",
-                    k==="airco"?"Alleen bij een werkelijk vervallen aankoop. Tel aanschaf niet ook als jaarlijkse besparing. Vul koelstroom apart in.":k === "expCost"
-                      ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
-                      : "",
+                    k === "airco"
+                      ? "Alleen bij een werkelijk vervallen aankoop. Tel aanschaf niet ook als jaarlijkse besparing. Vul koelstroom apart in."
+                      : k === "expCost"
+                        ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
+                        : "",
                     [],
                     optional,
                   );
@@ -1024,17 +1128,24 @@ defaultTariffYear = 2027,
           : NaN;
       }
       const el = (id) => document.getElementById(id),
-        gasMode=()=>el("kind").value==="Aardgas",
-electricMode=()=>el("kind").value==="Elektrisch",
-network=()=>!gasMode()&&!electricMode(),
-unitHeat=()=>gasMode()?9.77*v("eff")/100:electricMode()?v("factor"):1000/3.6,
-meter=()=>gasMode()?"gas":electricMode()?"electric":"gj",
-v = (id) => id==="gj"&&!network()?v(meter())*unitHeat()*.0036:
-          el(id).value === "" && Object.hasOwn(fallback, id)
-            ? Number(fallback[id])
-            : el(id).dataset.numeric === "true"
-              ? parseNumeric(el(id).value)
-              : Number(el(id).value),
+        gasMode = () => el("kind").value === "Aardgas",
+        electricMode = () => el("kind").value === "Elektrisch",
+        network = () => !gasMode() && !electricMode(),
+        unitHeat = () =>
+          gasMode()
+            ? (9.77 * v("eff")) / 100
+            : electricMode()
+              ? v("factor")
+              : 1000 / 3.6,
+        meter = () => (gasMode() ? "gas" : electricMode() ? "electric" : "gj"),
+        v = (id) =>
+          id === "gj" && !network()
+            ? v(meter()) * unitHeat() * 0.0036
+            : el(id).value === "" && Object.hasOwn(fallback, id)
+              ? Number(fallback[id])
+              : el(id).dataset.numeric === "true"
+                ? parseNumeric(el(id).value)
+                : Number(el(id).value),
         val = (i, k) => v(i + "_" + k),
         euro = (x) =>
           new Intl.NumberFormat("nl-NL", {
@@ -1061,11 +1172,14 @@ v = (id) => id==="gj"&&!network()?v(meter())*unitHeat()*.0036:
         for (const k of Object.keys(tariffKeys)) {
           if (origins[k] === "own") own[k] = el(k).value;
         }
-        tariffOverrides[tariffs===national?"NL"+activeTariffYear:activeTariffYear] = own;
+        tariffOverrides[
+          tariffs === national ? "NL" + activeTariffYear : activeTariffYear
+        ] = own;
       }
       function applyTariffYear(year) {
         activeTariffYear = year;
-        const own = tariffOverrides[tariffs===national?"NL"+year:year] || {};
+        const own =
+          tariffOverrides[tariffs === national ? "NL" + year : year] || {};
         for (const [k, t] of Object.entries(tariffKeys)) {
           const custom = Object.hasOwn(own, k);
           el(k).value = custom ? own[k] : tariffs[year][t];
@@ -1115,9 +1229,11 @@ v = (id) => id==="gj"&&!network()?v(meter())*unitHeat()*.0036:
             localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
           );
           Object.assign(origins, savedOrigins);
-          el("districtChoice").selectedIndex=d.districtChoice?el("districtChoice").selectedIndex:1;
-tariffs=el("districtChoice").selectedIndex?localRates:national;
-const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
+          el("districtChoice").selectedIndex = d.districtChoice
+            ? el("districtChoice").selectedIndex
+            : 1;
+          tariffs = el("districtChoice").selectedIndex ? localRates : national;
+          const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
           el("year").value = year;
           const savedOverrides = JSON.parse(
             localStorage.getItem("warmtepomp-landelijk-tariff-overrides") ||
@@ -1175,7 +1291,7 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
       }
       function subsidy(i) {
         if (!eligible() || el(i + "_eligibility").value === "no") return 0;
-        const exact = el(i + "_sub").value;
+        const exact = el(i + "_sub").value.trim();
         if (exact !== "") return Math.max(0, parseNumeric(exact));
         const year = Number(el(i + "_subYear").value),
           r = ISDE[year],
@@ -1199,9 +1315,9 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
       }
       function model(i, sc = 0, override = {}) {
         let N = Math.round(v("term")),
-          h = v(gasMode()?"gasPrice":"heatPrice") * (1 + sc * 0.15),
+          h = v(gasMode() ? "gasPrice" : "heatPrice") * (1 + sc * 0.15),
           p = v("power") * (1 - sc * 0.15),
-          fixed = v(gasMode()?"gasFixed":"fixed"),
+          fixed = v(gasMode() ? "gasFixed" : "fixed"),
           base = (v("gj") * 1000) / 3.6,
           tap = (v("dhw") * 1000) / 3.6,
           cop = val(i, "cop") * (1 + sc * 0.1),
@@ -1214,7 +1330,7 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
             (val(i, "install") *
               (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0)) +
               source +
-              v(network()?"disconnect":"exitCost") +
+              v(network() ? "disconnect" : "exitCost") +
               val(i, "other") +
               val(i, "permitCost") +
               val(i, "extras") +
@@ -1229,13 +1345,14 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
             r === 0
               ? loan / months
               : (loan * r) / (1 - Math.pow(1 + r, -months)),
-          airco=val(i,"airco"),cash = [airco-net],
-          financed = [airco-(net - loan)],
-          tco = net-airco,
-          ftco = net - loan-airco,
+          airco = val(i, "airco"),
+          cash = [airco - net],
+          financed = [airco - (net - loan)],
+          tco = net - airco,
+          ftco = net - loan - airco,
           baseline = 0,
-          npv = airco-net,
-          fnpv = airco-(net - loan),
+          npv = airco - net,
+          fnpv = airco - (net - loan),
           balance = loan,
           first = {};
         for (let y = 1; y <= N; y++) {
@@ -1249,9 +1366,12 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
               (grid * p * (1 - v("ems") / 100) +
                 (direct + bat / (v("batteryEff") / 100)) * v("feed")) *
               Math.pow(1 + v("powerGrowth") / 100, y - 1),
-            heat =
-              electricMode()?q/unitHeat()*p*Math.pow(1+v("powerGrowth")/100,y-1):(q/unitHeat()*h+fixed)*
-              Math.pow(1 + v("heatGrowth") / 100, y - 1),
+            heat = electricMode()
+              ? (q / unitHeat()) *
+                p *
+                Math.pow(1 + v("powerGrowth") / 100, y - 1)
+              : ((q / unitHeat()) * h + fixed) *
+                Math.pow(1 + v("heatGrowth") / 100, y - 1),
             maint =
               (val(i, "maint") + val(i, "grid") - val(i, "coolValue")) *
               Math.pow(1 + v("inflation") / 100, y - 1),
@@ -1316,7 +1436,9 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
         );
       }
       function validate() {
-        for (let e of document.querySelectorAll("input[data-numeric=true]:enabled"))
+        for (let e of document.querySelectorAll(
+          "input[data-numeric=true]:enabled",
+        ))
           if (
             (!e.id.endsWith("_kw") || e.value.trim() !== "") &&
             (!/^\d_/.test(e.id) || el("pick" + e.id[0]).checked) &&
@@ -1328,7 +1450,8 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
               (e.closest("label")?.firstChild?.textContent?.trim() || e.id) +
               ". Gebruik een komma of punt als decimaalteken, zonder duizendtalscheiding."
             );
-        for (let [k] of fields) { if(el(k).disabled)continue;
+        for (let [k] of fields) {
+          if (el(k).disabled) continue;
           if (
             !["heatGrowth", "powerGrowth", "inflation"].includes(k) &&
             k !== "permit" &&
@@ -1337,7 +1460,10 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
             return "Negatieve invoer niet toegestaan: " + k;
         }
         if (
-          v("area")<=0 || (gasMode()&&(v("eff")<=0||v("eff")>100)) || (electricMode()&&v("factor")<=0) || v("dhw") > v("gj")+1e-10 ||
+          v("area") <= 0 ||
+          (gasMode() && (v("eff") <= 0 || v("eff") > 100)) ||
+          (electricMode() && v("factor") <= 0) ||
+          v("dhw") > v("gj") + 1e-10 ||
           v("term") < 1 ||
           v("term") > 60 ||
           v("term") % 1 ||
@@ -1352,7 +1478,9 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
           v("batteryEff") <= 0 ||
           v("batteryEff") > 100 ||
           ["loan", "ems", "groupDiscount"].some((k) => v(k) > 100) ||
-          ["heatGrowth", "powerGrowth", "inflation"].filter(k=>!el(k).disabled).some((k) => v(k) <= -100)
+          ["heatGrowth", "powerGrowth", "inflation"]
+            .filter((k) => !el(k).disabled)
+            .some((k) => v(k) <= -100)
         )
           return "Controleer percentages, looptijden, tapwater en deelnemers.";
         for (let i = 0; i < 3; i++) {
@@ -1411,13 +1539,20 @@ const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
         }
       }
       function render() {
-el("district").hidden=!network();
-for(const [ids,show] of [["year gj heatPrice fixed disconnect",network()],["gas eff gasPrice gasFixed",gasMode()],["electric factor",electricMode()],["exitCost",!network()],["heatGrowth",!electricMode()]]){
-for(const id of ids.split(" ")){
- const input=el(id)
- input.disabled=!show
- input.closest("label").style.display=show?"":"none"
-}}
+        el("district").hidden = !network();
+        for (const [ids, show] of [
+          ["year gj heatPrice fixed disconnect", network()],
+          ["gas eff gasPrice gasFixed", gasMode()],
+          ["electric factor", electricMode()],
+          ["exitCost", !network()],
+          ["heatGrowth", !electricMode()],
+        ]) {
+          for (const id of ids.split(" ")) {
+            const input = el(id);
+            input.disabled = !show;
+            input.closest("label").style.display = show ? "" : "none";
+          }
+        }
 
         updateOrigins();
         const extraKwh = v("extra") * v("extraHeat"),
@@ -1472,9 +1607,15 @@ for(const id of ids.split(" ")){
             (x) => euro(expansionCost(chosen[a.indexOf(x)])),
           ],
           ["Indicatieve subsidie meegerekend", (x) => euro(x.sub)],
-          ["Vermeden airco bij start (voordeel buiten lening)",x=>euro(val(chosen[a.indexOf(x)],"airco"))],
-["Vermeden koelkosten jaar 1 vóór koelstroom",x=>euro(val(chosen[a.indexOf(x)],"coolValue"))],
-["Netto investering na subsidie", (x) => euro(x.net)],
+          [
+            "Vermeden airco bij start (voordeel buiten lening)",
+            (x) => euro(val(chosen[a.indexOf(x)], "airco")),
+          ],
+          [
+            "Vermeden koelkosten jaar 1 vóór koelstroom",
+            (x) => euro(val(chosen[a.indexOf(x)], "coolValue")),
+          ],
+          ["Netto investering na subsidie", (x) => euro(x.net)],
           ["Stroomverbruik jaar 1", (x) => fmt(x.first.kwh) + " kWh"],
           ["Energiekosten jaar 1", (x) => euro(x.first.electricity)],
           ["Exploitatie jaar 1", (x) => euro(x.first.op)],
@@ -1568,11 +1709,15 @@ for(const id of ids.split(" ")){
               `<tr><td>${n}</td>${chosen.map((i) => `<td>${euro(model(i, s).npv)}</td>`).join("")}</tr>`,
           )
           .join("")}${[
-          [gasMode()?"gasPrice":"heatPrice",gasMode()?"Gasprijs":"Warmteprijs"],
+          [
+            gasMode() ? "gasPrice" : "heatPrice",
+            gasMode() ? "Gasprijs" : "Warmteprijs",
+          ],
           ["power", "Stroomprijs"],
-          [network()?"disconnect":"exitCost", "Overstapkosten"],
+          [network() ? "disconnect" : "exitCost", "Overstapkosten"],
         ]
-          .filter(([k])=>!el(k).disabled).flatMap(([k, n]) =>
+          .filter(([k]) => !el(k).disabled)
+          .flatMap(([k, n]) =>
             [-0.2, 0.2].map((d) => {
               let old = el(k).value;
               el(k).value = v(k) * (1 + d);
@@ -1584,6 +1729,14 @@ for(const id of ids.split(" ")){
           .join("")}</table>`;
       }
       const links = [
+        [
+          "Milieu Centraal · gemiddeld verbruik",
+          "https://www.milieucentraal.nl/energie-besparen/inzicht-in-je-energierekening/gemiddeld-energieverbruik/",
+        ],
+        [
+          "Milieu Centraal · warmtepomp en rekenprijzen",
+          "https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/",
+        ],
         [
           "RVO ISDE 2027",
           "https://www.rvo.nl/subsidies-financiering/isde/isde-wat-wijzigt-er-2027",
@@ -1639,26 +1792,37 @@ for(const id of ids.split(" ")){
         ["DCMR – nog locatiespecifiek te controleren", "https://www.dcmr.nl/"],
       ];
       sources.innerHTML =
-        "<p>Vattenfall contracttarieven bevestigd met een tarievenoverzicht van 17 december 2026 (CW4, inclusief btw): 2026 € 275,04 + € 33,73 + € 178,51 = € 487,28 per jaar; 2027 € 283,77 + € 35,51 + € 184,08 = € 503,36 per jaar. Variabel respectievelijk € 40,970600 en € 56,499982 per GJ. Controleer uw eigen contract. Het persoonlijke document wordt niet gepubliceerd.</p><p>Geraadpleegd 16 december 2026 (DCMR: verwijzing, niet inhoudelijk geverifieerd). Stadswarmte: Vattenfall Rotterdam, verwarming en warm tapwater t/m 49 kW, inclusief btw. Afkoppeling: ACM-maximum. Alle overige startwaarden zijn illustratief, geen offertes.</p>" +
+        "<p>Broncontrole 19 december 2026. Milieu Centraal rekent voor 2026–2040 met € 1,37/m³, € 0,21/kWh en circa € 360 vervallend vastrecht. Dit zijn rekenprijzen. Het gemiddelde van 1.040 m³ gas geeft bij 9,77 kWh/m³ en 90% ketelrendement circa 9.145 kWh of 32,92 GJ. De schatting schaalt het deel boven 8 GJ tapwater met het oppervlak ten opzichte van 150 m². Woningfactoren en rendement zijn aannames.</p><p>Warmtenet Nederland gebruikt ACM-plafonds voor verwarming en warm water, inclusief meting en afleverset. Werkelijke tarieven kunnen lager zijn. Controleer bij RVO ook het toepasselijke jaar en overgangsrecht.</p><p>Alleen Pascalkwartier · Vattenfall contracttarieven bevestigd met een tarievenoverzicht van 17 december 2026 (CW4, inclusief btw): 2026 € 275,04 + € 33,73 + € 178,51 = € 487,28 per jaar; 2027 € 283,77 + € 35,51 + € 184,08 = € 503,36 per jaar. Variabel respectievelijk € 40,970600 en € 56,499982 per GJ. Controleer uw eigen contract. Het persoonlijke document wordt niet gepubliceerd.</p><p>Geraadpleegd 16 december 2026 (DCMR: verwijzing, niet inhoudelijk geverifieerd). Stadswarmte: Vattenfall Rotterdam, verwarming en warm tapwater t/m 49 kW, inclusief btw. Afkoppeling: ACM-maximum. Alle overige startwaarden zijn illustratief, geen offertes.</p>" +
         links
           .map(
             ([n, u]) =>
               `<p><a href="${u}" target="_blank" rel="noopener">${n}</a></p>`,
           )
           .join("");
-      el("area").insertAdjacentHTML(
-        "afterend",
-        '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Overschrijft alleen het actieve verbruik. Zonder type of label geldt factor 1. De factoren zijn grove aannames.</small>',
-      );
+      el("energyLabel")
+        .closest("label")
+        .insertAdjacentHTML(
+          "afterend",
+          '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Overschrijft alleen het actieve verbruik. Zonder type of label geldt factor 1. De factoren zijn grove aannames.</small>',
+        );
       el("estimateHeat").addEventListener("click", () => {
         wpStart();
-        const type=[1,.8,.95,1.1,1.15,1.35][el("home").selectedIndex];
-const insulation=[1,.4,.45,.5,.6,.7,.85,1,1.15,1.3,1.45,1.6][el("energyLabel").selectedIndex];
-const intensity=network()&&tariffs===localRates?22/186:(32.92-8)/150;
-const total=v("dhw")+intensity*v("area")*type*insulation;
-if(!(v("area")>0&&v("dhw")>=0&&unitHeat()>0&&Number.isFinite(total)))return alert("Controleer oppervlak, tapwater en rendement.");
-el(meter()).value=(total/.0036/unitHeat()).toFixed(2);
-origins[meter()]="estimate";
+        const type = [1, 0.8, 0.95, 1.1, 1.15, 1.35][el("home").selectedIndex];
+        const insulation = [
+          1, 0.4, 0.45, 0.5, 0.6, 0.7, 0.85, 1, 1.15, 1.3, 1.45, 1.6,
+        ][el("energyLabel").selectedIndex];
+        const intensity =
+          network() && tariffs === localRates ? 22 / 186 : (32.92 - 8) / 150;
+        const total = v("dhw") + intensity * v("area") * type * insulation;
+        if (!(
+          v("area") > 0 &&
+          v("dhw") >= 0 &&
+          unitHeat() > 0 &&
+          Number.isFinite(total)
+        ))
+          return alert("Controleer oppervlak, tapwater en rendement.");
+        el(meter()).value = (total / 0.0036 / unitHeat()).toFixed(2);
+        origins[meter()] = "estimate";
         render();
       });
       document.addEventListener("input", (e) => {
@@ -1678,9 +1842,10 @@ origins[meter()]="estimate";
           d.open = e.target.checked;
           d.hidden = !e.target.checked;
         }
-        if (["year","districtChoice"].includes(e.target.id)) {
+        if (["year", "districtChoice"].includes(e.target.id)) {
           rememberTariffOverrides();
-          tariffs=el("districtChoice").selectedIndex?localRates:national;applyTariffYear(v("year"));
+          tariffs = el("districtChoice").selectedIndex ? localRates : national;
+          applyTariffYear(v("year"));
         }
         render();
       });
