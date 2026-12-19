@@ -432,7 +432,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · versie 3.0-beta.1 / 19-12-2026</small
+        >NEDERLAND · versie 3.0-beta.2 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -731,8 +731,8 @@
       const names = ["Lucht-water", "Bodem", "PVT"];
       const defaults = [
         [12000, 0, 3.8, 2.5, 180, 15, 8500],
-        [13000, 6500, 4.8, 2.8, 180, 20, 10000],
-        [16000, 4000, 4.2, 2.6, 180, 18, 10000],
+        [13000, 17000, 4.8, 2.8, 180, 20, 10000],
+        [16000, 19000, 4.2, 2.6, 180, 18, 10000],
       ];
       const coolingModes = [
         "Geen behoefte aan koeling",
@@ -741,6 +741,13 @@
         "Alleen extra koelcomfort",
       ];
       const fields = [
+        [
+          "rooms",
+          "Te koelen kamers",
+          1,
+          "n",
+          "Eén of twee kamers op basis van Milieu Centraal. Meer kamers zijn een extrapolatie. Controleer uw offerte.",
+        ],
         [
           "cvMaint",
           "Onderhoud ketel (€/jaar)",
@@ -803,7 +810,7 @@
           "Airco inclusief montage (€)",
           2100,
           "n",
-          "Voorbeeld voor één kamer. Gebruik een offerte voor gelijkwaardige koeling.",
+          "Voorbeeld voor één of twee kamers. Gebruik bij meer kamers een eigen offerte.",
         ],
         [
           "acMaint",
@@ -907,7 +914,7 @@
           "n",
           "Indicatieve startwaarde; vervang door uw jaarafrekening.",
         ],
-        ["people", "Personen (informatief)", 4, "a"],
+        ["people", "Bewoners voor schatting", 4, "a"],
         ["build", "Bouwjaar (controleer bij twijfel)", 2018],
         ["permit", "Datum aanvraag bouwvergunning", "", "date"],
         [
@@ -1101,7 +1108,7 @@
           ],
           [
             "Koeling",
-            ["coolMode", "coolDemand"],
+            ["coolMode", "rooms", "coolDemand"],
             ["acPrice", "acMaint", "acSeer", "acLife", "acLeft", "acReplace"],
           ],
           ["Toekomstige uitbreiding", [], ["extra", "extraHeat", "extraYear"]],
@@ -1209,15 +1216,17 @@
                     sf[j][1],
                     k === "seer" ? [4, 12, 5][i] : [...defaults[i], ...more][j],
                     j < 7 ? "n" : "a",
-                    k === "seer"
-                      ? "Rekenaanname voor kWh koude per kWh stroom. Bodem veronderstelt passieve koeling. Controleer uw installatie."
-                      : ["cool", "coolValue"].includes(k)
-                        ? "Leeg = automatisch. Een eigen waarde, ook 0, vervangt de berekening."
-                        : k === "airco"
-                          ? "Leeg = aanschafprijs uit Koeling. Vul 0 in als deze techniek de aankoop niet vervangt."
-                          : k === "expCost"
-                            ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
-                            : "",
+                    k === "source"
+                      ? "Installatie plus bron is een voorbeeldbedrag. De verdeling is een aanname. Vul beide delen van de offerte afzonderlijk in."
+                      : k === "seer"
+                        ? "Kies voor actieve koeling het toestelrendement, bij passieve koeling het rendement inclusief pompen."
+                        : ["cool", "coolValue"].includes(k)
+                          ? "Leeg = automatisch. Een eigen waarde, ook 0, vervangt de berekening."
+                          : k === "airco"
+                            ? "Leeg = aanschafprijs uit Koeling. Vul 0 in als deze techniek de aankoop niet vervangt."
+                            : k === "expCost"
+                              ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
+                              : "",
                     [],
                     optional,
                   );
@@ -1343,6 +1352,9 @@
         try {
           let d = JSON.parse(localStorage.getItem("warmtepomp-landelijk-v30"));
           if (!d) throw 0;
+          if (!Object.hasOwn(d, "rooms")) {
+            d.rooms = 1;
+          }
           if (!Object.hasOwn(d, "acLife")) {
             const purchase = [0, 1, 2].some(
               (i) => parseNumeric(d[i + "_airco"]) > 0,
@@ -1375,6 +1387,9 @@
             localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
           );
           Object.assign(origins, savedOrigins);
+          for (const k of ["acPrice", "acReplace"])
+            if (Number(d[k]) !== (Number(d.rooms) > 1 ? 4080 : 2100))
+              origins[k] = "own";
           el("districtChoice").selectedIndex = d.districtChoice
             ? el("districtChoice").selectedIndex
             : 1;
@@ -1467,6 +1482,18 @@
           (direct + bat / (v("batteryEff") / 100)) * v("feed")
         );
       }
+      for (let i = 0; i < 3; i++) {
+        const id = i + "_coolingType";
+        el(i + "_seer")
+          .closest("label")
+          .insertAdjacentHTML(
+            "beforebegin",
+            '<label class="advanced">Koeltechniek<select id="' +
+              id +
+              '"><option>Actief</option><option>Passief</option></select><small>Controleer of uw systeem deze koeling ondersteunt.</small></label>',
+          );
+        el(id).selectedIndex = i === 1 ? 1 : 0;
+      }
       const mode = () => el("coolMode").selectedIndex;
       const withAC = () => [1, 2].includes(mode());
       const purchaseCost = (i) =>
@@ -1475,13 +1502,39 @@
           : el(i + "_airco").value.trim() === ""
             ? v("acPrice")
             : val(i, "airco");
+      function profileGas() {
+        if (network() && tariffs === localRates) return 0;
+        const area = v("area"),
+          old = v("build") < 1992,
+          single = v("people") === 1,
+          t = el("home").selectedIndex;
+        if (t === 1 && area < 100)
+          return single ? (old ? 690 : 550) : old ? 860 : 0;
+        if (single && old && [2, 3, 4].includes(t))
+          return area < 100 ? 850 : area < 150 ? 1010 : 0;
+        if (!single && [2, 3].includes(t))
+          return area < 100
+            ? old
+              ? 1000
+              : 0
+            : area < 150
+              ? old
+                ? 1110
+                : 900
+              : old
+                ? 1520
+                : 0;
+        return !single && old && t === 5 && area >= 150 ? 1850 : 0;
+      }
       function estimateCooling() {
         // One cooled room, scaled by dwelling size with modest illustrative corrections.
         const type = [1, 0.9, 0.95, 1.05, 1.1, 1.15][el("home").selectedIndex];
         const label = [
           1, 0.85, 0.85, 0.9, 0.9, 0.95, 0.98, 1, 1.03, 1.06, 1.09, 1.12,
         ][el("energyLabel").selectedIndex];
-        return Math.round(((400 * v("area")) / 150) * type * label);
+        return Math.round(
+          (((400 + 500 * (v("rooms") - 1)) * v("area")) / 150) * type * label,
+        );
       }
       function demandCooling() {
         return !mode()
@@ -1494,8 +1547,15 @@
         return withAC() ? demandCooling() / v("acSeer") : 0;
       }
       function coolingForm() {
+        const price = v("rooms") > 1 ? 4080 : 2100;
+        for (const k of ["acPrice", "acReplace"]) {
+          if (origins[k] === "start" && Number.isFinite(v("rooms")))
+            el(k).value = price;
+        }
+
         const on = mode() > 0;
         for (const [id, show] of Object.entries({
+          rooms: on,
           coolDemand: on,
           acPrice: mode() === 1,
           acLeft: mode() === 2,
@@ -1532,6 +1592,11 @@
               ? "Controleer welke kosten vervallen. Blijft uw airco in gebruik? Zet onderhoud en vervanging dan op 0."
               : "U betaalt alleen de extra koelstroom.");
         for (let i = 0; i < 3; i++) {
+          el(i + "_coolingType").closest("label").hidden = !on;
+          fallback[i + "_seer"] = el(i + "_coolingType").selectedIndex
+            ? 12
+            : [4, 4, 5][i];
+          el(i + "_seer").placeholder = fallback[i + "_seer"];
           for (const [key, show] of Object.entries({
             airco: mode() === 1,
             coolValue: withAC(),
@@ -1725,6 +1790,10 @@
         );
       }
       function validate() {
+        if (mode() && (!Number.isInteger(v("rooms")) || v("rooms") < 1))
+          return "Geef minimaal één hele kamer op.";
+        if (!Number.isInteger(v("people")) || v("people") < 1)
+          return "Vul een heel aantal bewoners vanaf één in.";
         if (
           !Number.isInteger(v("build")) ||
           v("build") < 1000 ||
@@ -1905,6 +1974,11 @@
           }
         }
 
+        el("profileHelp").textContent = profileGas()
+          ? "Milieu Centraal · vergelijkbare woningen gebruiken " +
+            fmt(profileGas()) +
+            " m³ gas per jaar, vóór labelcorrectie."
+          : "Indicatie per m². Type en label zijn optioneel.";
         const extraKwh = v("extra") * v("extraHeat"),
           extraGj = extraKwh * 0.0036;
         const demandFmt = (n) =>
@@ -2129,6 +2203,10 @@
       }
       const links = [
         [
+          "Aircobrabant · twee kamers incl. montage vanaf € 4.080",
+          "https://aircobrabant.nl/multi-split-aircos/2-binnenunits/",
+        ],
+        [
           "Milieu Centraal · gebruik en levensduur splitairco",
           "https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/airco-en-ventilatoren/",
         ],
@@ -2214,7 +2292,7 @@
         .closest("label")
         .insertAdjacentHTML(
           "afterend",
-          '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Overschrijft alleen het actieve verbruik. Zonder type of label geldt factor 1. De factoren zijn grove aannames.</small>',
+          '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Overschrijft alleen het actieve verbruik. <span id="profileHelp"></span></small>',
         );
       el("estimateHeat").addEventListener("click", () => {
         wpStart();
@@ -2224,7 +2302,11 @@
         ][el("energyLabel").selectedIndex];
         const intensity =
           network() && tariffs === localRates ? 22 / 186 : (32.92 - 8) / 150;
-        const total = v("dhw") + intensity * v("area") * type * insulation;
+        const gas = profileGas();
+        const baseRoom = gas
+          ? Math.max(0, gas * 9.77 * 0.9 * 0.0036 - 8)
+          : intensity * v("area") * type;
+        const total = v("dhw") + baseRoom * insulation;
         if (!(
           v("area") > 0 &&
           v("dhw") >= 0 &&
