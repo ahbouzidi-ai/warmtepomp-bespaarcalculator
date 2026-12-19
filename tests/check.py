@@ -163,6 +163,46 @@ with sync_playwright() as pw:
     eq(!!el('decision'),true);eq(!!el('coverage'),true);
     set('shared',2);eq(!!validate(),true);
     localStorage.setItem(key,stored);load();eq(validate(),'');
+    const old=JSON.parse(stored);
+    set('coolMode',coolingModes[0]);
+    const noCooling=model(0);
+    set('coolMode',coolingModes[1]);set('rooms',4);set('coolDemand',1200);
+    const base=model(0);
+    set('0_emitter','Nieuwe fancoils');set('0_controls',500);
+    set('1_emitter','Bestaande vloer');set('1_controls',500);set('1_module',1000);
+    const air=model(0),ground=model(1);
+    eq(air.extraCooling,6000);eq(ground.extraCooling,1500);
+    eq(air.extraCooling-ground.extraCooling,4500);
+    eq(air.gross-base.gross,6000);eq(air.loan-base.loan,3600);
+    eq(air.npv-base.npv,-6000);eq(air.sub,base.sub);
+    eq(el('results').textContent.includes('-4.500'),true);
+    set('0_fan',50);set('0_service',25);set('0_interval',2);
+    const active=model(0);
+    eq(active.first.kwh-air.first.kwh,50);
+    eq(active.first.coolingAnnual-air.first.coolingAnnual,-35.5);
+    eq(active.deliveryReplacements,8000);
+    eq(active.coolingTotal,active.cash.at(-1)-noCooling.cash.at(-1));
+    eq(active.coolingTotal,noCooling.tco-active.tco);
+    eq(active.baseline-active.ftco,active.financed.at(-1));
+    set('0_interval',5);eq(model(0).deliveryReplacements,0);
+    set('0_units',2);eq(model(0).extraCooling,3250);
+    set('rooms',3);eq(model(0).extraCooling,3250);
+    set('0_units','');eq(model(0).extraCooling,4625);
+    set('0_units',.5);eq(!!validate(),true);
+    set('0_emitter','Bestaande fancoils');eq(validate(),'');eq(model(0).extraCooling,500);
+    set('0_renew',0);set('0_comfort','Nee, onvoldoende');
+    eq(model(0).airco,0);eq(model(0).first.avoided,0);
+    eq(model(0).first.savedMaintenance,0);eq(model(0).acReplacements,0);
+    eq(el('decision').textContent.includes('Vergelijk eerst'),true);
+    set('2_module',999);eq(model(2).extraCooling,999);
+    set('2_fan',-1);eq(!!validate(),true);
+    set('coolMode',coolingModes[0]);eq(validate(),'');eq(model(2).extraCooling,0);
+    eq(model(0).coolingTotal,0);
+    set('2_fan',0);set('coolMode',coolingModes[1]);save();set('2_module',0);load();
+    eq(model(2).extraCooling,999);
+    for(const k in old)if(k.endsWith('_module'))delete old[k];
+    localStorage.setItem(key,JSON.stringify(old));load();eq(model(2).extraCooling,0);
+    localStorage.setItem(key,stored);load();set('0_emitter','Nieuwe fancoils');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -171,6 +211,7 @@ with sync_playwright() as pw:
         p.screenshot(path=str(Path(gettempdir())/f'landelijk-{w}.png'))
         assert p.evaluate('document.documentElement.scrollWidth') == w
         p.locator('#coolMode').locator('xpath=ancestor::fieldset').screenshot(path=str(Path(gettempdir())/f'cool-{w}.png'))
+        p.locator('#delivery0').screenshot(path=str(Path(gettempdir())/f'delivery-{engine}-{w}.png'))
         p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))
     p.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=false)")
     if engine=='chromium':
@@ -178,7 +219,7 @@ with sync_playwright() as pw:
         pdf=p.pdf(format='A4')
         Path('/tmp/beta-report.pdf').write_bytes(pdf)
         report=check_output(['pdftotext','-','-'],input=pdf).decode()
-        assert 'Netto investering' in report and 'Elektrisch' in report
+        assert 'Netto investering' in report and 'Elektrisch' in report and 'Nieuwe fancoils' in report
         assert not p.locator('details.panel[open]').count()
     # Intercept all requests, including the production URL and analytics.
     def mock(route):

@@ -35,3 +35,9 @@ python tests/example.py
 ```
 
 De laatste opdracht vernieuwt Voorbeeldrapport.pdf. Elke testrun gebruikt een lokale server. Browserprofielen voor de openbare rekenvoorbeelden en de bediening zijn gescheiden omdat Firefox formulierwaarden kan behouden bij herladen.
+
+## 3.0-beta.6 · 19 december 2026
+
+Chromium 156.0.8078.79, Firefox 153.0 en WebKit 26.5 doorliepen elk 202 reken- en functiecontroles plus de acht openbare vergelijkingen en tien kasstroomschema’s. Nieuwe controles betreffen onder meer financiering, afgiftekosten, ventilatorstroom, vervanging, nulwaarden, onvoldoende comfort, de drie technieken en herstel van oudere invoer. Layout getest bij 320, 390, 768 en 1440 pixels. De mobiele en brede weergave en het vijf pagina’s tellende fictieve PDF-voorbeeld zijn visueel gecontroleerd.
+
+Het rekenvoorbeeld geeft voor vier fancoils 4 × (€ 1.000 + € 375) + € 500 = € 6.000. Een bestaande vloer met € 500 regeling en € 1.000 module kost in dit voorbeeld € 1.500 extra. Het verschil is € 4.500. Een aparte controle vergelijkt het nominale koelvoordeel met het verschil in cumulatieve kasstromen zonder lening tussen koelen en niet koelen. Dit zijn fictieve kosten en geen bewijs van technisch gelijkwaardige prestaties.

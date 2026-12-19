@@ -19,3 +19,5 @@ Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
 - Beta.3 toont herkomst van kernvelden en geeft waarschuwingen. Alleen geschat verbruik volgt de woninggegevens automatisch.
 - Beta.4 vergelijkt de NCW inclusief gekozen financiering, scenario’s en kostenopbouw.
 - Beta.5 voegt een compacte afdruk met invoeroverzicht, tests in drie browserengines en openbare rekenvoorbeelden toe.
+
+- Beta.6 berekent per techniek de meerkosten voor koelafgifte, ventilatorstroom, onderhoud en vervanging. Bij onvoldoende koelcomfort valt het aircovoordeel weg.

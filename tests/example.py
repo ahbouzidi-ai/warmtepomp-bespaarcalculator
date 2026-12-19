@@ -20,9 +20,18 @@ with sync_playwright() as pw:
                            cvMaint=110, cvDue=3, cvCost=2200, term=20).items():
         p.fill('#'+key,str(value))
     p.select_option('#coolMode',label='Anders koop ik een airco')
+    p.fill('#rooms','4')
+    p.fill('#acPrice','5000')
+    p.fill('#acReplace','5000')
     p.click('[data-step="1"]')
     for i in range(3):
         p.check(f'#pick{i}')
+        p.select_option(f'[id="{i}_comfort"]',label='Ja, gelijkwaardig')
+        p.select_option(f'[id="{i}_emitter"]',label='Nieuwe fancoils' if i==0 else 'Bestaande vloer')
+        p.fill(f'[id="{i}_controls"]','500')
+        p.fill(f'[id="{i}_module"]','0' if i==0 else '1000')
+    p.fill('[id="0_fan"]','50')
+    p.fill('[id="0_service"]','25')
     p.click('[data-step="2"]')
     assert p.locator('#decision').is_visible()
     p.locator('header small').evaluate("""e=>e.textContent+=' · FICTIEF REKENVOORBEELD'""")

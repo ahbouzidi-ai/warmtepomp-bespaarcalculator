@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-beta.5 · gepubliceerd
+## 3.0-beta.6 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.5](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
@@ -15,3 +15,9 @@ Zie [wijzigingen](CHANGELOG.md), [methodiek en bronverantwoording](METHODOLOGIE.
 De Umami-koppeling verwacht het landelijke GitHub Pages-pad. Controleer bij een ander domein vóór ingebruikname de productiecontrole in index.html. Gebruik het pad voor paginaweergaven en het voorvoegsel `landelijk_` voor gebeurtenissen.
 
 Bekijk het [fictieve voorbeeldrapport](Voorbeeldrapport.pdf) en de [praktijktoets](VALIDATIE.md). De openbare bèta staat op main. De praktijktoets met individuele jaarafrekeningen en offertes staat nog open.
+
+### Koeling en afgiftesysteem
+
+Kies in onderdeel 1 een koelsituatie en het aantal kamers. Open in onderdeel 2 elke gewenste techniek en kies vloer, bestaande fancoils of nieuwe fancoils (koelconvectoren). Laat de installateur de capaciteit per kamer en eventuele ontvochtiging beoordelen. Controleer welke posten in de basisofferte zitten en voer alleen meerkosten in. De extra investering en het verschil ten opzichte van de eerste geselecteerde techniek staan in onderdeel 3.
+
+Het [voorbeeldrapport met vier kamers](Voorbeeldrapport.pdf) toont een fictieve vergelijking. Bij publicatie van Beta.6 moeten de documentatielinks in index.html terug naar main.

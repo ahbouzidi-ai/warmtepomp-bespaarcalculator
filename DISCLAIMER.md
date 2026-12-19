@@ -17,3 +17,5 @@ De initiatiefnemer heeft geen commercieel belang bij de aanschaf van een specifi
 De ACM-maxima kunnen hoger liggen dan uw contractprijzen. De woningfactoren zijn indicatieve aannames. Koeling via de warmtepomp kan in vermogen, luchtontvochtiging en comfort afwijken van airconditioning. Controleer of een aankoop werkelijk vervalt.
 
 De rangschikking vergelijkt de gekozen opties met de huidige verwarming op basis van netto contante waarde. Het scenariobereik is geen waarschijnlijkheidsinterval. Het aantal zelf ingevulde velden geeft geen kwaliteitsgarantie. Vergelijkbaarheid met publieke kostenvoorbeelden bewijst geen individuele besparing.
+
+De keuze voor een warmtepomp bepaalt niet automatisch welke koelafgifte nodig is. Laat onder meer het koelvermogen per vertrek, de watertemperatuur, condensbeveiliging, condensafvoer en ontvochtiging controleren. De calculator voert geen koellastberekening uit.

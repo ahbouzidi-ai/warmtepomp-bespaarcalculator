@@ -629,6 +629,19 @@
         break-inside: avoid;
       }
     }
+    .input-group[id^="delivery"] .group-fields + .group-fields {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #d6e5df;
+    }
+    @media (max-width: 480px) {
+      .pump details {
+        padding: 0 3px;
+      }
+      .input-group[id^="delivery"] {
+        padding: 9px;
+      }
+    }
   </style>
   <script>
     // Alleen het beoogde productiepad. Geen testverkeer of URL-parameters.
@@ -653,7 +666,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.5 / 19-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.6 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -844,15 +857,18 @@
               installaties.
             </p>
             <p>
-              Alleen gelijkwaardige koeling vergelijken. Laat de bedragen op nul
-              als u geen airco zou aanschaffen of gebruiken. Vermeden
-              airco-aanschaf telt één keer op het startmoment mee, buiten
-              subsidie en financiering. Netto investering = installatie + bron +
-              afkoppeling + overige kosten − korting − toegestane ingevoerde
-              subsidie. Jaarlijkse kasstroom = vermeden warmtekosten −
-              exploitatie − vervanging − eventuele leningbetaling. NCW gebruikt
-              nominale discontovoet; kosten groeien jaarlijks met ingevoerde
-              percentages. Geen restwaarde, belastingen of
+              Vergelijk alleen gelijkwaardig koelcomfort. Het netto koelvoordeel
+              over de looptijd omvat de vermeden airco, alle extra
+              koelvoorzieningen, stroom, onderhoud en vervangingen. Het verschil
+              tussen technieken is al in de investering verwerkt. Laat de
+              bedragen op nul als u geen airco zou aanschaffen of gebruiken.
+              Vermeden airco-aanschaf telt één keer op het startmoment mee,
+              buiten subsidie en financiering. Netto investering = installatie +
+              bron + afkoppeling + overige kosten − korting − toegestane
+              ingevoerde subsidie. Jaarlijkse kasstroom = vermeden warmtekosten
+              − exploitatie − vervanging − eventuele leningbetaling. NCW
+              gebruikt nominale discontovoet; kosten groeien jaarlijks met
+              ingevoerde percentages. Geen restwaarde, belastingen of
               subsidie-uitbetalingstermijn gemodelleerd. Terugverdientijd wordt
               geschat door lineaire interpolatie tussen jaarlijkse kasstromen
               rond het eerste nulpunt; dit is geen exacte maandberekening en
@@ -872,17 +888,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-6/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-6/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-6/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -1197,7 +1213,7 @@
         ["sub", "Exact ISDE-bedrag volgens meldcode (€)"],
         ["verified", "Overige ISDE-voorwaarden gecontroleerd (0/1)"],
         ["aux", "Hulpstroom (kWh/jaar)"],
-        ["cool", "Eigen koelstroom (kWh/jaar)"],
+        ["cool", "Eigen koelstroom excl. extra ventilator (kWh/jaar)"],
         ["airco", "Vermeden aanschaf airco nu (€)"],
         ["coolValue", "Eigen vermeden stroomkosten airco (€/jaar)"],
         ["grid", "Extra vaste stroomkosten (€/jaar)"],
@@ -1580,6 +1596,11 @@
         try {
           let d = JSON.parse(localStorage.getItem("warmtepomp-landelijk-v30"));
           if (!d) throw 0;
+          for (let i = 0; i < 3; i++)
+            for (const [key] of deliveryFields) {
+              const id = i + "_" + key;
+              if (!Object.hasOwn(d, id)) d[id] = initialValues[id];
+            }
           if (!Object.hasOwn(d, "rooms")) {
             d.rooms = 1;
             for (const id of ["cvAux", "cvMaint", "cvCost", "cvDue", "cvLife"])
@@ -1715,22 +1736,179 @@
           (direct + bat / (v("batteryEff") / 100)) * v("feed")
         );
       }
+      const deliveryFields = [
+        [
+          "coolingType",
+          "Koeltechniek",
+          "Actief",
+          "select",
+          "Controleer of uw toestel en bron dit ondersteunen.",
+          ["Actief", "Passief"],
+        ],
+        [
+          "emitter",
+          "Afgiftesysteem",
+          "Nog onbekend",
+          "select",
+          "Fancoils zijn koelconvectoren. Kies bestaande afgifte alleen als deze geschikt is voor koeling.",
+          [
+            "Nog onbekend",
+            "Bestaande vloer",
+            "Bestaande fancoils",
+            "Nieuwe fancoils",
+          ],
+        ],
+        [
+          "comfort",
+          "Voldoende koelcomfort?",
+          "Nog te beoordelen",
+          "select",
+          "Vergelijk capaciteit en ontvochtiging per kamer.",
+          ["Nog te beoordelen", "Ja, gelijkwaardig", "Nee, onvoldoende"],
+        ],
+        [
+          "units",
+          "Aantal nieuwe convectoren",
+          1,
+          "n",
+          "Leeg = één per te koelen kamer.",
+          [],
+          true,
+        ],
+        [
+          "unitCost",
+          "Prijs per convector (€)",
+          1000,
+          "n",
+          "Inclusief montage, exclusief leidingen.",
+        ],
+        [
+          "pipes",
+          "Leidingen en condensafvoer per stuk (€)",
+          375,
+          "n",
+          "Gebruik 0 als dit al in de montage zit.",
+        ],
+        [
+          "controls",
+          "Regeling en condensbeveiliging (€)",
+          0,
+          "n",
+          "Totaal voor alle kamers.",
+        ],
+        [
+          "module",
+          "Extra koelmodule (€)",
+          0,
+          "n",
+          "Alleen de meerprijs boven op de basisinstallatie.",
+        ],
+        [
+          "fan",
+          "Extra ventilatorstroom per jaar (kWh)",
+          0,
+          "n",
+          "Alle kamers samen. Laat 0 staan als dit al in de koelstroom zit.",
+        ],
+        [
+          "service",
+          "Extra onderhoud per jaar (€)",
+          0,
+          "n",
+          "Alleen boven op het reguliere onderhoud.",
+        ],
+        [
+          "renew",
+          "Vervanging koelvoorzieningen (€)",
+          0,
+          "n",
+          "Leeg = nieuwe convectoren zonder leidingen. Vul 0 in als vervanging al is opgenomen.",
+          [],
+          true,
+        ],
+        [
+          "interval",
+          "Vervanging na (jaar)",
+          15,
+          "n",
+          "Herhaalt zich na elke volledige levensduur.",
+        ],
+      ];
       for (let i = 0; i < 3; i++) {
-        const id = i + "_coolingType";
-        el(i + "_seer")
-          .closest("label")
+        const controls = deliveryFields.map(([key, title, amount, ...args]) =>
+          field(
+            i + "_" + key,
+            title,
+            key === "coolingType" && i === 1 ? "Passief" : amount,
+            ...args,
+          ),
+        );
+        el("pump" + i)
+          .querySelector("fieldset")
           .insertAdjacentHTML(
-            "beforebegin",
-            '<label class="advanced">Koeltechniek<select id="' +
-              id +
-              '"><option>Actief</option><option>Passief</option></select><small>Controleer of uw systeem deze koeling ondersteunt.</small></label>',
+            "afterend",
+            `<fieldset class="input-group" id="delivery${i}"><legend>Koeling en afgiftesysteem</legend>
+ <p>Vul alleen extra kosten in die nog niet in uw offerte of andere velden staan. Prijzen zijn rekenvoorbeelden.</p>
+ <div class="group-fields">${controls.slice(0, 3).join("")}</div>
+ <div class="group-fields">${controls.slice(3).join("")}</div>
+ <p class="note" role="status" id="deliveryInfo${i}"></p></fieldset>`,
           );
-        el(id).selectedIndex = i === 1 ? 1 : 0;
+      }
+      const sufficient = (i) => el(i + "_comfort").selectedIndex !== 2;
+      const newUnits = (i) => el(i + "_emitter").selectedIndex === 3;
+      function delivery(i) {
+        if (!mode()) return { cost: 0, fan: 0, service: 0, renew: 0 };
+        const units = newUnits(i) ? val(i, "units") : 0;
+        return {
+          cost:
+            (units ? units * (val(i, "unitCost") + val(i, "pipes")) : 0) +
+            val(i, "controls") +
+            val(i, "module"),
+          fan: val(i, "fan"),
+          service: val(i, "service"),
+          renew: val(i, "renew"),
+        };
+      }
+      function configureDelivery(i, on) {
+        el("delivery" + i).hidden = !on;
+        const fresh = newUnits(i);
+        for (const [key] of deliveryFields) {
+          const e = el(i + "_" + key);
+          e.disabled =
+            !on || (!fresh && ["units", "unitCost", "pipes"].includes(key));
+          e.closest("label").hidden = e.disabled;
+        }
+        if (!on) return;
+        const auto = (key, n) => {
+          const id = i + "_" + key;
+          fallback[id] = n;
+          el(id).placeholder = Number.isFinite(n) ? fmt(n) : "—";
+          if (!el(id).value)
+            el("origin_" + id).textContent = "Automatisch berekend";
+        };
+        auto("units", v("rooms"));
+        auto("renew", fresh ? val(i, "units") * val(i, "unitCost") : 0);
+        const passive = el(i + "_coolingType").selectedIndex === 1;
+        el(i + "_module").closest("label").firstChild.textContent = passive
+          ? "Passieve koelmodule (€)"
+          : "Actieve koelvoorziening (€)";
+        const d = delivery(i);
+        el("deliveryInfo" + i).textContent =
+          (Number.isFinite(d.cost) && d.cost >= 0
+            ? "Extra investering " + euro(d.cost) + ". "
+            : "Controleer de bedragen. ") +
+          (!sufficient(i)
+            ? "Onvoldoende comfort. Er is geen vermeden airco meegerekend."
+            : el(i + "_emitter").selectedIndex === 1
+              ? "Vloerkoeling ontvochtigt niet. Laat het dauwpunt bewaken."
+              : fresh
+                ? "Controleer de afvoer van condens en de ventilatorstroom."
+                : "Controleer of alle kamers voldoende gekoeld worden.");
       }
       const mode = () => el("coolMode").selectedIndex;
       const withAC = () => [1, 2].includes(mode());
       const purchaseCost = (i) =>
-        mode() !== 1
+        mode() !== 1 || !sufficient(i)
           ? 0
           : el(i + "_airco").value.trim() === ""
             ? v("acPrice")
@@ -1825,14 +2003,14 @@
               ? "Controleer welke kosten vervallen. Blijft uw airco in gebruik? Zet onderhoud en vervanging dan op 0."
               : "U betaalt alleen de extra koelstroom.");
         for (let i = 0; i < 3; i++) {
-          el(i + "_coolingType").closest("label").hidden = !on;
+          configureDelivery(i, on);
           fallback[i + "_seer"] = el(i + "_coolingType").selectedIndex
             ? 12
             : [4, 4, 5][i];
           el(i + "_seer").placeholder = fallback[i + "_seer"];
           for (const [key, show] of Object.entries({
-            airco: mode() === 1,
-            coolValue: withAC(),
+            airco: mode() === 1 && sufficient(i),
+            coolValue: withAC() && sufficient(i),
             cool: on,
             seer: on,
           })) {
@@ -1861,7 +2039,10 @@
             i === 1 && v("shared") === 1
               ? v("sharedCost") / v("sharedN")
               : val(i, "source"),
-          gross =
+          equipment = delivery(i),
+          extraCooling = equipment.cost * (1 - sc * 0.1),
+          avoidsAC = withAC() && sufficient(i),
+          baseGross =
             (val(i, "install") *
               (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0)) +
               source +
@@ -1871,7 +2052,8 @@
               val(i, "extras") +
               (v("extraYear") === 1 ? expansionCost(i) : 0)) *
             (1 - sc * 0.1),
-          sub = override.noSub ? 0 : Math.min(gross, subsidy(i)),
+          gross = baseGross + extraCooling,
+          sub = override.noSub ? 0 : Math.min(baseGross, subsidy(i)),
           net = Math.max(0, gross - sub),
           loan = (net * v("loan")) / 100,
           months = Math.round(v("loanYears")) * 12,
@@ -1882,6 +2064,8 @@
               : (loan * r) / -Math.expm1(-months * Math.log1p(r)),
           airco = purchaseCost(i),
           acReplacements = 0,
+          deliveryReplacements = 0,
+          coolingTotal = airco - extraCooling,
           cvTotal = gasMode() && v("cvDue") === 0 ? v("cvCost") : 0,
           cash = [cvTotal + airco - net],
           financed = [cvTotal + airco - (net - loan)],
@@ -1901,13 +2085,13 @@
               : el(i + "_cool").value.trim() === ""
                 ? demandCooling() / val(i, "seer")
                 : val(i, "cool"),
-            kwh = heating + cool,
+            kwh = heating + cool + equipment.fan,
             growth = Math.pow(1 + v("powerGrowth") / 100, y - 1),
             electricity = powerCost(kwh, p) * growth,
-            savedMaintenance = withAC()
+            savedMaintenance = avoidsAC
               ? v("acMaint") * Math.pow(1 + v("inflation") / 100, y - 1)
               : 0,
-            avoided = !withAC()
+            avoided = !avoidsAC
               ? 0
               : el(i + "_coolValue").value.trim() === ""
                 ? automaticAirco() * p * growth
@@ -1933,9 +2117,17 @@
           if (expanded && y === v("extraYear") && y > 1 && v("extra") > 0)
             replacement += expansionCost(i) * (1 - sc * 0.1);
           replacement *= Math.pow(1 + v("inflation") / 100, y - 1);
+          const inflation = Math.pow(1 + v("inflation") / 100, y - 1);
+          const service = equipment.service * inflation;
+          const renewal =
+            mode() && y < N && y % val(i, "interval") === 0
+              ? equipment.renew * inflation
+              : 0;
+          deliveryReplacements += renewal;
+          replacement += renewal;
           const dueYear = mode() === 2 ? v("acLeft") : v("acLife");
           if (
-            withAC() &&
+            avoidsAC &&
             y < N &&
             y >= dueYear &&
             (y - dueYear) % v("acLife") === 0
@@ -1945,7 +2137,11 @@
             replacement -= saving;
             acReplacements += saving;
           }
-          let op = electricity + maint - avoided - savedMaintenance,
+          const coolingCost = electricity - powerCost(heating, p) * growth;
+          const coolingAnnual =
+            avoided + savedMaintenance - coolingCost - service;
+          coolingTotal += coolingAnnual - renewal;
+          let op = electricity + maint + service - avoided - savedMaintenance,
             debt = 0;
           for (let m = 0; m < 12 && (y - 1) * 12 + m < months; m++) {
             let due = Math.min(pay, balance * (1 + r));
@@ -1979,7 +2175,10 @@
               cool,
               avoided,
               savedMaintenance,
-              coolingCost: electricity - powerCost(heating, p),
+              coolingCost,
+              coolingAnnual,
+              service,
+              fan: equipment.fan,
               heat,
               kwh,
               electricity,
@@ -1992,6 +2191,10 @@
         fnpv -= balance / Math.pow(1 + v("discount") / 100, N);
         return {
           gross,
+          baseGross,
+          extraCooling,
+          deliveryReplacements,
+          coolingTotal: coolingTotal + acReplacements,
           cvTotal,
           airco,
           acReplacements,
@@ -2109,6 +2312,26 @@
           return "Controleer percentages, looptijden, tapwater en deelnemers.";
         for (let i = 0; i < 3; i++) {
           if (!el("pick" + i).checked) continue;
+          if (mode()) {
+            for (const [key, title] of deliveryFields) {
+              const f = el(i + "_" + key);
+              if (
+                !f.disabled &&
+                f.dataset.numeric === "true" &&
+                val(i, key) < 0
+              )
+                return names[i] + " · " + title + " mag niet negatief zijn.";
+            }
+            for (const k of ["interval", "units"])
+              if (
+                !el(i + "_" + k).disabled &&
+                (!Number.isInteger(val(i, k)) || val(i, k) < 1)
+              )
+                return (
+                  names[i] +
+                  " · gebruik hele aantallen en levensjaren vanaf één."
+                );
+          }
           if (mode() && val(i, "seer") <= 0)
             return "Vul een positief koelrendement in voor de warmtepomp.";
           const kw = el(i + "_kw").value.trim();
@@ -2201,7 +2424,7 @@
         row(table, ["Techniek", ...active.map((i) => names[i])], "th");
         for (const [k, title] of [
           ...sf,
-          ["coolingType", "Koeltechniek"],
+          ...deliveryFields,
           ["kw", "Subsidiabel vermogen (kW)"],
           ["label", "Toestellabel"],
           ["subYear", "Subsidiejaar"],
@@ -2281,9 +2504,12 @@
           high = Math.max(0, ...ranges.map((r) => r.max));
         const pos = (v) => (100 * (v - low)) / (high - low || 1);
         const title =
-          top <= 0
-            ? "Huidige verwarming behouden is in het basisscenario financieel het gunstigst."
-            : best + " geeft het hoogste netto voordeel in het basisscenario.";
+          mode() && chosen.some((i) => !sufficient(i))
+            ? "Vergelijk eerst het koelcomfort. De bedragen gaan uit van verschillende prestaties."
+            : top <= 0
+              ? "Huidige verwarming behouden is in het basisscenario financieel het gunstigst."
+              : best +
+                " geeft het hoogste netto voordeel in het basisscenario.";
         return `<div id="decision"><h3>${title}</h3>
 <p>Netto contante waarde (NCW) over ${v("term")} jaar ${hasLoan ? "met" : "zonder"} lening. Boven nul is overstappen voordeliger. De balk toont het bereik van drie scenario’s. De donkere streep toont de basiswaarde en de stippellijn markeert nul.</p>
 ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class="track" aria-hidden="true"><i style="background:${techColors[r.i]};left:${pos(r.min)}%;width:${pos(r.max) - pos(r.min)}%"></i><em style="left:${pos(0)}%"></em><b style="left:${pos(r.base)}%"></b></div><small>Basis <strong>${euro(r.base)}</strong> · bereik ${euro(r.min)} tot ${euro(r.max)}</small></div>`).join("")}
@@ -2430,6 +2656,24 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           return;
         }
         const notes = [];
+        if (mode())
+          for (const i of chosen) {
+            const emitter = el(i + "_emitter").selectedIndex;
+            if (!sufficient(i))
+              notes.push(
+                names[i] +
+                  ": onvoldoende koelcomfort. De vergelijking is niet gelijkwaardig. Geen aircovoordeel berekend.",
+              );
+            else if (!emitter || !el(i + "_comfort").selectedIndex)
+              notes.push(
+                names[i] +
+                  ": laat koelcapaciteit en gelijkwaardig comfort bevestigen. Het eventuele aircovoordeel is voorwaardelijk.",
+              );
+            if (i === 0 && el(i + "_coolingType").selectedIndex)
+              notes.push(
+                "Passieve koeling met lucht-water vereist een aparte geschikte koudebron.",
+              );
+          }
         if (origins[meter()] !== "own")
           notes.push("Controleer het verbruik met uw jaarafrekening.");
         if (network() && tariffs === national && origins.heatPrice !== "own")
@@ -2452,7 +2696,7 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           notes.push("De uitbreiding valt buiten de looptijd.");
         if (v("loan") && v("loanYears") > N)
           notes.push("De restschuld wordt in het laatste jaar afgetrokken.");
-        if (chosen.some((i) => subsidy(i) > model(i).gross))
+        if (chosen.some((i, j) => subsidy(i) > a[j].baseGross))
           notes.push(
             "De subsidie is begrensd op de investering. Controleer uw meldcode.",
           );
@@ -2498,6 +2742,29 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
               );
             },
           ],
+          ...(mode()
+            ? [
+                [
+                  "Extra investering koelvoorzieningen (in bruto)",
+                  (x) => euro(x.extraCooling),
+                ],
+                [
+                  "Netto extra investering koeling na vermeden airco",
+                  (x) => euro(x.extraCooling - x.airco),
+                ],
+              ]
+            : []),
+          ...(mode() && a.length > 1
+            ? [
+                [
+                  "Verschil koelvoorzieningen t.o.v. " +
+                    selectedNames[0] +
+                    " (negatief = goedkoper)",
+                  (x) =>
+                    x === a[0] ? "—" : euro(x.extraCooling - a[0].extraCooling),
+                ],
+              ]
+            : []),
           ["Bruto investering", (x) => euro(x.gross)],
           [
             "Meerkosten uitbreiding (prijspeil nu)",
@@ -2520,6 +2787,26 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
             "Vermeden vervangingen airco over de looptijd",
             (x) => coolingEuro(x.acReplacements),
           ],
+          ...(mode()
+            ? [
+                [
+                  "Extra ventilatorstroom jaar 1",
+                  (x) => fmt(x.first.fan) + " kWh",
+                ],
+                [
+                  "Onderhoud koelvoorzieningen jaar 1",
+                  (x) => coolingEuro(x.first.service),
+                ],
+                [
+                  "Vervanging koelvoorzieningen over de looptijd",
+                  (x) => euro(x.deliveryReplacements),
+                ],
+                [
+                  "Netto koelvoordeel over de looptijd (zonder rente of discontering, al verrekend)",
+                  (x) => coolingEuro(x.coolingTotal),
+                ],
+              ]
+            : []),
           ["Koelstroom warmtepomp jaar 1", (x) => fmt(x.first.cool) + " kWh"],
           [
             "Extra stroomkosten koeling jaar 1",
@@ -2527,12 +2814,7 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           ],
           [
             "Netto koelvoordeel jaar 1 (al verrekend)",
-            (x) =>
-              coolingEuro(
-                x.first.avoided +
-                  x.first.savedMaintenance -
-                  x.first.coolingCost,
-              ),
+            (x) => coolingEuro(x.first.coolingAnnual),
           ],
           ["Netto investering na subsidie", (x) => euro(x.net)],
           ["Stroomverbruik jaar 1", (x) => fmt(x.first.kwh) + " kWh"],
