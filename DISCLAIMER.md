@@ -1,0 +1,19 @@
+# Ontwikkelversie – oorspronkelijke documentatie
+
+Deze tekst betreft de wijkcalculator en moet vóór landelijke publicatie worden herzien. Analytics is in deze ontwikkelversie uitgeschakeld.
+
+# Disclaimer
+
+De Warmtepomp Bespaarcalculator Pascalkwartier is een onafhankelijk bewonersinitiatief zonder commercieel oogmerk. De calculator is uitsluitend bedoeld om bewoners op informatieve en indicatieve wijze inzicht te geven in de mogelijke financiële gevolgen van een overstap van stadsverwarming naar een alternatieve warmtevoorziening.
+
+Hoewel de calculator met zorg is samengesteld, kunnen de gebruikte gegevens, tarieven, subsidieregelingen, aannames en rekenmodellen onvolledig, onjuist of verouderd zijn.
+
+De weergegeven resultaten, besparingen, subsidiebedragen en terugverdientijden zijn indicatief en bieden geen garantie voor toekomstige resultaten. Aan de inhoud en uitkomsten van deze calculator kunnen geen rechten worden ontleend.
+
+De calculator vormt geen financieel, fiscaal, juridisch of installatietechnisch advies en vervangt geen professioneel advies, warmteverliesberekening of offerte van een deskundige installateur.
+
+Gebruikers zijn zelf verantwoordelijk voor het controleren van de ingevoerde gegevens, de toepasselijke tarieven, subsidievoorwaarden, technische mogelijkheden en eventuele vergunningseisen, evenals voor de beslissingen die zij op basis daarvan nemen.
+
+Het gebruik van de calculator is geheel vrijwillig en voor eigen rekening en risico. Voor zover wettelijk toegestaan, aanvaardt de initiatiefnemer geen aansprakelijkheid voor directe of indirecte schade die voortvloeit uit het gebruik van de calculator of het vertrouwen op de weergegeven resultaten.
+
+De initiatiefnemer heeft geen commercieel belang bij de aanschaf van een specifiek merk, type warmtepomp of dienstverlening van een bepaalde leverancier of installateur.
