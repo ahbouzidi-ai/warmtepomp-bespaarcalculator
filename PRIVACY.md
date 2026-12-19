@@ -1,0 +1,23 @@
+# Ontwikkelversie – oorspronkelijke documentatie
+
+Deze tekst betreft de wijkcalculator en moet vóór landelijke publicatie worden herzien. Analytics is in deze ontwikkelversie uitgeschakeld.
+
+# Privacy en controleerbaarheid
+
+Versie 16 december 2026.
+
+De calculator vraagt geen naam, adres, klantnummer, account of jaarafrekening. Invoer en berekeningen worden in de browser verwerkt. De huidige applicatiecode bevat geen functie voor het verzenden van ingevulde energiegegevens naar een server en geen centrale database voor rekengegevens.
+
+## Lokale opslag
+Met Bewaar instellingen worden invoerwaarden en herkomstlabels opgeslagen in localStorage van de browser. Herstel instellingen leest die gegevens terug. Op een gedeeld apparaat kunnen anderen met hetzelfde browserprofiel deze gegevens mogelijk terugzien. Verwijder de sitegegevens via de browserinstellingen om ze te wissen. Een afgedrukt of als PDF opgeslagen rapport blijft onder uw eigen beheer.
+
+## Bezoekstatistieken (Umami)
+Vanaf versie 1.7 gebruiken we Umami Cloud voor bezoekstatistieken zonder trackingcookies. Alleen op de gepubliceerde calculator wordt het script geladen. De statistieken omvatten paginaweergaven, technische bezoekgegevens (zoals browser, apparaat, verwijzende pagina en indicatieve locatie), en vaste gebeurtenisnamen voor eerste invoerwijziging, eerste geldig berekend resultaat, moduskeuze, warmtepomptype en openen van het printvenster. Geen ingevulde rekenwaarden worden meegestuurd. Umami verwerkt technische netwerkgegevens; zie https://umami.is/privacy. De gebeurtenissen worden alleen voor gebruiksstatistieken gebruikt. Een geldig resultaat betekent niet dat alle velden handmatig zijn ingevuld. Blokkering van het script kan metingen verhinderen.
+
+## Hosting en externe links
+GitHub Pages levert de website en het lokale JavaScript-bestand. GitHub kan daarbij technische bezoekersgegevens verwerken, waaronder IP-adressen. Zie [GitHub privacyverklaring](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Externe bronlinks openen websites met eigen privacyvoorwaarden.
+
+## Zelf controleren
+Bekijk index.html en isde.js in de openbare repository. Open de ontwikkelaarstools van de browser (F12), kies Network, herlaad de pagina en wis de lijst met verzoeken. Wijzig daarna invoerwaarden, selecteer een warmtepomp en bekijk de resultaten. Er kunnen verzoeken naar Umami ontstaan met vaste gebeurtenisnamen en technische bezoekgegevens, maar niet met ingevulde rekenwaarden. Controleer de request payload. Onder Application / Local Storage kunt u de lokale opslag controleren.
+
+Dit is een beschrijving van de huidige code, geen onafhankelijke beveiligingsaudit of garantie tegen toekomstige wijzigingen, browserextensies of kwetsbaarheden.
