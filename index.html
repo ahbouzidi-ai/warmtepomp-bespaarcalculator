@@ -415,7 +415,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · ontwikkelversie 3.0-alpha.2 / 19-12-2026</small
+        >NEDERLAND · ontwikkelversie 3.0-alpha.3 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -694,6 +694,8 @@ defaultTariffYear = 2027,
         [16000, 4000, 4.2, 2.6, 180, 18, 10000],
       ];
       const fields = [
+["home","Woningtype (optioneel)","Onbekend","select","Alleen voor de schatting.",["Onbekend","Appartement","Tussenwoning","Hoekwoning","Twee-onder-een-kap","Vrijstaand"]],
+["energyLabel","Energielabel (optioneel)","Onbekend","select","Alleen voor de schatting.",["Onbekend","A++++","A+++","A++","A+","A","B","C","D","E","F","G"]],
 ["gas","Gas (m³/jaar)",1040],["eff","Ketelrendement op bovenwaarde (%)",90],
 ["gasPrice","Gasprijs (€/m³)",1.37],["gasFixed","Vervallende gaskosten (€/jaar)",360],
 ["electric","Verwarmingsstroom (kWh/jaar)",9146],["factor","Huidig seizoensrendement",1,"n","1 bij directe elektrische verwarming. Gebruik het jaargemiddelde inclusief tapwater."],
@@ -713,7 +715,7 @@ defaultTariffYear = 2027,
         [
           "gj",
           "Warmteverbruik (GJ/jaar)",
-          25.7,
+          32.92,
           "n",
           "Indicatieve startwaarde; vervang door uw jaarafrekening.",
         ],
@@ -874,7 +876,7 @@ defaultTariffYear = 2027,
       const generalGroups = [
           [
             "Woning en warmteverbruik",
-            ["area","gj","gas","eff","electric","factor","build"],
+            ["area","home","energyLabel","gj","gas","eff","electric","factor","build"],
             ["people", "permit", "dhw"],
           ],
           [
@@ -1644,12 +1646,17 @@ for(const id of ids.split(" ")){
           .join("");
       el("area").insertAdjacentHTML(
         "afterend",
-        '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Uw jaarverbruik blijft behouden totdat u deze knop gebruikt.</small>',
+        '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Overschrijft alleen het actieve verbruik. Zonder type of label geldt factor 1. De factoren zijn grove aannames.</small>',
       );
       el("estimateHeat").addEventListener("click", () => {
         wpStart();
-        el("gj").value = (v("dhw") + (22 * v("area")) / 186).toFixed(1);
-        origins.gj = "estimate";
+        const type=[1,.8,.95,1.1,1.15,1.35][el("home").selectedIndex];
+const insulation=[1,.4,.45,.5,.6,.7,.85,1,1.15,1.3,1.45,1.6][el("energyLabel").selectedIndex];
+const intensity=network()&&tariffs===localRates?22/186:(32.92-8)/150;
+const total=v("dhw")+intensity*v("area")*type*insulation;
+if(!(v("area")>0&&v("dhw")>=0&&unitHeat()>0&&Number.isFinite(total)))return alert("Controleer oppervlak, tapwater en rendement.");
+el(meter()).value=(total/.0036/unitHeat()).toFixed(2);
+origins[meter()]="estimate";
         render();
       });
       document.addEventListener("input", (e) => {
