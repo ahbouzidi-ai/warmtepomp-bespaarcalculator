@@ -1,0 +1,9 @@
+# Ontwikkelreeks 3.0
+
+- **alpha.2** vergelijkt warmtenet, aardgas en elektrische verwarming op basis van nuttige warmte. Warmtenettarieven blijven per jaar en profiel bewaard.
+- **alpha.3** voegt optionele woningkenmerken toe aan de handmatige schatting.
+- **alpha.4** verwerkt vermeden airco-aanschaf op het startmoment naast jaarlijkse koelkosten en koelstroom.
+- **alpha.5** koppelt de landelijke uitgangspunten aan ACM, Milieu Centraal en RVO, corrigeert de bodemlabelbonus en onderscheidt landelijke Umami-gebeurtenissen.
+- **alpha.6** verbetert meldingen en PDF-uitvoer, actualiseert methodiek, privacy en disclaimer en voegt reproduceerbare tests toe.
+
+Deze reeks is niet vrijgegeven voor productie.

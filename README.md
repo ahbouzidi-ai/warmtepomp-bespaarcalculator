@@ -1,2 +1,15 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
+
+## 3.0-alpha.6 · ter beoordeling
+
+Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. Publicatie wacht op akkoord.
+
+1. Kies warmtenet, aardgas of elektrische verwarming. Het optionele Pascalkwartier-profiel biedt eigen tarieven en een lokale schattingsregel. Wisselen bewaart uw verbruik.
+2. Open **Uw woning en tarieven**. Vul uw jaarverbruik inclusief tapwater in of gebruik de schatknop. Woningtype en label zijn facultatief.
+3. Kies een of meer systemen. In de uitgebreide modus kunt u vermeden airco-aanschaf, jaarlijkse koelkosten en koelstroom afzonderlijk invullen.
+4. Vergelijk de resultaten en scenario’s. Controleer tarieven, installatieofferte en meldcode voordat u beslissingen neemt.
+
+Zie [wijzigingen](CHANGELOG.md), [methodiek en bronverantwoording](METHODOLOGIE.md), [privacy](PRIVACY.md), [disclaimer](DISCLAIMER.md) en [testverslag](TESTS.md).
+
+De Umami-koppeling verwacht het landelijke GitHub Pages-pad. Controleer bij een ander domein vóór ingebruikname de productiecontrole in index.html. Gebruik het pad voor paginaweergaven en het voorvoegsel `landelijk_` voor gebeurtenissen.

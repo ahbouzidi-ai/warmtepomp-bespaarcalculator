@@ -1,0 +1,14 @@
+# Testverslag 3.0-alpha.6
+
+Op 19 december 2026 uitgevoerd op Linux met Chromium 156.0.8078.79. Start vanuit de projectmap met `python tests/check.py`. Vereist Python met Playwright, Chromium en pdftotext op het zoekpad. De test start zelf een tijdelijke lokale server.
+
+| Onderdeel | Uitkomst |
+| --- | --- |
+| Rekenen en bediening | 110 controles geslaagd, inclusief drie referenties × drie technieken × drie scenario’s, kasstromen versus totale kosten, financiering met restschuld, uitbreiding, opslag, profielen, schatting, PV, batterij, subsidie en koeling |
+| Rekenankers | 1.040 m³ tegen € 1,37 plus € 360 geeft € 1.784,80. Bij 5.000 kWh en factor 2 volgt 36 GJ en € 1.050. RVO-voorbeeld 2027 voor 4 kW A+++ met slimme aansturing geeft € 1.955 |
+| Schermen | Geen horizontale pagina-overloop bij 320, 390, 768 en 1440 pixels. Schermafbeeldingen van start en resultaten worden in de tijdelijke map geschreven. Mobiel en desktop visueel bekeken tijdens ontwikkeling |
+| PDF | Vanuit gesloten panelen bevat de PDF de gekozen verwarming en netto investering. Na afdrukken zijn de panelen weer gesloten |
+| Statistieken | Lokaal geen tracker. Gesimuleerd productiepad met onderschepte verzoeken gaf vier landelijke gebeurtenissen met elk alleen een vaste naam. Geen live statistieken verstuurd |
+| JavaScript | Geen ongehanteerde paginafouten tijdens de test |
+
+De controles dekken niet alle combinaties. Firefox, Safari, fysieke telefoons, daadwerkelijke Umami-ontvangst en de juridische of installatietechnische juistheid zijn niet onafhankelijk getest. De woningfactoren zijn niet gekalibreerd op gemeten verbruik.

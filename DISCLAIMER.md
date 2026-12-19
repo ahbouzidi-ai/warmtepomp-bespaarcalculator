@@ -1,10 +1,6 @@
-# Ontwikkelversie – oorspronkelijke documentatie
-
-Deze tekst betreft de wijkcalculator en moet vóór landelijke publicatie worden herzien. Analytics is in deze ontwikkelversie uitgeschakeld.
-
 # Disclaimer
 
-De Warmtepomp Bespaarcalculator Pascalkwartier is een onafhankelijk bewonersinitiatief zonder commercieel oogmerk. De calculator is uitsluitend bedoeld om bewoners op informatieve en indicatieve wijze inzicht te geven in de mogelijke financiële gevolgen van een overstap van stadsverwarming naar een alternatieve warmtevoorziening.
+De Warmtepomp Bespaarcalculator is een onafhankelijk bewonersinitiatief zonder commercieel oogmerk. De calculator is uitsluitend bedoeld om bewoners op informatieve en indicatieve wijze inzicht te geven in de mogelijke financiële gevolgen van een overstap van een warmtenet, gas of elektrische verwarming naar een alternatieve warmtevoorziening.
 
 Hoewel de calculator met zorg is samengesteld, kunnen de gebruikte gegevens, tarieven, subsidieregelingen, aannames en rekenmodellen onvolledig, onjuist of verouderd zijn.
 
@@ -17,3 +13,5 @@ Gebruikers zijn zelf verantwoordelijk voor het controleren van de ingevoerde geg
 Het gebruik van de calculator is geheel vrijwillig en voor eigen rekening en risico. Voor zover wettelijk toegestaan, aanvaardt de initiatiefnemer geen aansprakelijkheid voor directe of indirecte schade die voortvloeit uit het gebruik van de calculator of het vertrouwen op de weergegeven resultaten.
 
 De initiatiefnemer heeft geen commercieel belang bij de aanschaf van een specifiek merk, type warmtepomp of dienstverlening van een bepaalde leverancier of installateur.
+
+De ACM-maxima kunnen hoger liggen dan uw contractprijzen. De woningfactoren zijn indicatieve aannames. Koeling via de warmtepomp kan in vermogen, luchtontvochtiging en comfort afwijken van airconditioning. Controleer of een aankoop werkelijk vervalt.

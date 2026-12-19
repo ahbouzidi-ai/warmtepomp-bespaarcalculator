@@ -1,0 +1,127 @@
+"""Run from repository root with Python Playwright and system Chromium."""
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from shutil import which
+from tempfile import gettempdir
+from playwright.sync_api import sync_playwright
+
+server = ThreadingHTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler)
+Thread(target=server.serve_forever, daemon=True).start()
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'))
+    p = browser.new_page()
+    errors = []
+    p.on('pageerror', lambda error: errors.append(str(error)))
+    p.goto(f'http://127.0.0.1:{server.server_port}/')
+    assert not p.locator('[data-website-id]').count()
+    p.click('#modeAdvanced')
+    for summary in p.locator('details.panel > summary').all():
+        summary.click()
+    for i in range(3):
+        p.check(f'#pick{i}')
+    assert p.locator('#results table').count()
+    print(p.evaluate("""()=>{
+    let checks=0;
+    function eq(actual,expected){
+      if(actual!==expected && !(Math.abs(actual-expected)<1e-6))
+        throw Error(checks+' got '+actual+' expected '+expected);
+      checks++;
+    }
+    function set(id,x){
+      el(id).value=x;
+      el(id).dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    eq(validate(),'');
+    eq(model(0).first.heat,32.92*59.31+903.54);
+    set('heatPrice','45,25');
+    set('districtChoice','Pascalkwartier (Rotterdam)');
+    eq(v('heatPrice'),56.499982);
+    set('year',2026);
+    eq(v('fixed'),487.28);
+    set('year',2027);
+    el('districtChoice').selectedIndex=0;
+    set('districtChoice',el('districtChoice').value);
+    eq(v('heatPrice'),45.25);
+    set('kind','Aardgas');
+    eq(model(0).first.heat,1040*1.37+360);
+    eq(v('gj'),1040*9.77*.9*.0036);
+    set('eff',0);eq(!!validate(),true);
+    set('kind','Elektrisch');
+    eq(validate(),'');
+    set('electric',5000);set('factor',2);
+    eq(v('gj'),36);
+    eq(model(0).first.heat,1050);
+    set('extra',10);set('extraHeat',40);
+    eq(model(1).first.heat,1092);
+    set('extra',0);
+    set('kind','Warmtenet');
+    set('gj',25);
+    set('home','Appartement');eq(v('gj'),25);
+    el('estimateHeat').click();eq(v('gj'),27.94);
+    set('home','Onbekend');set('energyLabel','A');
+    el('estimateHeat').click();eq(v('gj'),25.44);
+    set('energyLabel','Onbekend');el('estimateHeat').click();eq(v('gj'),32.92);
+    set('0_kw',4);el('0_smart').click();eq(subsidy(0),1955);
+    eq(subsidy(1),4425);
+    set('0_subYear',2026);eq(subsidy(0),2125);
+    set('0_sub',1234);eq(subsidy(0),1234);
+    set('build',2020);eq(subsidy(0),0);set('build',2018);
+    set('loan',60);set('term',5);set('loanYears',10);
+    const before=model(0);set('0_airco',2400);
+    eq(model(0).loan,before.loan);eq(model(0).npv-before.npv,2400);
+    eq(model(0).fnpv-before.fnpv,2400);
+    set('0_coolValue',100);set('0_cool',200);
+    eq(model(0).first.op-before.first.op,-58);
+    set('pv',100);set('battery',100);set('batteryEff',80);set('feed',.05);
+    eq(model(0).first.electricity,(model(0).first.kwh-200)*.21+225*.05);
+    set('shared',1);set('sharedN',4);set('sharedCost',8000);
+    for(const kind of ['Warmtenet','Aardgas','Elektrisch']){
+      set('eff',90);set('kind',kind);
+      for(let i=0;i<3;i++)for(let sc of [-1,0,1]){
+        const x=model(i,sc);
+        eq(x.baseline-x.tco,x.cash.at(-1));
+        eq(x.baseline-x.ftco,x.financed.at(-1));
+        eq(Number.isFinite(x.fnpv),true);
+      }
+    }
+    save();set('kind','Aardgas');set('0_airco',0);load();
+    eq(el('kind').value,'Elektrisch');eq(val(0,'airco'),2400);
+    eq(validate(),'');
+    return checks;
+    }"""), 'reken- en functiecontroles')
+    for w in [320,390,768,1440]:
+        p.set_viewport_size(dict(width=w,height=850))
+        p.evaluate('window.scrollTo(0,0)')
+        p.screenshot(path=str(Path(gettempdir())/f'landelijk-{w}.png'))
+        assert p.evaluate('document.documentElement.scrollWidth') == w
+        p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))
+    p.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=false)")
+    from subprocess import check_output
+    pdf=p.pdf(format='A4')
+    report=check_output(['pdftotext','-','-'],input=pdf).decode()
+    assert 'Netto investering' in report and 'Elektrisch' in report
+    assert not p.locator('details.panel[open]').count()
+    # Intercept all requests, including the production URL and analytics.
+    def mock(route):
+        url=route.request.url
+        if url.endswith('/'):
+            route.fulfill(path='index.html')
+        elif url.endswith('/isde.js'):
+            route.fulfill(path='isde.js')
+        elif url=='https://cloud.umami.is/script.js':
+            route.fulfill(content_type='application/javascript',body='window.events=[];window.umami={track:(...a)=>events.push(a)}')
+        else:
+            route.abort()
+    p.route('**/*',mock)
+    p.goto('https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/')
+    p.click('#modeAdvanced')
+    p.locator('details.panel > summary').nth(1).click()
+    p.check('#pick0')
+    events=p.evaluate('events')
+    assert ['landelijk_type_lucht_water'] in events
+    assert all(len(e)==1 and e[0].startswith('landelijk_') for e in events)
+    assert not errors,errors
+    print(browser.version,events)
+    browser.close()
+server.shutdown()
