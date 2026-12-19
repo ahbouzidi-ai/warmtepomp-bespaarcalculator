@@ -432,7 +432,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · versie 3.0-alpha.8 / 19-12-2026</small
+        >NEDERLAND · versie 3.0-beta.1 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -741,6 +741,41 @@
         "Alleen extra koelcomfort",
       ];
       const fields = [
+        [
+          "cvMaint",
+          "Onderhoud ketel (€/jaar)",
+          0,
+          "n",
+          "Alleen vervallend onderhoud. Tel het niet ook bij vaste gaskosten.",
+        ],
+        [
+          "cvAux",
+          "Stroom cv-ketel (kWh/jaar)",
+          0,
+          "n",
+          "Gebruik alleen stroom voor de ketel en pomp.",
+        ],
+        [
+          "cvCost",
+          "Nieuwe ketel incl. montage (€)",
+          0,
+          "n",
+          "Vul de offerte in als u anders een ketel zou kopen.",
+        ],
+        [
+          "cvDue",
+          "Ketel vervangen over (jaar)",
+          0,
+          "n",
+          "0 betekent bij aanvang. Buiten de rekenperiode telt geen aankoop mee.",
+        ],
+        [
+          "cvLife",
+          "Levensduur nieuwe ketel (jaar)",
+          15,
+          "n",
+          "Rekenaanname voor volgende vervangingen.",
+        ],
         [
           "coolMode",
           "Welke situatie past bij u?",
@@ -1054,6 +1089,11 @@
               "disconnect",
               "gasPrice",
               "gasFixed",
+              "cvMaint",
+              "cvAux",
+              "cvCost",
+              "cvDue",
+              "cvLife",
               "exitCost",
               "power",
             ],
@@ -1533,24 +1573,25 @@
               val(i, "extras") +
               (v("extraYear") === 1 ? expansionCost(i) : 0)) *
             (1 - sc * 0.1),
-          sub = override.noSub ? 0 : subsidy(i),
+          sub = override.noSub ? 0 : Math.min(gross, subsidy(i)),
           net = Math.max(0, gross - sub),
           loan = (net * v("loan")) / 100,
           months = Math.round(v("loanYears")) * 12,
-          r = Math.pow(1 + v("rate") / 100, 1 / 12) - 1,
+          r = Math.expm1(Math.log1p(v("rate") / 100) / 12),
           pay =
             r === 0
               ? loan / months
-              : (loan * r) / (1 - Math.pow(1 + r, -months)),
+              : (loan * r) / -Math.expm1(-months * Math.log1p(r)),
           airco = purchaseCost(i),
           acReplacements = 0,
-          cash = [airco - net],
-          financed = [airco - (net - loan)],
+          cvTotal = gasMode() && v("cvDue") === 0 ? v("cvCost") : 0,
+          cash = [cvTotal + airco - net],
+          financed = [cvTotal + airco - (net - loan)],
           tco = net - airco,
           ftco = net - loan - airco,
-          baseline = 0,
-          npv = airco - net,
-          fnpv = airco - (net - loan),
+          baseline = cvTotal,
+          npv = cvTotal + airco - net,
+          fnpv = cvTotal + airco - (net - loan),
           balance = loan,
           first = {};
         for (let y = 1; y <= N; y++) {
@@ -1613,12 +1654,26 @@
             balance = Math.max(0, balance * (1 + r) - due);
             debt += due;
           }
-          let delta = heat - op - replacement;
+          let boiler = 0;
+          if (gasMode()) {
+            heat +=
+              v("cvAux") * p * growth +
+              v("cvMaint") * Math.pow(1 + v("inflation") / 100, y - 1);
+            if (
+              y < N &&
+              y >= v("cvDue") &&
+              (y - v("cvDue")) % v("cvLife") === 0
+            ) {
+              boiler = v("cvCost") * Math.pow(1 + v("inflation") / 100, y - 1);
+              cvTotal += boiler;
+            }
+          }
+          let delta = heat + boiler - op - replacement;
           cash.push(cash[y - 1] + delta);
           financed.push(financed[y - 1] + delta - debt);
           tco += op + replacement;
           ftco += op + replacement + debt;
-          baseline += heat;
+          baseline += heat + boiler;
           npv += delta / Math.pow(1 + v("discount") / 100, y);
           fnpv += (delta - debt) / Math.pow(1 + v("discount") / 100, y);
           if (y === 1)
@@ -1639,6 +1694,7 @@
         fnpv -= balance / Math.pow(1 + v("discount") / 100, N);
         return {
           gross,
+          cvTotal,
           airco,
           acReplacements,
           sub,
@@ -1669,6 +1725,19 @@
         );
       }
       function validate() {
+        if (
+          !Number.isInteger(v("build")) ||
+          v("build") < 1000 ||
+          v("build") > new Date().getFullYear() + 1
+        )
+          return "Controleer het bouwjaar.";
+        if (
+          gasMode() &&
+          (!Number.isInteger(v("cvLife")) ||
+            v("cvLife") < 1 ||
+            !Number.isInteger(v("cvDue")))
+        )
+          return "Geef de keteltermijnen in hele jaren op, levensduur minimaal één jaar.";
         for (let e of document.querySelectorAll(
           "input[data-numeric=true]:enabled",
         ))
@@ -1715,6 +1784,7 @@
           v("term") > 60 ||
           v("term") % 1 ||
           v("loanYears") < 1 ||
+          v("loanYears") > 60 ||
           v("loanYears") % 1 ||
           v("extraYear") < 1 ||
           v("extraYear") % 1 ||
@@ -1805,7 +1875,10 @@
         el("district").hidden = !network();
         for (const [ids, show] of [
           ["year gj heatPrice fixed disconnect", network()],
-          ["gas eff gasPrice gasFixed", gasMode()],
+          [
+            "gas eff gasPrice gasFixed cvMaint cvAux cvCost cvDue cvLife",
+            gasMode(),
+          ],
           ["electric factor", electricMode()],
           ["exitCost", !network()],
           ["heatGrowth", !electricMode()],
@@ -1876,8 +1949,35 @@
           colors = chosen.map((i) => techColors[i]),
           a = chosen.map((i) => model(i)),
           N = v("term");
+        if (
+          a.some(
+            (x) =>
+              ![
+                x.npv,
+                x.fnpv,
+                x.tco,
+                x.ftco,
+                x.baseline,
+                ...x.cash,
+                ...x.financed,
+              ].every(Number.isFinite),
+          )
+        ) {
+          results.textContent =
+            "De invoer geeft te grote bedragen. Controleer tarieven en percentages.";
+          chart.innerHTML = cash.innerHTML = sensitivity.innerHTML = "";
+          return;
+        }
         const hasLoan = v("loan") > 0;
         let rows = [
+          ...(gasMode()
+            ? [
+                [
+                  "Ketelaankopen bij behoud gas (hele periode)",
+                  (x) => euro(x.cvTotal),
+                ],
+              ]
+            : []),
           ["Bruto investering", (x) => euro(x.gross)],
           [
             "Meerkosten uitbreiding (prijspeil nu)",
