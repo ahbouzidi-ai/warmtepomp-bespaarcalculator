@@ -415,7 +415,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · ontwikkelversie 3.0-alpha.1 / 19-12-2026</small
+        >NEDERLAND · ontwikkelversie 3.0-alpha.2 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -425,17 +425,11 @@
     </header>
     <main>
       <section>
-        <strong
-          >Ontwikkelversie – nog niet geschikt voor landelijke
-          berekeningen.</strong
-        >
-        <p>
-          Deze technische basis gebruikt voorlopig het oorspronkelijke
-          Pascalkwartier-warmtenetprofiel. Aardgas, woningprofielen en
-          uitgebreide koelvergelijking worden nog ontwikkeld. Analytics is
-          uitgeschakeld.
-        </p>
-      </section>
+        <strong>Welke verwarming gebruikt u nu?</strong>
+<div class="group-fields"><label>Huidige verwarming<select id="kind"><option>Warmtenet</option><option>Aardgas</option><option>Elektrisch</option></select></label>
+<label id="district">Startprofiel<select id="districtChoice"><option>Nederland (ACM-maxima)</option><option>Pascalkwartier (Rotterdam)</option></select></label></div>
+<p>Gebruik het jaarverbruik voor verwarming én warm water. Laat koken en huishoudelijke stroom buiten beschouwing. Controleer de tarieven bij uw leverancier.</p>
+</section>
       <section class="note screen-disclaimer">
         <strong>Belangrijk:</strong> De uitkomsten zijn indicatief, geen
         professioneel advies of garantie. Aan de inhoud en uitkomsten kunnen
@@ -538,7 +532,7 @@
       </section>
       <section>
         <details class="panel">
-          <summary>4. Cumulatieve besparing tegenover stadswarmte</summary>
+          <summary>4. Cumulatieve besparing tegenover huidige verwarming</summary>
           <div id="chart"></div>
           <div class="scroll" id="cash"></div>
         </details>
@@ -633,7 +627,7 @@
             bewonersinitiatief zonder commercieel oogmerk. De calculator is
             uitsluitend bedoeld om bewoners op informatieve en indicatieve wijze
             inzicht te geven in de mogelijke financiële gevolgen van een
-            overstap van stadsverwarming naar een alternatieve
+            overstap van uw huidige verwarming naar een alternatieve
             warmtevoorziening.
           </p>
           <p>
@@ -681,12 +675,14 @@
     </main>
     <script src="isde.js"></script>
     <script>
-      const defaultTariffYear = 2027,
-        tariffs = {
+      const national={2026:{gj:40.97,fixed:827.90,cap:3904.26},2027:{gj:59.31,fixed:903.54,cap:1180.09}},
+defaultTariffYear = 2027,
+        localRates = {
           2026: { gj: 40.9706, fixed: 487.28, cap: 3904.26 },
           2027: { gj: 56.499982, fixed: 503.36, cap: 1180.09 },
         };
-      const legacyFixed = { 2026: 827.88, 2027: 873 },
+      let tariffs=national;
+ const legacyFixed = { 2026: 827.88, 2027: 873 },
         tariffKeys = { heatPrice: "gj", fixed: "fixed", disconnect: "cap" };
       let activeTariffYear = defaultTariffYear,
         tariffOverrides = {};
@@ -698,12 +694,16 @@
         [16000, 4000, 4.2, 2.6, 180, 18, 10000],
       ];
       const fields = [
+["gas","Gas (m³/jaar)",1040],["eff","Ketelrendement op bovenwaarde (%)",90],
+["gasPrice","Gasprijs (€/m³)",1.37],["gasFixed","Vervallende gaskosten (€/jaar)",360],
+["electric","Verwarmingsstroom (kWh/jaar)",9146],["factor","Huidig seizoensrendement",1,"n","1 bij directe elektrische verwarming. Gebruik het jaargemiddelde inclusief tapwater."],
+["exitCost","Overstapkosten (€)",0],
         [
           "year",
           "Tariefjaar",
           defaultTariffYear,
           "select",
-          "Standaard: Vattenfall Rotterdam. Eigen bedragen blijven bewaard per tariefjaar.",
+          "ACM-maxima of lokaal contract. Eigen bedragen blijven bewaard per tariefjaar.",
           [2026, 2027],
         ],
         ["area", "Huidig oppervlak (m²)", 150],
@@ -731,7 +731,7 @@
           "Afkoppeling (€)",
           tariffs[defaultTariffYear].cap,
           "n",
-          "ACM maximum 2027, geen offerte.",
+          "ACM-maximum gekozen jaar, geen offerte.",
         ],
         ["power", "Stroomprijs (€/kWh)", 0.28],
         ["dhw", "Tapwater (GJ/jaar)", 8, "a"],
@@ -874,12 +874,12 @@
       const generalGroups = [
           [
             "Woning en warmteverbruik",
-            ["area", "gj", "build"],
+            ["area","gj","gas","eff","electric","factor","build"],
             ["people", "permit", "dhw"],
           ],
           [
             "Energietarieven en afkoppeling",
-            ["year", "fixed", "heatPrice", "disconnect", "power"],
+            ["year", "fixed", "heatPrice", "disconnect","gasPrice","gasFixed","exitCost", "power"],
             [],
           ],
           ["Toekomstige uitbreiding", [], ["extra", "extraHeat", "extraYear"]],
@@ -1022,7 +1022,12 @@
           : NaN;
       }
       const el = (id) => document.getElementById(id),
-        v = (id) =>
+        gasMode=()=>el("kind").value==="Aardgas",
+electricMode=()=>el("kind").value==="Elektrisch",
+network=()=>!gasMode()&&!electricMode(),
+unitHeat=()=>gasMode()?9.77*v("eff")/100:electricMode()?v("factor"):1000/3.6,
+meter=()=>gasMode()?"gas":electricMode()?"electric":"gj",
+v = (id) => id==="gj"&&!network()?v(meter())*unitHeat()*.0036:
           el(id).value === "" && Object.hasOwn(fallback, id)
             ? Number(fallback[id])
             : el(id).dataset.numeric === "true"
@@ -1054,11 +1059,11 @@
         for (const k of Object.keys(tariffKeys)) {
           if (origins[k] === "own") own[k] = el(k).value;
         }
-        tariffOverrides[activeTariffYear] = own;
+        tariffOverrides[tariffs===national?"NL"+activeTariffYear:activeTariffYear] = own;
       }
       function applyTariffYear(year) {
         activeTariffYear = year;
-        const own = tariffOverrides[year] || {};
+        const own = tariffOverrides[tariffs===national?"NL"+year:year] || {};
         for (const [k, t] of Object.entries(tariffKeys)) {
           const custom = Object.hasOwn(own, k);
           el(k).value = custom ? own[k] : tariffs[year][t];
@@ -1108,7 +1113,9 @@
             localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
           );
           Object.assign(origins, savedOrigins);
-          const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
+          el("districtChoice").selectedIndex=d.districtChoice?el("districtChoice").selectedIndex:1;
+tariffs=el("districtChoice").selectedIndex?localRates:national;
+const year = tariffs[d.year] ? Number(d.year) : defaultTariffYear;
           el("year").value = year;
           const savedOverrides = JSON.parse(
             localStorage.getItem("warmtepomp-landelijk-tariff-overrides") ||
@@ -1190,9 +1197,9 @@
       }
       function model(i, sc = 0, override = {}) {
         let N = Math.round(v("term")),
-          h = v("heatPrice") * (1 + sc * 0.15),
+          h = v(gasMode()?"gasPrice":"heatPrice") * (1 + sc * 0.15),
           p = v("power") * (1 - sc * 0.15),
-          fixed = v("fixed"),
+          fixed = v(gasMode()?"gasFixed":"fixed"),
           base = (v("gj") * 1000) / 3.6,
           tap = (v("dhw") * 1000) / 3.6,
           cop = val(i, "cop") * (1 + sc * 0.1),
@@ -1205,7 +1212,7 @@
             (val(i, "install") *
               (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0)) +
               source +
-              v("disconnect") +
+              v(network()?"disconnect":"exitCost") +
               val(i, "other") +
               val(i, "permitCost") +
               val(i, "extras") +
@@ -1241,7 +1248,7 @@
                 (direct + bat / (v("batteryEff") / 100)) * v("feed")) *
               Math.pow(1 + v("powerGrowth") / 100, y - 1),
             heat =
-              (((q * 3.6) / 1000) * h + fixed) *
+              electricMode()?q/unitHeat()*p*Math.pow(1+v("powerGrowth")/100,y-1):(q/unitHeat()*h+fixed)*
               Math.pow(1 + v("heatGrowth") / 100, y - 1),
             maint =
               (val(i, "maint") + val(i, "grid") - val(i, "coolValue")) *
@@ -1307,7 +1314,7 @@
         );
       }
       function validate() {
-        for (let e of document.querySelectorAll("input[data-numeric=true]"))
+        for (let e of document.querySelectorAll("input[data-numeric=true]:enabled"))
           if (
             (!e.id.endsWith("_kw") || e.value.trim() !== "") &&
             (!/^\d_/.test(e.id) || el("pick" + e.id[0]).checked) &&
@@ -1319,7 +1326,7 @@
               (e.closest("label")?.firstChild?.textContent?.trim() || e.id) +
               ". Gebruik een komma of punt als decimaalteken, zonder duizendtalscheiding."
             );
-        for (let [k] of fields) {
+        for (let [k] of fields) { if(el(k).disabled)continue;
           if (
             !["heatGrowth", "powerGrowth", "inflation"].includes(k) &&
             k !== "permit" &&
@@ -1328,7 +1335,7 @@
             return "Negatieve invoer niet toegestaan: " + k;
         }
         if (
-          v("dhw") > v("gj") ||
+          v("area")<=0 || (gasMode()&&(v("eff")<=0||v("eff")>100)) || (electricMode()&&v("factor")<=0) || v("dhw") > v("gj")+1e-10 ||
           v("term") < 1 ||
           v("term") > 60 ||
           v("term") % 1 ||
@@ -1343,7 +1350,7 @@
           v("batteryEff") <= 0 ||
           v("batteryEff") > 100 ||
           ["loan", "ems", "groupDiscount"].some((k) => v(k) > 100) ||
-          ["heatGrowth", "powerGrowth", "inflation"].some((k) => v(k) <= -100)
+          ["heatGrowth", "powerGrowth", "inflation"].filter(k=>!el(k).disabled).some((k) => v(k) <= -100)
         )
           return "Controleer percentages, looptijden, tapwater en deelnemers.";
         for (let i = 0; i < 3; i++) {
@@ -1402,6 +1409,14 @@
         }
       }
       function render() {
+el("district").hidden=!network();
+for(const [ids,show] of [["year gj heatPrice fixed disconnect",network()],["gas eff gasPrice gasFixed",gasMode()],["electric factor",electricMode()],["exitCost",!network()],["heatGrowth",!electricMode()]]){
+for(const id of ids.split(" ")){
+ const input=el(id)
+ input.disabled=!show
+ input.closest("label").style.display=show?"":"none"
+}}
+
         updateOrigins();
         const extraKwh = v("extra") * v("extraHeat"),
           extraGj = extraKwh * 0.0036;
@@ -1524,7 +1539,7 @@
           wpCompleted = true;
           window.wpEvent?.("berekening_resultaat_berekend");
         }
-        results.innerHTML = `<p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">Stadswarmte jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>Stadswarmte totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
+        results.innerHTML = `<p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">${el("kind").value} jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>${el("kind").value} totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
         let years = [
           ...new Set([
             ...Array.from({ length: Math.floor(N / 5) + 1 }, (_, i) => i * 5),
@@ -1538,7 +1553,7 @@
           hi = Math.max(1, ...all),
           X = (y) => 65 + (y / N) * 675,
           Y = (z) => 25 + ((hi - z) / (hi - lo)) * 230;
-        chart.innerHTML = `${hasLoan ? `<label>Grafiek vergelijken <select id="chartMode"><option value="cash" ${chartMode === "cash" ? "selected" : ""}>Zonder lening</option><option value="financed" ${chartMode === "financed" ? "selected" : ""}>Met lening</option></select></label>` : ""}<div class="chart-scroll"><svg viewBox="0 0 770 300" role="img" aria-label="Cumulatieve kasstromen ${chartMode === "cash" ? "zonder" : "met"} financiering"><line x1="65" x2="740" y1="${Y(0)}" y2="${Y(0)}" stroke="#667" stroke-dasharray="5 4"/>${[lo, 0, hi].map((z) => `<text x="60" y="${Y(z) + 4}" text-anchor="end" font-size="10">${Math.round(z)}</text>`).join("")}${a.map((x, i) => `<polyline fill="none" stroke="${colors[i]}" stroke-width="3" points="${x[chartMode].map((z, y) => X(y) + "," + Y(z)).join(" ")}"/>`).join("")}${years.map((y) => `<text x="${X(y)}" y="275" font-size="12" text-anchor="middle">${y}</text>`).join("")}</svg></div><p class="chart-legend">${selectedNames.map((n, i) => `<span style="color:${colors[i]}">● ${n}</span>`).join(" &nbsp; ")}</p><small>Rekenperiode: ${N} jaar (standaard 50 jaar, indicatieve levensduur gesloten bodembron; aanpasbaar bij Rekenperiode en prijsontwikkeling). Vervangingen volgens de ingevoerde levensduren en kosten. Langetermijnuitkomsten zijn sterk afhankelijk van prijsontwikkeling. Cumulatief voordeel in euro tegenover stadswarmte, ${chartMode === "cash" ? "zonder" : "met"} financiering. De stippellijn is het nulpunt; horizontale as: jaren.</small>`;
+        chart.innerHTML = `${hasLoan ? `<label>Grafiek vergelijken <select id="chartMode"><option value="cash" ${chartMode === "cash" ? "selected" : ""}>Zonder lening</option><option value="financed" ${chartMode === "financed" ? "selected" : ""}>Met lening</option></select></label>` : ""}<div class="chart-scroll"><svg viewBox="0 0 770 300" role="img" aria-label="Cumulatieve kasstromen ${chartMode === "cash" ? "zonder" : "met"} financiering"><line x1="65" x2="740" y1="${Y(0)}" y2="${Y(0)}" stroke="#667" stroke-dasharray="5 4"/>${[lo, 0, hi].map((z) => `<text x="60" y="${Y(z) + 4}" text-anchor="end" font-size="10">${Math.round(z)}</text>`).join("")}${a.map((x, i) => `<polyline fill="none" stroke="${colors[i]}" stroke-width="3" points="${x[chartMode].map((z, y) => X(y) + "," + Y(z)).join(" ")}"/>`).join("")}${years.map((y) => `<text x="${X(y)}" y="275" font-size="12" text-anchor="middle">${y}</text>`).join("")}</svg></div><p class="chart-legend">${selectedNames.map((n, i) => `<span style="color:${colors[i]}">● ${n}</span>`).join(" &nbsp; ")}</p><small>Rekenperiode: ${N} jaar (standaard 50 jaar, indicatieve levensduur gesloten bodembron; aanpasbaar bij Rekenperiode en prijsontwikkeling). Vervangingen volgens de ingevoerde levensduren en kosten. Langetermijnuitkomsten zijn sterk afhankelijk van prijsontwikkeling. Cumulatief voordeel in euro tegenover huidige verwarming, ${chartMode === "cash" ? "zonder" : "met"} financiering. De stippellijn is het nulpunt; horizontale as: jaren.</small>`;
         sensitivity.innerHTML = `<table class="comparison"><tr><th>Scenario (NCW)</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${[
           [1, "Optimistisch"],
           [0, "Realistisch"],
@@ -1549,11 +1564,11 @@
               `<tr><td>${n}</td>${chosen.map((i) => `<td>${euro(model(i, s).npv)}</td>`).join("")}</tr>`,
           )
           .join("")}${[
-          ["heatPrice", "Warmteprijs"],
+          [gasMode()?"gasPrice":"heatPrice",gasMode()?"Gasprijs":"Warmteprijs"],
           ["power", "Stroomprijs"],
-          ["disconnect", "Afkoppeling"],
+          [network()?"disconnect":"exitCost", "Overstapkosten"],
         ]
-          .flatMap(([k, n]) =>
+          .filter(([k])=>!el(k).disabled).flatMap(([k, n]) =>
             [-0.2, 0.2].map((d) => {
               let old = el(k).value;
               el(k).value = v(k) * (1 + d);
@@ -1654,9 +1669,9 @@
           d.open = e.target.checked;
           d.hidden = !e.target.checked;
         }
-        if (e.target.id === "year") {
+        if (["year","districtChoice"].includes(e.target.id)) {
           rememberTariffOverrides();
-          applyTariffYear(v("year"));
+          tariffs=el("districtChoice").selectedIndex?localRates:national;applyTariffYear(v("year"));
         }
         render();
       });
