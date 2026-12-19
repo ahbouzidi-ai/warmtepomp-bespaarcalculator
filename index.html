@@ -453,6 +453,89 @@
         display: none;
       }
     }
+    #decision {
+      background: #e5f4ed;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    #decision h3 {
+      margin: 0 0 6px;
+    }
+    .range {
+      display: grid;
+      grid-template-columns: minmax(84px, 1fr) 2fr;
+      gap: 8px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .range small {
+      grid-column: 1/-1;
+    }
+    .track {
+      height: 16px;
+      position: relative;
+      background: #fff;
+      border-radius: 6px;
+    }
+    .track i,
+    .track b,
+    .track em {
+      position: absolute;
+      height: 100%;
+      border-radius: 4px;
+    }
+    .track b {
+      background: #162e2c;
+      width: 3px;
+      transform: translateX(-1px);
+    }
+    .track em {
+      border-left: 1px dashed black;
+      height: 24px;
+      top: -4px;
+    }
+    @media print {
+      @page {
+        size: A4;
+        margin: 13mm;
+      }
+      #decision,
+      .metric,
+      table tr,
+      fieldset label {
+        break-inside: avoid;
+      }
+      #decision,
+      .track,
+      .metric {
+        print-color-adjust: exact;
+      }
+      .chart-scroll svg {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      section {
+        break-inside: auto;
+      }
+      .comparison {
+        width: 100%;
+        table-layout: fixed;
+      }
+      .comparison td,
+      .comparison th {
+        font-size: 9pt;
+        overflow-wrap: anywhere;
+      }
+      header small {
+        color: #184339 !important;
+      }
+      .field-help,
+      .screen-disclaimer,
+      .privacy {
+        display: none;
+      }
+    }
   </style>
   <script>
     // Alleen het beoogde productiepad. Geen testverkeer of URL-parameters.
@@ -477,7 +560,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · versie 3.0-beta.3 / 19-12-2026</small
+        >NEDERLAND · versie 3.0-beta.4 / 19-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -2003,6 +2086,35 @@
             panel.scrollIntoView();
           }),
       );
+      function comparison(chosen, a, hasLoan) {
+        const metric = hasLoan ? "fnpv" : "npv";
+        const ranges = chosen.map((i, j) => {
+          const base = a[j][metric],
+            values = [base, model(i, -1)[metric], model(i, 1)[metric]];
+          return {
+            i,
+            base,
+            min: Math.min(...values),
+            max: Math.max(...values),
+          };
+        });
+        const top = Math.max(...ranges.map((r) => r.base));
+        const best = ranges
+          .filter((r) => Math.abs(r.base - top) < 0.5)
+          .map((r) => names[r.i])
+          .join(" / ");
+        const low = Math.min(0, ...ranges.map((r) => r.min)),
+          high = Math.max(0, ...ranges.map((r) => r.max));
+        const pos = (v) => (100 * (v - low)) / (high - low || 1);
+        const title =
+          top <= 0
+            ? "Huidige verwarming behouden is in het basisscenario financieel het gunstigst."
+            : best + " geeft het hoogste netto voordeel in het basisscenario.";
+        return `<div id="decision"><h3>${title}</h3>
+<p>Netto contante waarde (NCW) over ${v("term")} jaar ${hasLoan ? "met" : "zonder"} lening. Boven nul is overstappen voordeliger. De balk toont het bereik van drie scenario’s. De donkere streep toont de basiswaarde en de stippellijn markeert nul.</p>
+${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class="track" aria-hidden="true"><i style="background:${techColors[r.i]};left:${pos(r.min)}%;width:${pos(r.max) - pos(r.min)}%"></i><em style="left:${pos(0)}%"></em><b style="left:${pos(r.base)}%"></b></div><small>Basis <strong>${euro(r.base)}</strong> · bereik ${euro(r.min)} tot ${euro(r.max)}</small></div>`).join("")}
+<small>De scenario’s variëren tarieven (15%), investering en rendement (10%). Het bereik is geen statistisch betrouwbaarheidsinterval.</small></div>`;
+      }
       function coverage(chosen) {
         const keys = [
           meter(),
@@ -2177,6 +2289,37 @@
                 ],
               ]
             : []),
+          [
+            "Installatie na groepskorting",
+            (x) =>
+              euro(
+                val(chosen[a.indexOf(x)], "install") *
+                  (v("participants") > 1 ? 1 - v("groupDiscount") / 100 : 1),
+              ),
+          ],
+          [
+            "Bron of PVT per woning",
+            (x) => {
+              const i = chosen[a.indexOf(x)];
+              return euro(
+                i === 1 && v("shared") === 1
+                  ? v("sharedCost") / v("sharedN")
+                  : val(i, "source"),
+              );
+            },
+          ],
+          [
+            "Overstap, extra apparatuur en werkzaamheden",
+            (x) => {
+              const i = chosen[a.indexOf(x)];
+              return euro(
+                v(network() ? "disconnect" : "exitCost") +
+                  val(i, "other") +
+                  val(i, "permitCost") +
+                  val(i, "extras"),
+              );
+            },
+          ],
           ["Bruto investering", (x) => euro(x.gross)],
           [
             "Meerkosten uitbreiding (prijspeil nu)",
@@ -2282,7 +2425,7 @@
           wpCompleted = true;
           window.wpEvent?.("berekening_resultaat_berekend");
         }
-        results.innerHTML = `<p id="coverage">${coverage(chosen)}</p><p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">${el("kind").value} jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>${el("kind").value} totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
+        results.innerHTML = `${comparison(chosen, a, hasLoan)}<p id="coverage">${coverage(chosen)}</p><p class="note">Indicatieve berekening — geen rechten aan te ontlenen: controleer de gebruikte startwaarden en vervang deze waar mogelijk door uw eigen jaarverbruik, actuele tarieven en offertes. Zelf ingevuld betekent niet automatisch geverifieerd.</p><div class="metric">${el("kind").value} jaar 1<strong>${euro(a[0].first.heat)}</strong>${euro(a[0].first.heat / 12)} / maand</div><div class="comparison-cards" style="--count:${a.length};margin-top:10px">${a.map((x, i) => `<div class="metric" style="--tech:${colors[i]}">${selectedNames[i]} · jaar 1<strong class="${x.first.heat - x.first.op < 0 ? "negative" : ""}">${euro(x.first.heat - x.first.op)}</strong>besparing vóór lening</div>`).join("")}</div><p>${el("kind").value} totale kosten (${N} jaar): <b>${euro(a[0].baseline)}</b></p>${hasLoan ? '<p class="note">Terugverdientijd eigen inleg is niet de aflostermijn. De lening blijft volgens de gekozen looptijd verschuldigd. Totale rente betreft de volledige lening; totale kosten binnen de rekenperiode omvatten ook eventuele restschuld.</p>' : "<p>Geen lening ingesteld (0% financiering). Pas Financiering aan bij onderdeel 1 om resultaten met lening te zien.</p>"}<div class="scroll"><table class="comparison"><tr><th>Per woning</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${a.map((x) => `<td>${f(x)}</td>`).join("")}</tr>`).join("")}</table></div>${hasLoan ? `<p class="note"><strong>Toelichting netto contante waarde (NCW):</strong> De NCW vergelijkt de huidige waarde van alle toekomstige financiële voordelen en kosten met de investering. Uw effectieve leenrente is ${v("rate").toLocaleString("nl-NL")}% en uw discontovoet is ${v("discount").toLocaleString("nl-NL")}%. ${v("rate") > v("discount") ? "De leenrente is hoger dan de discontovoet; financiering drukt doorgaans de NCW." : v("rate") < v("discount") ? "De leenrente is lager dan de discontovoet; uitgestelde betaling kan de NCW verhogen." : "De rente en discontovoet zijn gelijk; het verschil is doorgaans klein."} Het exacte effect hangt ook af van de looptijd, betaalmomenten en eventuele restschuld. Een hogere NCW betekent niet automatisch lagere totale kosten of lagere maandlasten.</p>` : ""}`;
         let years = [
           ...new Set([
             ...Array.from({ length: Math.floor(N / 5) + 1 }, (_, i) => i * 5),
@@ -2296,8 +2439,8 @@
           hi = Math.max(1, ...all),
           X = (y) => 65 + (y / N) * 675,
           Y = (z) => 25 + ((hi - z) / (hi - lo)) * 230;
-        chart.innerHTML = `${hasLoan ? `<label>Grafiek vergelijken <select id="chartMode"><option value="cash" ${chartMode === "cash" ? "selected" : ""}>Zonder lening</option><option value="financed" ${chartMode === "financed" ? "selected" : ""}>Met lening</option></select></label>` : ""}<div class="chart-scroll"><svg viewBox="0 0 770 300" role="img" aria-label="Cumulatieve kasstromen ${chartMode === "cash" ? "zonder" : "met"} financiering"><line x1="65" x2="740" y1="${Y(0)}" y2="${Y(0)}" stroke="#667" stroke-dasharray="5 4"/>${[lo, 0, hi].map((z) => `<text x="60" y="${Y(z) + 4}" text-anchor="end" font-size="10">${Math.round(z)}</text>`).join("")}${a.map((x, i) => `<polyline fill="none" stroke="${colors[i]}" stroke-width="3" points="${x[chartMode].map((z, y) => X(y) + "," + Y(z)).join(" ")}"/>`).join("")}${years.map((y) => `<text x="${X(y)}" y="275" font-size="12" text-anchor="middle">${y}</text>`).join("")}</svg></div><p class="chart-legend">${selectedNames.map((n, i) => `<span style="color:${colors[i]}">● ${n}</span>`).join(" &nbsp; ")}</p><small>Rekenperiode: ${N} jaar (standaard 50 jaar, indicatieve levensduur gesloten bodembron; aanpasbaar bij Rekenperiode en prijsontwikkeling). Vervangingen volgens de ingevoerde levensduren en kosten. Langetermijnuitkomsten zijn sterk afhankelijk van prijsontwikkeling. Cumulatief voordeel in euro tegenover huidige verwarming, ${chartMode === "cash" ? "zonder" : "met"} financiering. De stippellijn is het nulpunt; horizontale as: jaren.</small>`;
-        sensitivity.innerHTML = `<table class="comparison"><tr><th>Scenario (NCW)</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${[
+        chart.innerHTML = `${hasLoan ? `<label>Grafiek vergelijken <select id="chartMode"><option value="cash" ${chartMode === "cash" ? "selected" : ""}>Zonder lening</option><option value="financed" ${chartMode === "financed" ? "selected" : ""}>Met lening</option></select></label>` : ""}<div class="chart-scroll"><svg viewBox="0 0 770 300" role="img" aria-label="Cumulatieve kasstromen ${chartMode === "cash" ? "zonder" : "met"} financiering"><line x1="65" x2="740" y1="${Y(0)}" y2="${Y(0)}" stroke="#667" stroke-dasharray="5 4"/>${[lo, 0, hi].map((z) => `<text x="60" y="${Y(z) + 4}" text-anchor="end" font-size="10">${Math.round(z)}</text>`).join("")}${a.map((x, i) => `<polyline fill="none" stroke="${colors[i]}" stroke-width="3" stroke-dasharray="${["none", "9 4", "2 4"][chosen[i]]}" points="${x[chartMode].map((z, y) => X(y) + "," + Y(z)).join(" ")}"/>`).join("")}${years.map((y) => `<text x="${X(y)}" y="275" font-size="12" text-anchor="middle">${y}</text>`).join("")}</svg></div><p class="chart-legend">${selectedNames.map((n, i) => `<span style="color:${colors[i]}">● ${n}</span>`).join(" &nbsp; ")}</p><small>Rekenperiode: ${N} jaar (standaard 50 jaar, indicatieve levensduur gesloten bodembron; aanpasbaar bij Rekenperiode en prijsontwikkeling). Vervangingen volgens de ingevoerde levensduren en kosten. Langetermijnuitkomsten zijn sterk afhankelijk van prijsontwikkeling. Cumulatief voordeel in euro tegenover huidige verwarming, ${chartMode === "cash" ? "zonder" : "met"} financiering. De stippellijn is het nulpunt; horizontale as: jaren.</small>`;
+        sensitivity.innerHTML = `<table class="comparison"><tr><th>Scenario (NCW zonder lening)</th>${selectedNames.map((n, i) => `<th style="border-top:4px solid ${colors[i]}">${n}</th>`).join("")}</tr>${[
           [1, "Optimistisch"],
           [0, "Basisscenario"],
           [-1, "Pessimistisch"],
