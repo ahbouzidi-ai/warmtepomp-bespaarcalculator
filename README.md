@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-beta.8 · ter beoordeling
+## 3.0-beta.9 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.5](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
@@ -30,4 +30,8 @@ Voor een gedeelde bron vult u de totale bronprijs voor het project in en control
 
 ### Uitbreiding plannen
 
-Vul bij **Toekomstige uitbreiding** alleen het extra oppervlak in. Kies jaar 1 als de woning bij installatie al groter is. Vanaf jaar 2 kunt u bij de bodemwarmtepomp kiezen tussen **Later aanpassen** en **Nu al voorbereiden**. De laatste optie rekent de ruimere bron direct mee. Vul in de uitgebreide modus bij **Levensduur en vervanging** onder **Meerkosten uitbreiding** het bedrag in dat u in het uitbreidingsjaar nog moet betalen, uitgedrukt in prijzen van nu. Vul 0 in voor kosten die al in een offerte zitten.
+Vul bij **Toekomstige uitbreiding** de extra m² in. In de eenvoudige modus telt de grotere woning meteen mee in de begroting en vanaf jaar 1 in het verbruik.
+
+Klik voor uitstel op **Ik breid later uit**. De uitgebreide modus opent met jaar 2 of het eerder gekozen jaar. Pas het jaar aan en kies bij de bodemwarmtepomp of u de bron alvast voorbereidt. Daar kunt u ook het vermogen, de extra boormeters, de prijs per meter en de kosten van een pompaanpassing invullen.
+
+Terug naar eenvoudig rekent weer met jaar 1. Bij lokaal opslaan in die modus bewaart u jaar 1. Een opgeslagen latere uitbreiding opent in de uitgebreide modus.

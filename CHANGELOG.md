@@ -30,3 +30,8 @@ Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
 ## 3.0-beta.8
 
 Bij bodem vervangt het prijsverschil tussen huidig en toekomstig vermogen de evenredige toeslag per m². De calculator onderscheidt direct uitbreiden, een ruimere bron vooraf en later aanpassen. Investering en jaarlijkse kasstromen volgen de gekozen timing.
+
+## 3.0-beta.9
+
+- Extra m² tellen in de eenvoudige modus vanaf de start mee. De keuze voor later opent de uitgebreide modus met behoud van de invoer.
+- De bodemprijskaarten tonen bij directe uitbreiding het hogere budget. Bij latere uitbreiding kunnen gebruikers het vermogensbereik en offertegegevens voor extra boormeters en pompaanpassing invoeren.

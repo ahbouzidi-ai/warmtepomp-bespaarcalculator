@@ -54,3 +54,9 @@ Chromium 156 en WebKit 26.5 doorliepen elk 242 reken- en functiecontroles en 10 
 - Bij aanpassing in jaar 4 blijft de startprijs € 20.630. De kasstroom bevat pas in jaar 4 de € 1.730 meerprijs met drie jaar inflatie.
 - Voorbereiding verhoogt de investering direct met € 1.730. De latere automatische toeslag vervalt. Eigen bedragen bij start en bij uitbreiding, expliciet nul en verwijderen van de uitbreiding zijn gecontroleerd.
 - Schermbreedtes 320, 390, 768 en 1440 pixels getest. Het prijsblok is visueel gecontroleerd in Chromium op 320 en WebKit op 1440 pixels. De rapporttest volgt het warmtenetprofiel en controleert de afzonderlijke post voor de ruimere bron.
+
+## 3.0-beta.9
+
+Chromium 156 en WebKit 26.5 doorliepen elk 258 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. De bediening is ook getest door 40 m² in te vullen en op **Ik breid later uit** te klikken. Jaar 2 verschijnt en het oppervlak blijft behouden. De eenvoudige modus telt € 22.360 bij start voor het referentievoorbeeld. Herstellen van een opgeslagen uitbreiding in jaar 4 activeert de uitgebreide modus.
+
+Bij 15 extra boormeters à € 80 en € 500 pompaanpassing controleert de test € 1.200 bij voorbereiding en € 500 later, of € 1.700 samen bij uitstel. Ook negatieve waarden, de vermogenswaarschuwing en een vervangend offertebedrag zijn getest. De eenvoudige invoer op 320 pixels en uitgebreide prijsweergave op 1440 pixels zijn visueel beoordeeld.

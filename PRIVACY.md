@@ -1,10 +1,12 @@
 # Privacy en controleerbaarheid
 
-Versie 19 december 2026.
+Versie 20 december 2026.
 
 De calculator vraagt geen naam, adres, klantnummer, account of jaarafrekening. Invoer en berekeningen worden in de browser verwerkt. De huidige applicatiecode bevat geen functie voor het verzenden van ingevulde energiegegevens naar een server en geen centrale database voor rekengegevens.
 
 ## Lokale opslag
+
+Bij lokaal opslaan worden ook de uitbreidingsplanning, pompgegevens en eventuele boorprijzen in de browser bewaard. Deze waarden gaan niet mee in de statistieken.
 Met Bewaar instellingen worden invoerwaarden en herkomstlabels opgeslagen in localStorage van de browser. Herstel instellingen leest die gegevens terug. Op een gedeeld apparaat kunnen anderen met hetzelfde browserprofiel deze gegevens mogelijk terugzien. Verwijder de sitegegevens via de browserinstellingen om ze te wissen. Een afgedrukt of als PDF opgeslagen rapport blijft onder uw eigen beheer.
 
 ## Bezoekstatistieken (Umami)

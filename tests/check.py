@@ -22,6 +22,16 @@ with sync_playwright() as pw:
     reference.goto(p.url)
     check_benchmarks(reference)
     reference.close()
+    p.click('[data-step="0"]')
+    p.fill('#extra','40')
+    assert p.locator('#extraYear').is_hidden() and p.locator('#expandLater').is_visible()
+    p.set_viewport_size(dict(width=320,height=850))
+    p.locator('#extra').locator('xpath=ancestor::fieldset').screenshot(path=f'/tmp/simple9-{engine}.png')
+    p.click('#expandLater')
+    assert p.input_value('#extraYear')=='2' and p.input_value('#extra')=='40'
+    assert p.get_attribute('#modeAdvanced','aria-pressed')=='true'
+    p.set_viewport_size(dict(width=1280,height=800))
+    p.reload()
     p.click('#modeAdvanced')
     for summary in p.locator('details.panel > summary').all():
         summary.click()
@@ -246,6 +256,19 @@ with sync_playwright() as pw:
     set('prepareCost',0);eq(model(1).gross,20630);
     set('extra',0);eq(expansionCost(1),0);eq(preparationCost(1),0);
     set('extra',40);set('prepareCost','');set('1_expCost','');
+    set('pumpDrive','Modulerend');set('pumpMax',4);set('pumpMin',5);eq(!!validate(),true);
+    set('pumpMin',1.5);eq(el('groundPlan').textContent.includes('overschrijdt'),true);
+    set('boreMeters',15);eq(!!validate(),true);set('boreRate',80);set('pumpChange',500);
+    eq(model(1).gross,21830);eq(expansionCost(1),500);
+    set('sourcePlan','Later aanpassen');eq(expansionCost(1),1700);
+    set('1_expCost',650);eq(expansionCost(1),650);set('1_expCost','');
+    set('sourcePlan','Nu al voorbereiden');set('pumpMax',6);
+    setMode(true);eq(v('extraYear'),1);eq(model(1).gross,22360);
+    eq(el('groundPrices').textContent.includes('22.360'),true);
+    el('expandLater').click();eq(v('extraYear'),4);eq(model(1).gross,21830);
+    save();setMode(true);load();eq(basicMode(),false);eq(v('extraYear'),4);
+    set('pumpChange',-5);eq(!!validate(),true);set('pumpChange',500);
+    eq(validate(),'');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:

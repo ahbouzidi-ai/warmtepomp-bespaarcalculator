@@ -107,3 +107,11 @@ De basisprijs geldt voor de huidige woning. We tellen extra m² × de ingevoerde
 - Bij voorbereiding telt het verschil direct mee als meerprijs voor de bron. Eventuele aanpassing van de pomp later staat standaard op € 0. Beide posten zijn afzonderlijk te overschrijven. De pomp en automatische subsidie volgen bij installatie de huidige woning.
 
 De extra warmtevraag start steeds in het uitbreidingsjaar. Een investering vooraf blijft meetellen als de uitbreiding buiten de looptijd valt. Ook bij eigen offertes en gedeelde bronnen gebruikt de automatische meerprijs de modelprijs voor een eigen bron. Vul het werkelijk verschuldigde aandeel per woning in. De kosten van de verbouwing zelf vallen buiten de vergelijking.
+
+### Planning en offertegegevens vanaf beta.9
+
+In de eenvoudige modus rekent de calculator vanaf jaar 1. De prijskaarten voor bodem tonen bij directe uitbreiding de grotere woning inclusief de eenmalige meerprijs. De gekozen meerprijs telt één keer mee in de bruto investering.
+
+Voor een latere uitbreiding kan de gebruiker het beschikbare thermische vermogen en bij een modulerende pomp ook het minimum opgeven. Het maximum wordt vergeleken met de afgeronde toekomstige vermogensschatting. Een overschrijding geeft een waarschuwing. De calculator leidt daar geen vervangingsbedrag of wijziging in rendement uit af.
+
+Bij een eigen bron vervangt het product van de opgegeven extra boormeters en de meterprijs de geschatte bronmeerprijs. De calculator bepaalt zelf geen boordiepte. Bij voorbereiding heeft een expliciete meerprijs bij start voorrang. Een eventuele pompaanpassing telt mee in het uitbreidingsjaar. Zonder voorbereiding komt daar de bronmeerprijs bij. Een ingevuld totaal bij **Meerkosten uitbreiding** vervangt alle posten in het uitbreidingsjaar, ook bij € 0. De afzonderlijke voorbereiding bij start blijft staan.
