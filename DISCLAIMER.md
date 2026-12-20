@@ -21,3 +21,5 @@ De rangschikking vergelijkt de gekozen opties met de huidige verwarming op basis
 De keuze voor een warmtepomp bepaalt niet automatisch welke koelafgifte nodig is. Laat onder meer het koelvermogen per vertrek, de watertemperatuur, condensbeveiliging, condensafvoer en ontvochtiging controleren. De calculator voert geen koellastberekening uit.
 
 De berekening van extra broncapaciteit bij uitbreiding geeft geen boordiepte of garantie dat een bestaande bron of pomp volstaat. Laat warmteverlies, bodemgeschiktheid en eventuele kosten van bijboren of vervanging vooraf beoordelen.
+
+Het aantal PVT-panelen en het benodigde dakoppervlak zijn indicatief. Een installateur moet onder meer de broncapaciteit, dakindeling, draagkracht en het vermogen bij ontwerpcondities controleren. Een vermogensverschil geeft geen betrouwbare vervangingsprijs.

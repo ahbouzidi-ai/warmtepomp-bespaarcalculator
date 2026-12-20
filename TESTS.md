@@ -60,3 +60,9 @@ Chromium 156 en WebKit 26.5 doorliepen elk 242 reken- en functiecontroles en 10 
 Chromium 156 en WebKit 26.5 doorliepen elk 258 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. De bediening is ook getest door 40 m² in te vullen en op **Ik breid later uit** te klikken. Jaar 2 verschijnt en het oppervlak blijft behouden. De eenvoudige modus telt € 22.360 bij start voor het referentievoorbeeld. Herstellen van een opgeslagen uitbreiding in jaar 4 activeert de uitgebreide modus.
 
 Bij 15 extra boormeters à € 80 en € 500 pompaanpassing controleert de test € 1.200 bij voorbereiding en € 500 later, of € 1.700 samen bij uitstel. Ook negatieve waarden, de vermogenswaarschuwing en een vervangend offertebedrag zijn getest. De eenvoudige invoer op 320 pixels en uitgebreide prijsweergave op 1440 pixels zijn visueel beoordeeld.
+
+## 3.0-beta.10
+
+Chromium 156 en WebKit 26.5 doorliepen elk 284 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. De nieuwe velden zijn getest bij 320, 390, 768 en 1440 pixels. De twee nieuwe invoergroepen zijn in Chromium visueel beoordeeld bij 320 en 1440 pixels. Het voorbeeldrapport is opnieuw gegenereerd en gecontroleerd op de vermogens- en paneelgegevens.
+
+Het voorbeeld van 4 naar 5 kW geeft automatisch € 694 extra voor lucht-water en € 3.800 voor drie extra PVT-panelen. Een opgegeven buitenunit van 6 kW voorkomt de automatische uitbreidingspost. Voor 13 panelen van 1,8 m² verschijnt een waarschuwing bij 23 m² bruikbaar dak en niet bij 23,4 m². Ook minimumvermogen, afwijkende paneelprijzen, offertes, uitstel en lokaal herstel zijn getest. Dit zijn modelcontroles zonder technische validatie van een specifieke woning.

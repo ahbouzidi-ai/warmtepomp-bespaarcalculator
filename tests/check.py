@@ -269,6 +269,29 @@ with sync_playwright() as pw:
     save();setMode(true);load();eq(basicMode(),false);eq(v('extraYear'),4);
     set('pumpChange',-5);eq(!!validate(),true);set('pumpChange',500);
     eq(validate(),'');
+    eq(airPrice(8),12910);eq(val(0,'install'),10136);eq(expansionCost(0),694);
+    eq(panels(4),10);eq(panels(5),13);eq(panelCost(6),19000);
+    eq(val(2,'source'),12667);eq(expansionCost(2),3800);
+    const airStart=model(0).gross,pvtStart=model(2).gross;
+    setMode(true);eq(model(0).gross-airStart,694);eq(model(2).gross-pvtStart,3800);
+    eq(el('2_roof').offsetWidth,0);
+    setMode(false);
+    set('0_pumpDrive','Modulerend');set('0_pumpMax',6);set('0_pumpMin',1.5);
+    eq(expansionCost(0),0);set('0_pumpMin',7);eq(!!validate(),true);
+    set('0_pumpMin',1.5);set('0_pumpMax',4);
+    eq(el('capacity0').textContent.includes('te laag'),true);
+    set('0_change',3300);eq(expansionCost(0),3300);
+    set('0_expCost',0);eq(expansionCost(0),0);set('0_expCost','');
+    set('2_roof',23);eq(el('capacity2').textContent.includes('Onvoldoende'),true);
+    set('2_roof',23.4);eq(el('capacity2').textContent.includes('Onvoldoende'),false);
+    set('2_density',0);eq(!!validate(),true);set('2_density',2);
+    set('2_panelPrice',1100);eq(expansionCost(2),2200);
+    set('2_change',300);eq(expansionCost(2),2500);
+    set('2_expCost',1000);eq(expansionCost(2),1000);set('2_expCost','');
+    set('2_pumpDrive','Modulerend');set('2_pumpMax',6);set('2_pumpMin',5);
+    eq(el('capacity2').textContent.includes('pendelen'),true);
+    set('2_pumpMin',1);set('2_source',9000);eq(model(2).source,9000);
+    save();set('2_density',3);load();eq(expansionCost(2),2500);eq(validate(),'');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -277,6 +300,8 @@ with sync_playwright() as pw:
         p.screenshot(path=str(Path(gettempdir())/f'landelijk-{w}.png'))
         assert p.evaluate('document.documentElement.scrollWidth') == w
         p.locator('#coolMode').locator('xpath=ancestor::fieldset').screenshot(path=str(Path(gettempdir())/f'cool-{w}.png'))
+        for i in [0,2]:
+            p.locator(f'#capacity{i}').locator('xpath=ancestor::fieldset').screenshot(path=f'/tmp/capacity-{engine}-{i}-{w}.png')
         p.locator('#groundBudget').screenshot(path=str(Path(gettempdir())/f'ground-{engine}-{w}.png'))
         p.locator('#delivery0').screenshot(path=str(Path(gettempdir())/f'delivery-{engine}-{w}.png'))
         p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))

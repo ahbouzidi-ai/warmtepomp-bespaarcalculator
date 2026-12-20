@@ -686,7 +686,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.9 / 20-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.10 / 20-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -908,17 +908,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-9/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-10/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-9/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-10/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-9/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-10/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -1501,13 +1501,13 @@
                     sf[j][1],
                     k === "seer"
                       ? [4, 12, 5][i]
-                      : i === 1 && k === "other"
+                      : i !== 2 && k === "other"
                         ? 0
                         : [...defaults[i], ...more][j],
                     j < 7 ? "n" : "a",
-                    i === 1 && ["install", "source"].includes(k)
+                    (k === "install" || (i !== 0 && k === "source"))
                       ? "Leeg = raming. Vul de prijs inclusief btw in om dit deel te vervangen."
-                      : i === 1 && k === "other"
+                      : i !== 2 && k === "other"
                         ? "Alleen meerwerk buiten de raming. Standaarddemontage van de cv-ketel zit in het model."
                         : k === "source"
                           ? "Installatie plus bron is een voorbeeldbedrag. De verdeling is een aanname. Vul beide delen van de offerte afzonderlijk in."
@@ -1521,7 +1521,7 @@
                                   ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
                                   : "",
                     [],
-                    optional || (i === 1 && ["install", "source"].includes(k)),
+                    optional || ((k === "install" || (i !== 0 && k === "source"))),
                   );
                 }),
               )
@@ -1646,7 +1646,7 @@
         try {
           let d = JSON.parse(localStorage.getItem("warmtepomp-landelijk-v30"));
           if (!d) throw 0;
-          for (const [id] of technicalFields)
+          for (const [id] of [...technicalFields, ...capacityFields[0], ...capacityFields[2]])
             if (!Object.hasOwn(d, id)) d[id] = initialValues[id];
           const legacyPrices = !Object.hasOwn(d, "1_priceLevel");
           if (legacyPrices) {
@@ -1769,6 +1769,92 @@
         ["boreRate", "Prijs per extra meter (€)", 0, "n", "Inclusief btw. Geldt voor een eigen bron.", [], true],
         ["pumpChange", "Aanpassing of vervanging pomp (€)", 0, "n", "In het uitbreidingsjaar. Een totaalofferte bij Meerkosten uitbreiding heeft voorrang.", [], true],
       ];
+      const capacityFields = {};
+      for (const i of [0, 2]) {
+        const unit = i === 0 ? "buitenunit" : "PVT-warmtepomp";
+        capacityFields[i] = [
+          technicalFields[0], technicalFields[1],
+          ["pumpMax", "Vermogen " + unit + " (kW)", 0, "n",
+            "Thermisch vermogen bij ontwerpcondities. Leeg gebruikt de woningraming.", [], true],
+          ["change", "Aanpassing of vervanging " + unit + " (€)", 0, "n",
+            "Extra kosten bij uitbreiding. Leeg gebruikt de raming. Vul 0 in als de pomp volstaat.", [], true],
+          ...(i === 2 ? [
+            ["density", "PVT-panelen per kW", 2.5, "n", "Modelaanname. Gebruik het ontwerp van uw installateur.", [], true],
+            ["size", "Oppervlak per paneel (m²)", 1.8, "n", "Controleer het productblad.", [], true],
+            ["roof", "Bruikbaar dakoppervlak (m²)", 0, "n", "Laat leeg als dit onbekend is.", [], true],
+            ["panelPrice", "Prijs per paneel met montage (€)", 19000 / 15, "n", "Leeg gebruikt de modelprijs van circa € 1.267.", [], true],
+          ] : []),
+        ].map(([id,...args]) => [i + "_" + id, ...args]);
+        el("pump" + i).querySelector("fieldset").insertAdjacentHTML("beforebegin",
+          `<fieldset class="input-group"><legend>Vermogen en kosten · ${unit}</legend>
+          <div class="group-fields advanced">${capacityFields[i].map(f => field(...f)).join("")}</div>
+          <p id="capacity${i}" role="status"></p>
+          <small>${i === 0 ? "PBL, tabel 21. Gemiddelde modelkosten op prijspeil 2025 inclusief btw." :
+           "Rekenvoorbeeld op basis van € 35.000 bij 6 kW. Standaard 2,5 panelen per kW en 1,8 m² per paneel. Paneelaantal en prijsverdeling zijn aannames. Laat het dak en de bron controleren."}
+          Een offerte voor de volledige uitbreiding bij Meerkosten uitbreiding heeft voorrang.</small></fieldset>`);
+      }
+      el("2_panelPrice").placeholder = "1.266,67";
+      function airPrice(kw) {
+        return Math.round((5702.5 + 537 * kw) * groundFactor);
+      }
+      function panels(kw) {
+        return Math.ceil(kw * val(2, "density"));
+      }
+      function panelCost(kw) {
+        return Math.round(panels(kw) * val(2, "panelPrice"));
+      }
+      function pumpIncrease(i) {
+        const start = Math.max(estimatedKw(false), val(i, "pumpMax"));
+        if (i === 2 || start >= estimatedKw(true)) return 0;
+        return (airPrice(estimatedKw(true)) - airPrice(start)) * discountFactor();
+      }
+      function updateCapacity(auto) {
+        const now = estimatedKw(false), future = estimatedKw(true);
+
+        auto("2_source", panelCost(now));
+        for (const i of [0, 2]) {
+          const prefix = i + "_";
+          const modulates = el(prefix + "pumpDrive").value === "Modulerend";
+          for (const [id] of capacityFields[i]) {
+            const show = el("pick" + i).checked &&
+              (id !== prefix + "pumpMin" || modulates) &&
+              (id !== prefix + "change" || v("extra") > 0);
+            el(id).disabled = !show;
+            el(id).closest("label").hidden = !show;
+          }
+          auto(prefix + "pumpMax", now);
+          if (i === 0) auto("0_install", airPrice(Math.max(now, val(i, "pumpMax"))));
+          auto(prefix + "change", pumpIncrease(i));
+          const max = val(i, "pumpMax");
+          const cost = expansionCost(i);
+          const {install,source} = systemCosts(i);
+          const direct = !laterExpansion();
+          const lines = [
+            "Bij start " + fmt(direct ? future : now) + " kW, " +
+              euro(install + source + (direct ? cost : 0)) + " voor installatie en bron vóór subsidie en overige posten.",
+          ];
+          if (laterExpansion()) lines.push("Vanaf jaar " + v("extraYear") + " is de raming " +
+            fmt(future) + " kW. Meerkosten " + euro(cost) + " op prijspeil nu.");
+          if (el(prefix + "pumpMax").value && future > max)
+            lines.push("Het opgegeven vermogen is te laag voor de schatting. Controleer aanpassing of vervanging.");
+          if (modulates && val(i, "pumpMin") > (direct ? future : now))
+            lines.push("Het minimumvermogen ligt boven de startvraag. Controleer het risico op pendelen.");
+          if (i === 2) {
+            const area = panels(future) * val(2, "size");
+            lines.push((direct ? "" : panels(now) + " panelen bij start. Na uitbreiding ") +
+              panels(future) + " PVT-panelen op circa " + fmt(area) + " m².");
+            if (el("2_roof").value && area > val(2, "roof") + 1e-8)
+              lines.push("Onvoldoende bruikbaar dakoppervlak. Laat de haalbaarheid controleren.");
+          }
+          if (laterExpansion() && future > max && !el(prefix + "change").value)
+            lines.push(i === 0 ? "Het model rekent het prijsverschil in vermogen. Vraag een offerte voor vervanging." :
+              "Vervanging van de pomp is niet begroot. Vul zo nodig een offerte in.");
+          if (el(prefix + "install").value || (i === 2 && el("2_source").value))
+            lines.push("Ingevulde basisprijzen blijven staan. Maak ze leeg voor de automatische raming. Vul 0 in bij Meerkosten uitbreiding als die al inbegrepen is.");
+          if (future > 15) lines.push("Boven 15 kW is deze raming extra onzeker.");
+          el("capacity" + i).textContent = lines.join(" ");
+        }
+      }
       const groundFields = [
         [
           "1_priceLevel",
@@ -1862,6 +1948,7 @@
           } else if (origins[id] === "legacy")
             el("origin_" + id).textContent = "Eerder opgeslagen bedrag";
         }
+        updateCapacity(auto);
         auto("sharedN", v("participants"));
         auto("1_priceKw", estimatedKw(false));
         const kw = v("1_priceKw"),
@@ -1957,10 +2044,8 @@
         if (manual !== "") return parseNumeric(manual);
         if (i === 1) return (preparing() ? 0 : sourceIncrease()) +
           (laterExpansion() ? v("pumpChange") : 0);
-        const base = (v("gj") * 1000) / 3.6,
-          ratio = (v("extra") * v("extraHeat")) / Math.max(1, base),
-          { source, install } = systemCosts(i);
-        return ratio * (0.5 * install + source);
+        return val(i, "change") + (i === 2 ?
+          panelCost(estimatedKw(true)) - panelCost(estimatedKw(false)) : 0);
       }
       function subsidy(i) {
         if (!eligible() || el(i + "_eligibility").value === "no") return 0;
@@ -2483,6 +2568,15 @@
         );
       }
       function validate() {
+        for (const i of [0, 2]) {
+          if (!el("pick" + i).checked) continue;
+          if (capacityFields[i].some(([id]) => !el(id).disabled && v(id) < 0) ||
+              !(val(i, "pumpMax") > 0 && val(i, "pumpMax") <= 70) ||
+              (!el(i + "_pumpMin").disabled && val(i, "pumpMin") > val(i, "pumpMax")))
+            return names[i] + " · controleer vermogen, grenzen en kosten.";
+        }
+        if (el("pick2").checked && (!(v("2_density") > 0) || !(v("2_size") > 0)))
+          return "Vul een positief paneelaantal per kW en paneeloppervlak in.";
         if (laterExpansion() && el("pick1").checked) {
           if ([...technicalFields, ["prepareCost"]].some(([id]) =>
             !el(id).disabled && el(id).dataset.numeric && v(id) < 0))
@@ -2695,6 +2789,10 @@
               value(el(id)),
               el("origin_" + id).textContent,
             ]);
+        for (const i of [0, 2])
+          for (const [id,title] of capacityFields[i])
+            if (!el(id).disabled)
+              row(generalTable, [names[i] + " · " + title, value(el(id)), el("origin_" + id).textContent]);
         root.append(generalTable);
         const active = names
           .map((_, i) => i)
@@ -2950,6 +3048,8 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           return;
         }
         const notes = [];
+        for (const i of [0, 2])
+          if (chosen.includes(i)) notes.push(names[i] + " · " + el("capacity" + i).textContent);
         if (chosen.includes(1)) {
           if (v("1_priceKw") > 15)
             notes.push(

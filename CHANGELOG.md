@@ -35,3 +35,7 @@ Bij bodem vervangt het prijsverschil tussen huidig en toekomstig vermogen de eve
 
 - Extra m² tellen in de eenvoudige modus vanaf de start mee. De keuze voor later opent de uitgebreide modus met behoud van de invoer.
 - De bodemprijskaarten tonen bij directe uitbreiding het hogere budget. Bij latere uitbreiding kunnen gebruikers het vermogensbereik en offertegegevens voor extra boormeters en pompaanpassing invoeren.
+
+## 3.0-beta.10
+
+Lucht-water en PVT krijgen vermogensafhankelijke begrotingen. De uitgebreide modus controleert het modulatiebereik en de beschikbare dakruimte voor PVT. Offertes voor aanpassing of vervanging kunnen per systeem worden ingevuld. De algemene toeslag voor overig werk staat bij lucht-water standaard op nul.

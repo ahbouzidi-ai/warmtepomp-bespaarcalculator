@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-beta.9 · ter beoordeling
+## 3.0-beta.10 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.5](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
@@ -35,3 +35,9 @@ Vul bij **Toekomstige uitbreiding** de extra m² in. In de eenvoudige modus telt
 Klik voor uitstel op **Ik breid later uit**. De uitgebreide modus opent met jaar 2 of het eerder gekozen jaar. Pas het jaar aan en kies bij de bodemwarmtepomp of u de bron alvast voorbereidt. Daar kunt u ook het vermogen, de extra boormeters, de prijs per meter en de kosten van een pompaanpassing invullen.
 
 Terug naar eenvoudig rekent weer met jaar 1. Bij lokaal opslaan in die modus bewaart u jaar 1. Een opgeslagen latere uitbreiding opent in de uitgebreide modus.
+
+### Lucht-water en PVT
+
+De eenvoudige modus berekent de investering automatisch. In de uitgebreide modus kunt u per techniek de regeling, het beschikbare thermische vermogen en bij een modulerende pomp het minimum invoeren. Bij uitbreiding kunt u een prijs voor aanpassing of vervanging opgeven. Bij PVT kunt u ook het ontwerp en de bruikbare dakruimte controleren.
+
+Ingevulde basisprijzen, ook uit eerdere versies, hebben voorrang. Maak de prijsvelden leeg voor de automatische raming. Vul bij **Meerkosten uitbreiding** het totaal van de extra werkzaamheden in of € 0 als ze al bij de basisprijs horen.

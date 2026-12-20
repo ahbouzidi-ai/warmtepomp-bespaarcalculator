@@ -6,7 +6,7 @@ De calculator vraagt geen naam, adres, klantnummer, account of jaarafrekening. I
 
 ## Lokale opslag
 
-Bij lokaal opslaan worden ook de uitbreidingsplanning, pompgegevens en eventuele boorprijzen in de browser bewaard. Deze waarden gaan niet mee in de statistieken.
+Bij lokaal opslaan worden ook de uitbreidingsplanning, pompgegevens, dakoppervlak, paneelgegevens en eventuele boorprijzen in de browser bewaard. Deze waarden gaan niet mee in de statistieken.
 Met Bewaar instellingen worden invoerwaarden en herkomstlabels opgeslagen in localStorage van de browser. Herstel instellingen leest die gegevens terug. Op een gedeeld apparaat kunnen anderen met hetzelfde browserprofiel deze gegevens mogelijk terugzien. Verwijder de sitegegevens via de browserinstellingen om ze te wissen. Een afgedrukt of als PDF opgeslagen rapport blijft onder uw eigen beheer.
 
 ## Bezoekstatistieken (Umami)
