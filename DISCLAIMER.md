@@ -23,3 +23,5 @@ De keuze voor een warmtepomp bepaalt niet automatisch welke koelafgifte nodig is
 De berekening van extra broncapaciteit bij uitbreiding geeft geen boordiepte of garantie dat een bestaande bron of pomp volstaat. Laat warmteverlies, bodemgeschiktheid en eventuele kosten van bijboren of vervanging vooraf beoordelen.
 
 Het aantal PVT-panelen en het benodigde dakoppervlak zijn indicatief. Een installateur moet onder meer de broncapaciteit, dakindeling, draagkracht en het vermogen bij ontwerpcondities controleren. Een vermogensverschil geeft geen betrouwbare vervangingsprijs.
+
+Laat bij gecombineerde koeling controleren of bron, toestel, regeling en afgiftesysteem beide koelwijzen ondersteunen. De jaarverdeling garandeert geen koelvermogen op hete dagen. Controleer condensafvoer, leidingisolatie en dauwpuntbewaking.

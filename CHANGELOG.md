@@ -43,3 +43,7 @@ Lucht-water en PVT krijgen vermogensafhankelijke begrotingen. De uitgebreide mod
 ## 3.0-beta.11
 
 De schatting reageert direct op het huidige oppervlak, het woningtype en het energielabel. Naast eigen jaarverbruik blijft de schatting zichtbaar ter vergelijking. Bij woninglabel D tot en met G verschijnt isolatieadvies onder de woninggegevens en bij de resultaten.
+
+## 3.0-beta.12
+
+Bij bodem kan passieve basiskoeling worden aangevuld met actieve piekkoeling. De calculator en het rapport tonen de stroomvraag per koelwijze. De verdeling van de koelvraag en beide rendementen zijn instelbaar.

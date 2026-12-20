@@ -145,6 +145,23 @@ with sync_playwright() as pw:
     eq(model(1).first.cool,100);
     eq(model(1).first.coolingCost,21);
     eq(model(2).first.cool,240);
+    set('1_coolingType',combinedOption);
+    eq(el('1_passiveShare').disabled,false);eq(el('1_seer').disabled,true);
+    eq(model(1).first.passive,80);eq(model(1).first.active,60);
+    eq(model(1).first.cool,140);eq(model(1).first.coolingCost,29.4);
+    set('1_fan',10);eq(model(1).first.coolingCost,31.5);set('1_fan',0);
+    set('1_passiveShare',0);eq(model(1).first.cool,300);
+    set('1_passiveShare',100);eq(model(1).first.cool,100);
+    set('1_passiveShare',101);eq(!!validate(),true);
+    set('1_passiveShare',-1);eq(!!validate(),true);
+    set('1_passiveShare',50);set('1_activeEfficiency',0);eq(!!validate(),true);
+    set('1_activeEfficiency',5);set('1_passiveEfficiency',10);
+    eq(model(1).first.cool,180);set('1_cool',90);
+    eq(model(1).first.passive,30);eq(model(1).first.active,60);
+    set('1_cool',0);eq(model(1).first.cool,0);set('1_cool','');
+    set('coolMode',coolingModes[0]);eq(model(1).first.cool,0);
+    set('coolMode',coolingModes[2]);set('1_coolingType','Passief');
+    eq(el('1_passiveShare').disabled,true);eq(model(1).first.cool,100);
     set('1_seer',6);eq(model(1).first.cool,200);
     set('1_seer',0);eq(!!validate(),true);set('1_seer','');
     set('acSeer',0);eq(!!validate(),true);set('acSeer',5);
@@ -322,6 +339,10 @@ with sync_playwright() as pw:
     eq(el('capacity2').textContent.includes('pendelen'),true);
     set('2_pumpMin',1);set('2_source',9000);eq(model(2).source,9000);
     save();set('2_density',3);load();eq(expansionCost(2),2500);eq(validate(),'');
+    set('1_coolingType',combinedOption);set('1_emitter','Nieuwe fancoils');
+    set('1_passiveShare',70);set('1_passiveEfficiency',12);set('1_activeEfficiency',4);
+    save();set('1_coolingType','Actief');load();eq(combined(1),true);
+    eq(v('1_passiveShare'),70);eq(validate(),'');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -333,6 +354,7 @@ with sync_playwright() as pw:
         for i in [0,2]:
             p.locator(f'#capacity{i}').locator('xpath=ancestor::fieldset').screenshot(path=f'/tmp/capacity-{engine}-{i}-{w}.png')
         p.locator('#groundBudget').screenshot(path=str(Path(gettempdir())/f'ground-{engine}-{w}.png'))
+        p.locator('#delivery1').screenshot(path=f'/tmp/mix-{engine}-{w}.png')
         p.locator('#delivery0').screenshot(path=str(Path(gettempdir())/f'delivery-{engine}-{w}.png'))
         p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))
     p.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=false)")
@@ -341,6 +363,7 @@ with sync_playwright() as pw:
         pdf=p.pdf(format='A4')
         Path('/tmp/beta-report.pdf').write_bytes(pdf)
         report=check_output(['pdftotext','-','-'],input=pdf).decode()
+        assert 'passieve basiskoeling' in report and 'actieve piekkoeling' in report
         assert 'Netto investering' in report and 'Warmtenet' in report and 'Waarvan ruimere bron bij start' in report and 'Nieuwe fancoils' in report and 'Prijsscenario' in report
         assert not p.locator('details.panel[open]').count()
     # Intercept all requests, including the production URL and analytics.

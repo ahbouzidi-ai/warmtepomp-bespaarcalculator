@@ -689,7 +689,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.11 / 20-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.12 / 20-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -910,17 +910,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-11/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-12/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-11/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-12/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-11/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-12/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -1657,6 +1657,8 @@
             if (!Object.hasOwn(d, "1_install")) d["1_install"] = "";
             if (!Object.hasOwn(d, "1_source")) d["1_source"] = "";
           }
+          for (const [key] of splitFields)
+            if (!Object.hasOwn(d, "1_" + key)) d["1_" + key] = "";
           for (let i = 0; i < 3; i++)
             for (const [key] of deliveryFields) {
               const id = i + "_" + key;
@@ -2083,6 +2085,33 @@
           (direct + bat / (v("batteryEff") / 100)) * v("feed")
         );
       }
+      const combinedOption = "Passieve basis + actieve pieken";
+      const splitFields = [
+        ["passiveShare", "Passief aandeel koelvraag (%)", 80, "n",
+          "Voorbeeldverdeling van de jaarlijkse koudebehoefte. De rest is actieve koeling.", [], true],
+        ["passiveEfficiency", "Koelrendement passief", 12, "n",
+          "kWh koude per kWh stroom inclusief circulatiepompen.", [], true],
+        ["activeEfficiency", "Koelrendement actief", 4, "n",
+          "kWh koude per kWh stroom inclusief compressor en pompen.", [], true],
+      ];
+      function combined(i) {
+        return i === 1 && !!mode() && el("1_coolingType").value === combinedOption;
+      }
+      function coolingElectricity(i) {
+        if (!mode()) return { total: 0, estimate: 0 };
+        const manual = el(i + "_cool").value.trim() !== "";
+        const demand = demandCooling();
+        const mixed = combined(i);
+        const share = mixed ? val(i, "passiveShare") / 100 : 0;
+        const passiveWeight = mixed ? share / val(i, "passiveEfficiency") : 0;
+        const activeWeight = mixed ? (1 - share) / val(i, "activeEfficiency") : 0;
+        const weight = passiveWeight + activeWeight;
+        const estimate = mixed ? demand * weight : demand / val(i, "seer");
+        const total = manual ? val(i, "cool") : estimate;
+        if (!mixed) return { total, estimate };
+        const passive = total * (passiveWeight / weight);
+        return { total, estimate, passive, active: total - passive, manual };
+      }
       const deliveryFields = [
         [
           "coolingType",
@@ -2190,6 +2219,8 @@
             ...args,
           ),
         );
+        if (i === 1)
+          controls.splice(3, 0, ...splitFields.map(([key,...args]) => field("1_" + key,...args)));
         el("pump" + i)
           .querySelector("fieldset")
           .insertAdjacentHTML(
@@ -2201,6 +2232,7 @@
  <p class="note" role="status" id="deliveryInfo${i}"></p></fieldset>`,
           );
       }
+      el("1_coolingType").add(new Option("Passief + actief", combinedOption));
       const sufficient = (i) => el(i + "_comfort").selectedIndex !== 2;
       const newUnits = (i) => el(i + "_emitter").selectedIndex === 3;
       function delivery(i) {
@@ -2218,6 +2250,12 @@
       }
       function configureDelivery(i, on) {
         el("delivery" + i).hidden = !on;
+        if (i === 1)
+          for (const [key] of splitFields) {
+            const input = el("1_" + key);
+            input.disabled = !combined(i) || !el("pick1").checked;
+            input.closest("label").hidden = input.disabled;
+          }
         const fresh = newUnits(i);
         for (const [key] of deliveryFields) {
           const e = el(i + "_" + key);
@@ -2236,7 +2274,8 @@
         auto("units", v("rooms"));
         auto("renew", fresh ? val(i, "units") * val(i, "unitCost") : 0);
         const passive = el(i + "_coolingType").selectedIndex === 1;
-        el(i + "_module").closest("label").firstChild.textContent = passive
+        el(i + "_module").closest("label").firstChild.textContent = combined(i)
+          ? "Beide koelvoorzieningen samen (€)" : passive
           ? "Passieve koelmodule (€)"
           : "Actieve koelvoorziening (€)";
         const d = delivery(i);
@@ -2251,6 +2290,15 @@
               : fresh
                 ? "Controleer de afvoer van condens en de ventilatorstroom."
                 : "Controleer of alle kamers voldoende gekoeld worden.");
+        if (combined(i)) {
+          const split = coolingElectricity(i);
+          const preview = el("deliveryInfo1");
+          if (validSplit() && Number.isFinite(split.total))
+            preview.textContent += " Jaarlijks " + fmt(split.passive) + " kWh stroom passief en " +
+              fmt(split.active) + " kWh actief, plus " + fmt(d.fan) + " kWh ventilatorstroom." +
+              (split.manual ? " Uw eigen stroomtotaal is naar rato van de berekende stroomvraag verdeeld." : "");
+          preview.textContent += " Controleer of bron, toestel en regeling beide koelwijzen ondersteunen.";
+        }
       }
       const mode = () => el("coolMode").selectedIndex;
       const withAC = () => [1, 2].includes(mode());
@@ -2359,7 +2407,7 @@
             airco: mode() === 1 && sufficient(i),
             coolValue: withAC() && sufficient(i),
             cool: on,
-            seer: on,
+            seer: on && !combined(i),
           })) {
             const input = el(i + "_" + key);
             input.disabled = !show;
@@ -2420,15 +2468,12 @@
           fnpv = cvTotal + airco - (net - loan),
           balance = loan,
           first = {};
+        const cooling = coolingElectricity(i);
         for (let y = 1; y <= N; y++) {
           let expanded = y >= v("extraYear"),
             q = base + (expanded ? v("extra") * v("extraHeat") : 0),
             heating = (q - tap) / cop + tap / wc + val(i, "aux"),
-            cool = !mode()
-              ? 0
-              : el(i + "_cool").value.trim() === ""
-                ? demandCooling() / val(i, "seer")
-                : val(i, "cool"),
+            cool = cooling.total,
             kwh = heating + cool + equipment.fan,
             growth = Math.pow(1 + v("powerGrowth") / 100, y - 1),
             electricity = powerCost(kwh, p) * growth,
@@ -2517,6 +2562,8 @@
           if (y === 1)
             first = {
               cool,
+              passive: cooling.passive,
+              active: cooling.active,
               avoided,
               savedMaintenance,
               coolingCost,
@@ -2571,7 +2618,13 @@
           }) + " jaar"
         );
       }
+      function validSplit() {
+        return v("1_passiveShare") >= 0 && v("1_passiveShare") <= 100 &&
+          v("1_passiveEfficiency") > 0 && v("1_activeEfficiency") > 0;
+      }
       function validate() {
+        if (el("pick1").checked && combined(1) && !validSplit())
+          return "Kies voor bodem een passief aandeel van 0 tot 100% en twee positieve koelrendementen.";
         for (const i of [0, 2]) {
           if (!el("pick" + i).checked) continue;
           if (capacityFields[i].some(([id]) => !el(id).disabled && v(id) < 0) ||
@@ -2703,7 +2756,7 @@
                   " · gebruik hele aantallen en levensjaren vanaf één."
                 );
           }
-          if (mode() && val(i, "seer") <= 0)
+          if (mode() && !combined(i) && val(i, "seer") <= 0)
             return "Vul een positief koelrendement in voor de warmtepomp.";
           const kw = el(i + "_kw").value.trim();
           if (kw !== "" && (parseNumeric(kw) < 1 || parseNumeric(kw) > 70))
@@ -2807,6 +2860,7 @@
         for (const [k, title] of [
           ...sf,
           ...deliveryFields,
+          ...splitFields,
           ["kw", "Subsidiabel vermogen (kW)"],
           ["label", "Toestellabel"],
           ["subYear", "Subsidiejaar"],
@@ -2972,7 +3026,7 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
         coolingForm();
         for (let i = 0; i < 3; i++) {
           for (const [key, value] of [
-            ["cool", demandCooling() / val(i, "seer")],
+            ["cool", coolingElectricity(i).estimate],
             ["airco", v("acPrice")],
             ["coolValue", automaticAirco() * v("power")],
           ]) {
@@ -3213,6 +3267,10 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
               ]
             : []),
           ["Koelstroom warmtepomp jaar 1", (x) => fmt(x.first.cool) + " kWh"],
+          ...(chosen.includes(1) && combined(1) ? [
+            ["Waarvan passieve basiskoeling", (x) => x.first.passive == null ? "—" : fmt(x.first.passive) + " kWh"],
+            ["Waarvan actieve piekkoeling", (x) => x.first.active == null ? "—" : fmt(x.first.active) + " kWh"],
+          ] : []),
           [
             "Extra stroomkosten koeling jaar 1",
             (x) => coolingEuro(x.first.coolingCost),

@@ -72,3 +72,9 @@ Het voorbeeld van 4 naar 5 kW geeft automatisch € 694 extra voor lucht-water e
 In Chromium en WebKit zijn de 284 reken- en functiecontroles en 10 kasstroomschema’s aangevuld met bedieningstests voor de woninggegevens. Zonder schatknop levert 120 m² bij de landelijke startwaarden 27,94 GJ per jaar op, een appartement 23,95 GJ en daarna label D 26,34 GJ. De test controleert het advies bij D, E, F en G en het verdwijnen bij C en onbekend.
 
 Na handmatige invoer blijft 25 GJ behouden terwijl de indicatie wijzigt. De schatknop neemt de actuele waarde weer over. Ook voor gas en elektrische verwarming zijn automatische aanpassing en behoud van handmatige invoer getest. Het advies is visueel gecontroleerd op 320 en 1440 pixels. Na verbreding van de woninggroep is de gerichte bedieningstest in Chromium herhaald.
+
+## 3.0-beta.12
+
+Chromium en WebKit doorliepen elk 306 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. Bij 1.200 kWh koude, 80% passief, rendementen 12 en 4 en € 0,21/kWh geeft het model 80 + 60 kWh stroom en € 29,40 kosten. Met 10 kWh ventilatorstroom wordt dit € 31,50. De grensgevallen 0% en 100% geven 300 respectievelijk 100 kWh. Getest zijn ook ongeldige aandelen en rendementen, eigen stroomtotalen inclusief nul, wisselen van koeltechniek, uitschakelen van koeling, opslaan en herstellen.
+
+De schermcontroles gebruiken breedtes van 320, 390, 768 en 1440 pixels. De Chromium-rapporttest controleert beide deelposten. Het fictieve voorbeeldrapport combineert bodemkoeling met nieuwe fancoils. De korte keuzetekst **Passief + actief** voorkomt afkapping op smalle schermen.

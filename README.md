@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-beta.11 · ter beoordeling
+## 3.0-beta.12 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.10](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
@@ -41,3 +41,9 @@ Terug naar eenvoudig rekent weer met jaar 1. Bij lokaal opslaan in die modus bew
 De eenvoudige modus berekent de investering automatisch. In de uitgebreide modus kunt u per techniek de regeling, het beschikbare thermische vermogen en bij een modulerende pomp het minimum invoeren. Bij uitbreiding kunt u een prijs voor aanpassing of vervanging opgeven. Bij PVT kunt u ook het ontwerp en de bruikbare dakruimte controleren.
 
 Ingevulde basisprijzen, ook uit eerdere versies, hebben voorrang. Maak de prijsvelden leeg voor de automatische raming. Vul bij **Meerkosten uitbreiding** het totaal van de extra werkzaamheden in of € 0 als ze al bij de basisprijs horen.
+
+### Gecombineerde bodemkoeling
+
+Kies bij **Koeling** een situatie met koelvraag. Open bij de bodemwarmtepomp **Koeling en afgiftesysteem** en kies bij **Koeltechniek** de optie **Passief + actief**. Kies uw afgiftesysteem, bijvoorbeeld nieuwe fancoils. Pas het passieve aandeel van de jaarlijkse koelvraag en beide rendementen aan. Voer de meerprijs voor de twee koelvoorzieningen samen één keer in. Ventilatorstroom voor alle kamers staat apart.
+
+De resultaten tonen de stroom voor basiskoeling en piekkoeling afzonderlijk. De standaardkeuze voor bodem blijft passief. Laat controleren of uw toestel en bron ook actieve koeling ondersteunen.

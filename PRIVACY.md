@@ -22,4 +22,4 @@ Dit is een beschrijving van de huidige code, geen onafhankelijke beveiligingsaud
 
 De bèta verwerkt het aantal bewoners en kamers, de cv-ketelgegevens en de herkomst van kernvelden lokaal. Het rapport bevat een overzicht van de invoer. Controleer dit voordat u het met anderen deelt. Voor de openbare tests en het voorbeeldrapport zijn geen persoonlijke afrekeningen gebruikt.
 
-De keuzes en kosten voor koelafgifte blijven bij de andere invoer in uw browser en kunnen zichtbaar zijn in het door u gemaakte rapport.
+De koelverdeling, rendementen en kosten voor koelafgifte blijven bij de andere invoer in uw browser en kunnen zichtbaar zijn in het door u gemaakte rapport.

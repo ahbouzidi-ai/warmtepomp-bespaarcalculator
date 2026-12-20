@@ -73,7 +73,7 @@ De eerste vermeden vervanging valt na de levensduur of resterende levensduur. Da
 
 ## Koeling en afgiftesysteem vanaf Beta.6
 
-De koeltechniek (actief of passief) en de afgifte (vloer of convectoren) zijn afzonderlijke keuzes. Geen behoefte aan koeling schakelt alle koelposten uit, ook bij eerder opgeslagen invoer. Controleer of het gekozen toestel koeling ondersteunt. Bij onbekende afgifte veronderstellen we geen nieuwe convectoren en tonen we een waarschuwing.
+De koeltechniek (actief, passief of bij bodem gecombineerd) en de afgifte (vloer of convectoren) zijn afzonderlijke keuzes. Geen behoefte aan koeling schakelt alle koelposten uit, ook bij eerder opgeslagen invoer. Controleer of het gekozen toestel koeling ondersteunt. Bij onbekende afgifte veronderstellen we geen nieuwe convectoren en tonen we een waarschuwing.
 
 - Nieuwe fancoils kosten in het fictieve voorbeeld € 1.000 per stuk inclusief montage plus € 375 voor leidingwerk en condensafvoer. Het aantal volgt het aantal kamers tot de gebruiker zelf een aantal invult. Bestaande afgifte voegt geen aanschaf van fancoils toe. Regeling en koelmodule zijn per woning. De bedragen zijn aanpasbare rekenaannames uit het voorbeeld, geen landelijke marktprijzen.
 - Deze meerkosten tellen één keer mee in de bruto investering, de financieringsgrondslag en de investeringsscenario’s. Ze verhogen de subsidie niet. Het verschil ten opzichte van de eerste gekozen techniek is informatief. De vermeden aircoaanschaf blijft buiten de lening.
@@ -133,3 +133,11 @@ Een handmatig totaal bij Meerkosten uitbreiding vervangt de losse uitbreidingspo
 Bij woninglabel D, E, F of G toont de calculator een advies om eerst de isolatie, ventilatie en geschiktheid voor lage temperaturen te beoordelen. Deze lettergrens is een eigen signaleringskeuze. [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/) adviseert voor een volledig elektrische warmtepomp een redelijk tot goed geïsoleerde woning. Het energielabel alleen kan die geschiktheid niet vaststellen. Het advies blokkeert de berekening niet en veronderstelt geen isolatiekosten of besparingen.
 
 Bij identieke bronprofielen kan de uitkomst gelijk blijven. Label C en onbekend gebruiken beide de neutrale correctiefactor 1. De schatting betreft de bestaande woning. Een uitbreiding behoudt haar eigen warmtevraag per m².
+
+## Passieve basis en actieve pieken vanaf beta.12
+
+Bij gecombineerde bodemkoeling verdeelt de gebruiker de jaarlijkse koudebehoefte over beide koelwijzen. De verdeling is een scenario. De calculator voorspelt geen piekmomenten, draaiuren of broncapaciteit. Het instelbare voorbeeld gebruikt 80% passief, met een rendement van 12 voor passief en 4 voor actief. Beide rendementen omvatten de bijbehorende pompen. De verdeling en rendementen zijn rekenaannames. Controleer het ontwerp en de productgegevens.
+
+Bij 1.200 kWh koude per jaar vraagt het passieve deel 960 / 12 = 80 kWh stroom. Het actieve deel vraagt 240 / 4 = 60 kWh. De totale koelstroom van de warmtepomp is dan 140 kWh. De twee regels onder het totaal zijn een uitsplitsing. Eventuele ventilatorstroom van fancoils komt er één keer bij.
+
+Een handmatig ingevoerd totaal voor koelstroom, inclusief een expliciete nul, heeft voorrang. We verdelen dat naar rato van het passieve aandeel gedeeld door het passieve rendement en het actieve aandeel gedeeld door het actieve rendement. De calculator gebruikt de gezamenlijke stroomvraag voor de kosten met zonnepanelen, batterij en EMS. Vermeden airco, koelmodule, onderhoud en vervanging worden per installatie geteld. Het losse SEER-veld blijft bewaard voor de afzonderlijke koelwijzen.
