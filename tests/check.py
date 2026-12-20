@@ -149,7 +149,7 @@ with sync_playwright() as pw:
     eq(el('1_passiveShare').disabled,false);eq(el('1_seer').disabled,true);
     eq(model(1).first.passive,80);eq(model(1).first.active,60);
     eq(model(1).first.cool,140);eq(model(1).first.coolingCost,29.4);
-    set('1_fan',10);eq(model(1).first.coolingCost,31.5);set('1_fan',0);
+    set('1_fan',10);eq(model(1).first.coolingCost,31.5);set('1_fan','');
     set('1_passiveShare',0);eq(model(1).first.cool,300);
     set('1_passiveShare',100);eq(model(1).first.cool,100);
     set('1_passiveShare',101);eq(!!validate(),true);
@@ -225,7 +225,25 @@ with sync_playwright() as pw:
     const noCooling=model(0);
     set('coolMode',coolingModes[1]);set('rooms',4);set('coolDemand',1200);
     const base=model(0);
-    set('0_emitter','Nieuwe fancoils');set('0_controls',500);
+    for(const i of [0,1,2]){
+      set(i+'_emitter','Nieuwe fancoils');set(i+'_units',3);
+      eq(delivery(i).cost,4625);eq(delivery(i).fan,45);eq(delivery(i).service,75);
+      eq(delivery(i).renew,3000);eq(val(i,'module'),0);
+      set(i+'_units',2);eq(delivery(i).cost,3250);eq(delivery(i).fan,30);
+      set(i+'_emitter','Bestaande fancoils');
+      eq(delivery(i).cost,0);eq(delivery(i).fan,30);eq(delivery(i).service,50);
+      eq(delivery(i).renew,0);set(i+'_units','');eq(delivery(i).fan,60);
+      set(i+'_emitter','Bestaande vloer');eq(delivery(i).fan,0);eq(delivery(i).service,0);
+    }
+    set('0_emitter','Nieuwe fancoils');
+    set('0_controls',0);set('0_fan',0);set('0_service',0);
+    eq(delivery(0).cost,5500);eq(delivery(0).fan,0);eq(delivery(0).service,0);
+    save();set('0_fan','');load();eq(delivery(0).fan,0);
+    const previousOrigins=JSON.parse(localStorage.getItem('warmtepomp-landelijk-origins'));
+    previousOrigins['0_fan']='start';
+    localStorage.setItem('warmtepomp-landelijk-origins',JSON.stringify(previousOrigins));
+    load();eq(delivery(0).fan,60);eq(delivery(0).service,0);eq(delivery(0).cost,5500);
+    set('0_fan',0);set('0_controls',500);
     set('1_emitter','Bestaande vloer');set('1_controls',500);set('1_module',1000);
     const air=model(0),ground=model(1);
     eq(air.extraCooling,6000);eq(ground.extraCooling,1500);
@@ -246,7 +264,7 @@ with sync_playwright() as pw:
     set('rooms',3);eq(model(0).extraCooling,3250);
     set('0_units','');eq(model(0).extraCooling,4625);
     set('0_units',.5);eq(!!validate(),true);
-    set('0_emitter','Bestaande fancoils');eq(validate(),'');eq(model(0).extraCooling,500);
+    set('0_emitter','Bestaande fancoils');eq(!!validate(),true);set('0_units','');eq(validate(),'');eq(model(0).extraCooling,500);
     set('0_renew',0);set('0_comfort','Nee, onvoldoende');
     eq(model(0).airco,0);eq(model(0).first.avoided,0);
     eq(model(0).first.savedMaintenance,0);eq(model(0).acReplacements,0);
@@ -343,6 +361,9 @@ with sync_playwright() as pw:
     set('1_passiveShare',70);set('1_passiveEfficiency',12);set('1_activeEfficiency',4);
     save();set('1_coolingType','Actief');load();eq(combined(1),true);
     eq(v('1_passiveShare'),70);eq(validate(),'');
+    set('1_units',3);set('1_controls','');set('1_service','');set('1_fan','');set('1_module','');
+    eq(model(1).extraCooling,4625);eq(model(1).first.fan,45);eq(model(1).first.service,75);
+    set('1_module',750);eq(model(1).extraCooling,5375);set('1_module','');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:

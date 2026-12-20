@@ -78,3 +78,9 @@ Na handmatige invoer blijft 25 GJ behouden terwijl de indicatie wijzigt. De scha
 Chromium en WebKit doorliepen elk 306 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. Bij 1.200 kWh koude, 80% passief, rendementen 12 en 4 en € 0,21/kWh geeft het model 80 + 60 kWh stroom en € 29,40 kosten. Met 10 kWh ventilatorstroom wordt dit € 31,50. De grensgevallen 0% en 100% geven 300 respectievelijk 100 kWh. Getest zijn ook ongeldige aandelen en rendementen, eigen stroomtotalen inclusief nul, wisselen van koeltechniek, uitschakelen van koeling, opslaan en herstellen.
 
 De schermcontroles gebruiken breedtes van 320, 390, 768 en 1440 pixels. De Chromium-rapporttest controleert beide deelposten. Het fictieve voorbeeldrapport combineert bodemkoeling met nieuwe fancoils. De korte keuzetekst **Passief + actief** voorkomt afkapping op smalle schermen.
+
+## 3.0-beta.13
+
+Chromium en WebKit doorliepen elk 360 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. Voor lucht-water, bodem en PVT geven drie nieuwe fancoils een investering van € 4.625 exclusief module, € 3.000 vervanging, 45 kWh extra per jaar en € 75 extra onderhoud per jaar. Getest zijn ook wijziging van aantallen, bestaande convectoren, terugschakelen naar vloerkoeling, expliciete nullen, herstel van oude standaardnullen en een handmatige moduleprijs bij gecombineerde koeling.
+
+Bij de eerste Chromium-test behield een eerdere test een expliciete nul voor de ventilatorstroom. De test maakt dat veld nu leeg voordat de automatische schatting wordt gecontroleerd. De bediening is gecontroleerd bij 320, 390, 768 en 1440 pixels. De mobiele velden voor de drie nieuwe toestellen zijn visueel gecontroleerd in WebKit. Het fictieve rapport toont € 4.625 zonder extra module en € 5.625 met € 1.000 modulekosten. De tests valideren de formules, niet de hoogte van de prijsvoorbeelden.

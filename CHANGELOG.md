@@ -47,3 +47,7 @@ De schatting reageert direct op het huidige oppervlak, het woningtype en het ene
 ## 3.0-beta.12
 
 Bij bodem kan passieve basiskoeling worden aangevuld met actieve piekkoeling. De calculator en het rapport tonen de stroomvraag per koelwijze. De verdeling van de koelvraag en beide rendementen zijn instelbaar.
+
+## 3.0-beta.13
+
+Nieuwe fancoils krijgen een raming voor regeling en condensbeveiliging per woning. Ventilatorstroom en extra onderhoud volgen het aantal bestaande of nieuwe toestellen. De calculator toont wanneer de koelmodule nog niet is begroot. Lege velden gebruiken ramingen en een zelf ingevulde nul blijft gelden.

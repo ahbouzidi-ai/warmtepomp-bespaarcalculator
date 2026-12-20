@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-beta.12 · ter beoordeling
+## 3.0-beta.13 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.10](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
@@ -47,3 +47,9 @@ Ingevulde basisprijzen, ook uit eerdere versies, hebben voorrang. Maak de prijsv
 Kies bij **Koeling** een situatie met koelvraag. Open bij de bodemwarmtepomp **Koeling en afgiftesysteem** en kies bij **Koeltechniek** de optie **Passief + actief**. Kies uw afgiftesysteem, bijvoorbeeld nieuwe fancoils. Pas het passieve aandeel van de jaarlijkse koelvraag en beide rendementen aan. Voer de meerprijs voor de twee koelvoorzieningen samen één keer in. Ventilatorstroom voor alle kamers staat apart.
 
 De resultaten tonen de stroom voor basiskoeling en piekkoeling afzonderlijk. De standaardkeuze voor bodem blijft passief. Laat controleren of uw toestel en bron ook actieve koeling ondersteunen.
+
+### Nieuwe of bestaande fancoils
+
+Kies bij **Koeling en afgiftesysteem** de aanwezige of nieuwe fancoils. Het aantal volgt het aantal te koelen kamers, tenzij u zelf een aantal invult. Bij drie nieuwe toestellen raamt de calculator € 4.625 bij aanschaf, 45 kWh extra per jaar en € 75 extra onderhoud per jaar. Bij bestaande fancoils blijven alleen de ramingen voor stroom en onderhoud over.
+
+Bedragen voor regeling, onderhoud, ventilatorstroom en vervanging zijn totalen voor alle kamers. Vul 0 in voor een post die al in een andere prijs of het stroomverbruik zit. Maak het veld leeg om de raming te herstellen. Vraag de meerprijs voor de koelmodule op. Tot u die invoert, is er geen bedrag voor opgenomen.

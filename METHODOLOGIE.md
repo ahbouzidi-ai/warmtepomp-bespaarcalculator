@@ -141,3 +141,13 @@ Bij gecombineerde bodemkoeling verdeelt de gebruiker de jaarlijkse koudebehoefte
 Bij 1.200 kWh koude per jaar vraagt het passieve deel 960 / 12 = 80 kWh stroom. Het actieve deel vraagt 240 / 4 = 60 kWh. De totale koelstroom van de warmtepomp is dan 140 kWh. De twee regels onder het totaal zijn een uitsplitsing. Eventuele ventilatorstroom van fancoils komt er één keer bij.
 
 Een handmatig ingevoerd totaal voor koelstroom, inclusief een expliciete nul, heeft voorrang. We verdelen dat naar rato van het passieve aandeel gedeeld door het passieve rendement en het actieve aandeel gedeeld door het actieve rendement. De calculator gebruikt de gezamenlijke stroomvraag voor de kosten met zonnepanelen, batterij en EMS. Vermeden airco, koelmodule, onderhoud en vervanging worden per installatie geteld. Het losse SEER-veld blijft bewaard voor de afzonderlijke koelwijzen.
+
+## Bijkomende kosten van fancoils vanaf beta.13
+
+De automatische raming geldt voor lucht-water, bodem en PVT. Zonder eigen aantal gebruiken we één fancoil per gekoelde kamer. Voor nieuwe fancoils komt er één keer € 500 per woning bij voor regeling en condensbeveiliging. Voor drie toestellen wordt de investering 3 × (€ 1.000 + € 375) + € 500 = € 4.625. Bij bestaande fancoils veronderstellen we dat de regeling aanwezig is. Er is dan geen automatische aanschaf of vervanging. Een offerte kan de extra kosten en vervanging alsnog invullen.
+
+Voor nieuwe en bestaande toestellen gebruiken we € 25 per jaar per fancoil als onderhoudsreserve en 15 kWh per jaar per fancoil voor ventilatie. De [Daikin Altherma HPC-catalogus, elektrische specificaties FWXV-ATV3(R)](https://www.daikin.eu/content/dam/document-library/catalogues/heat/heat-emitters/fwxv-atv3/Daikin%20Altherma%20HPC_Product%20catalogue_ECPEN20-793A_English.pdf) vermeldt voor drie toestellen een maximaal elektrisch vermogen van 19, 20 en 29 W. We gebruiken 20 W als voorbeeld en nemen 750 equivalente vollasturen voor koelen aan. Dat geeft 20 × 750 / 1.000 = 15 kWh. Stand-by en gebruik voor verwarming zijn buiten deze extra koelpost gehouden.
+
+De draaiuren en bedragen voor montage, leidingen, regeling en onderhoud zijn zelfgekozen scenarioaannames. Er is geen landelijk tarief vastgesteld. Een koelmodule kan inbegrepen zijn. Zonder offerte is de meerprijs onbekend en telt deze als nul. Het scherm vermeldt welke voorziening bij de gekozen techniek gecontroleerd moet worden. Gecombineerde koeling telt de apparatuur, ventilatoren en onderhoud eenmaal. Het werkelijke aantal draaiuren kan per koelwijze verschillen. Pas zo nodig de jaartotalen aan.
+
+Bij herstel van oudere instellingen worden alleen opgeslagen standaardnullen met herkomst ‘start’ omgezet naar automatische ramingen. Eigen waarden inclusief nul blijven behouden.

@@ -689,7 +689,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.12 / 20-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.13 / 20-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -910,17 +910,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-12/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-13/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-12/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-13/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-12/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-13/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -1703,6 +1703,12 @@
             localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
           );
           Object.assign(origins, savedOrigins);
+          // Alleen aantoonbaar ongewijzigde nulwaarden uit oudere versies migreren.
+          for (let i = 0; i < 3; i++)
+            for (const key of ["controls", "fan", "service", "module"]) {
+              const id = i + "_" + key;
+              if (savedOrigins[id] === "start" && String(d[id]) === "0") el(id).value = "";
+            }
           for (const id of ["gas", "gj", "electric"])
             if (Object.hasOwn(d, id) && !savedOrigins[id]) origins[id] = "own";
           if (legacyPrices)
@@ -2144,7 +2150,7 @@
         ],
         [
           "units",
-          "Aantal nieuwe convectoren",
+          "Aantal convectoren",
           1,
           "n",
           "Leeg = één per te koelen kamer.",
@@ -2170,28 +2176,36 @@
           "Regeling en condensbeveiliging (€)",
           0,
           "n",
-          "Totaal voor alle kamers.",
+          "Leeg = € 500 per woning bij nieuwe fancoils. Vul 0 in als de regeling al is inbegrepen.",
+          [],
+          true,
         ],
         [
           "module",
           "Extra koelmodule (€)",
           0,
           "n",
-          "Alleen de meerprijs boven op de basisinstallatie.",
+          "Vul de totale meerprijs uit de offerte in. Leeg telt als € 0. Vul 0 in als deze voorziening inbegrepen is.",
+          [],
+          true,
         ],
         [
           "fan",
           "Extra ventilatorstroom per jaar (kWh)",
           0,
           "n",
-          "Alle kamers samen. Laat 0 staan als dit al in de koelstroom zit.",
+          "Leeg = 15 kWh per fancoil per jaar. Vul 0 in als dit al in de koelstroom zit.",
+          [],
+          true,
         ],
         [
           "service",
           "Extra onderhoud per jaar (€)",
           0,
           "n",
-          "Alleen boven op het reguliere onderhoud.",
+          "Leeg = € 25 per fancoil per jaar. Vul 0 in als dit al in het onderhoud zit.",
+          [],
+          true,
         ],
         [
           "renew",
@@ -2229,6 +2243,11 @@
  <p>Vul alleen extra kosten in die nog niet in uw offerte of andere velden staan. Prijzen zijn rekenvoorbeelden.</p>
  <div class="group-fields">${controls.slice(0, 3).join("")}</div>
  <div class="group-fields">${controls.slice(3).join("")}</div>
+ <details><summary>Waarop zijn de fancoilbedragen gebaseerd?</summary>
+ <p>De raming gebruikt 20 W × 750 equivalente vollasturen per jaar per fancoil.
+ Zie de <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-13/METHODOLOGIE.md" target="_blank" rel="noopener">bron en rekenaannames</a>.
+ De uren, € 500 voor regeling per woning en € 25 onderhoud per toestel per jaar zijn voorbeelden.
+ Een eigen totaal, ook 0, vervangt de raming. Maak het veld leeg om weer automatisch te rekenen.</p></details>
  <p class="note" role="status" id="deliveryInfo${i}"></p></fieldset>`,
           );
       }
@@ -2248,6 +2267,13 @@
           renew: val(i, "renew"),
         };
       }
+      function moduleAdvice(i) {
+        if (combined(i)) return "Vraag de meerprijs voor de passieve wisselaar en actieve koelfunctie samen.";
+        const passive = el(i + "_coolingType").value === "Passief";
+        return passive
+          ? ["Controleer de aparte koudebron.", "Controleer de passieve koelmodule en warmtewisselaar.", "Controleer of de PVT-bron passief kan koelen."][i]
+          : ["Controleer de koelfunctie van de buitenunit.", "Controleer de actieve koelfunctie van de bodempomp.", "Controleer of de PVT-installatie actief kan koelen."][i];
+      }
       function configureDelivery(i, on) {
         el("delivery" + i).hidden = !on;
         if (i === 1)
@@ -2257,10 +2283,12 @@
             input.closest("label").hidden = input.disabled;
           }
         const fresh = newUnits(i);
+        const hasFans = fresh || el(i + "_emitter").value === "Bestaande fancoils";
         for (const [key] of deliveryFields) {
           const e = el(i + "_" + key);
           e.disabled =
-            !on || (!fresh && ["units", "unitCost", "pipes"].includes(key));
+            !on || (!hasFans && key === "units") ||
+            (!fresh && ["unitCost", "pipes"].includes(key));
           e.closest("label").hidden = e.disabled;
         }
         if (!on) return;
@@ -2272,12 +2300,20 @@
             el("origin_" + id).textContent = "Automatisch berekend";
         };
         auto("units", v("rooms"));
+        const count = hasFans ? val(i, "units") : 0;
+        auto("controls", fresh ? 500 : 0);
+        auto("fan", count * 15);
+        auto("service", count * 25);
         auto("renew", fresh ? val(i, "units") * val(i, "unitCost") : 0);
         const passive = el(i + "_coolingType").selectedIndex === 1;
         el(i + "_module").closest("label").firstChild.textContent = combined(i)
           ? "Beide koelvoorzieningen samen (€)" : passive
           ? "Passieve koelmodule (€)"
           : "Actieve koelvoorziening (€)";
+        const moduleInput = el(i + "_module");
+        moduleInput.placeholder = "Offerte nodig";
+        if (!moduleInput.value)
+          el("origin_" + i + "_module").textContent = "Nog niet begroot";
         const d = delivery(i);
         el("deliveryInfo" + i).textContent =
           (Number.isFinite(d.cost) && d.cost >= 0
@@ -2290,12 +2326,18 @@
               : fresh
                 ? "Controleer de afvoer van condens en de ventilatorstroom."
                 : "Controleer of alle kamers voldoende gekoeld worden.");
+        const info = el("deliveryInfo" + i);
+        if (hasFans)
+          info.textContent += " Voor alle fancoils samen " + fmt(d.fan) +
+            " kWh ventilatorstroom en " + euro(d.service) + " extra onderhoud per jaar.";
+        if (!moduleInput.value)
+          info.textContent += " Geen extra koelmodule begroot. " + moduleAdvice(i);
         if (combined(i)) {
           const split = coolingElectricity(i);
           const preview = el("deliveryInfo1");
           if (validSplit() && Number.isFinite(split.total))
             preview.textContent += " Jaarlijks " + fmt(split.passive) + " kWh stroom passief en " +
-              fmt(split.active) + " kWh actief, plus " + fmt(d.fan) + " kWh ventilatorstroom." +
+              fmt(split.active) + " kWh actief, exclusief ventilatoren." +
               (split.manual ? " Uw eigen stroomtotaal is naar rato van de berekende stroomvraag verdeeld." : "");
           preview.textContent += " Controleer of bron, toestel en regeling beide koelwijzen ondersteunen.";
         }
@@ -3130,6 +3172,8 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
         if (mode())
           for (const i of chosen) {
             const emitter = el(i + "_emitter").selectedIndex;
+            if (emitter >= 2 && !el(i + "_module").value)
+              notes.push(names[i] + " · geen extra koelmodule begroot. " + moduleAdvice(i));
             if (!sufficient(i))
               notes.push(
                 names[i] +
