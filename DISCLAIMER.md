@@ -19,3 +19,5 @@ De ACM-maxima kunnen hoger liggen dan uw contractprijzen. De woningfactoren zijn
 De rangschikking vergelijkt de gekozen opties met de huidige verwarming op basis van netto contante waarde. Het scenariobereik is geen waarschijnlijkheidsinterval. Het aantal zelf ingevulde velden geeft geen kwaliteitsgarantie. Vergelijkbaarheid met publieke kostenvoorbeelden bewijst geen individuele besparing.
 
 De keuze voor een warmtepomp bepaalt niet automatisch welke koelafgifte nodig is. Laat onder meer het koelvermogen per vertrek, de watertemperatuur, condensbeveiliging, condensafvoer en ontvochtiging controleren. De calculator voert geen koellastberekening uit.
+
+De berekening van extra broncapaciteit bij uitbreiding geeft geen boordiepte of garantie dat een bestaande bron of pomp volstaat. Laat warmteverlies, bodemgeschiktheid en eventuele kosten van bijboren of vervanging vooraf beoordelen.

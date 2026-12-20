@@ -686,7 +686,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.7 / 20-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.8 / 20-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -908,17 +908,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-7/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-8/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-7/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-8/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-7/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-8/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -1170,7 +1170,7 @@
         ["area", "Huidig oppervlak (m²)", 150],
         ["extra", "Uitbreiding (m²)", 0],
         ["extraHeat", "Extra warmtevraag (kWh/m²/jaar)", 35, "a"],
-        ["extraYear", "Uitbreiding vanaf jaar", 1, "a"],
+        ["extraYear", "Uitbreiding vanaf jaar (1 = bij installatie)", 1, "n"],
         [
           "gj",
           "Warmteverbruik (GJ/jaar)",
@@ -1772,6 +1772,15 @@
           [],
           true,
         ],
+        [
+          "sourcePlan", "Bodembron bij latere uitbreiding", "Later aanpassen", "select",
+          "Kies of u bij installatie al extra broncapaciteit laat aanleggen.",
+          ["Later aanpassen", "Nu al voorbereiden"],
+        ],
+        [
+          "prepareCost", "Meerprijs ruimere bron bij start (€)", 0, "n",
+          "Leeg gebruikt de modelraming. Vul 0 in als de offerte dit al omvat.", [], true,
+        ],
       ];
       el("pump1")
         .querySelector("fieldset")
@@ -1780,6 +1789,7 @@
           `<fieldset class="input-group" id="groundBudget"><legend>Prijs van de bodemwarmtepomp</legend>
 <div class="group-fields">${groundFields.map((f) => field(...f)).join("")}</div>
 <p id="groundPrices" role="status"></p>
+<p id="groundPlan" role="status"></p>
 <small>Model van PBL en CE Delft, omgerekend naar prijspeil 2025 met algemene inflatie en 21% btw. De uitsplitsing is indicatief. Controleer lokale boordiepte, bodem en vergunning met een installateur.</small>
 <p>Eigen offerte? Vul hieronder installatie en bron apart in. Bij één totaalprijs voor een eigen systeem vult u het totaal bij installatie in en 0 bij bron. Laat een veld leeg om de raming te gebruiken.</p>
 </fieldset>`,
@@ -1802,6 +1812,21 @@
           source: shared ? v("sharedCost") / v("sharedN") : val(i, "source"),
         };
       }
+      function preparing() {
+        return v("extra") > 0 && v("extraYear") > 1 &&
+          el("sourcePlan").value === "Nu al voorbereiden";
+      }
+      function futurePower() {
+        return Math.max(v("1_priceKw"), estimatedKw(true));
+      }
+      function sourceIncrease() {
+        const level = el("1_priceLevel").selectedIndex;
+        return groundEstimate(futurePower(), level).total -
+          groundEstimate(v("1_priceKw"), level).total;
+      }
+      function preparationCost(i) {
+        return i === 1 && preparing() ? v("prepareCost") : 0;
+      }
       function updateGround() {
         const shared = v("shared") === 1;
         function auto(id, amount) {
@@ -1823,6 +1848,8 @@
         auto("1_install", selected.install);
         auto("1_source", selected.source);
         for (const [id, show] of [
+          ["sourcePlan", v("extra") > 0 && v("extraYear") > 1],
+          ["prepareCost", preparing()],
           ["sharedCost", shared],
           ["sharedN", shared],
           ["1_source", !shared],
@@ -1830,6 +1857,10 @@
           el(id).disabled = !show;
           el(id).closest("label").hidden = !show;
         }
+        auto("prepareCost", sourceIncrease());
+        const plan = el("groundPlan");
+        plan.hidden = !(v("extra") > 0);
+        plan.textContent = "";
         const out = el("groundPrices");
         if (!(kw >= 1 && kw <= 70)) {
           out.textContent = "Controleer het vermogen (1 tot 70 kW).";
@@ -1852,6 +1883,20 @@
           out.textContent = "Controleer de offertebedragen.";
           return;
         }
+        if (!plan.hidden) {
+          const year = v("extraYear");
+          const start = year === 1 ? expansionCost(1) : preparationCost(1);
+          const later = year > 1 ? expansionCost(1) : 0;
+          const timing = year === 1 ? "Direct op de grotere woning berekend" :
+            preparing() ? "Ruimere bron bij installatie" : "Bron en pomp later aanpassen";
+          plan.textContent = timing + ". Vermogen van " + fmt(kw) + " naar " +
+            fmt(futurePower()) + " kW. Meerprijs bij start " + euro(start) +
+            " (samen " + euro(costs.install + costs.source + start) + "). " +
+            (year > 1 ? "In jaar " + year + " nog " + euro(later) + " op prijspeil nu. " : "") +
+            (preparing() ? "Vul eventuele latere pompkosten in bij Meerkosten uitbreiding. " : "") +
+            (shared ? "De raming gebruikt een eigen bron. Vul uw werkelijke meerkosten per woning in. " : "") +
+            "Laat de boordiepte en het pompvermogen controleren. Bijboren en vervanging vereisen een offerte.";
+        }
         const choices = estimates
           .map((e, j) => {
             const budget =
@@ -1870,6 +1915,7 @@
         if (v("extra") <= 0) return 0;
         const manual = el(i + "_expCost").value.trim();
         if (manual !== "") return parseNumeric(manual);
+        if (i === 1) return preparing() ? 0 : sourceIncrease();
         const base = (v("gj") * 1000) / 3.6,
           ratio = (v("extra") * v("extraHeat")) / Math.max(1, base),
           { source, install } = systemCosts(i);
@@ -2217,6 +2263,7 @@
               val(i, "other") +
               val(i, "permitCost") +
               val(i, "extras") +
+              preparationCost(i) +
               (v("extraYear") === 1 ? expansionCost(i) : 0)) *
             (1 - sc * 0.1),
           gross = baseGross + extraCooling,
@@ -2855,7 +2902,7 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
             );
           if (v("extra") > 0)
             notes.push(
-              "De bodemprijs betreft de huidige woning. Bij een offerte inclusief uitbreiding zet u de meerkosten voor uitbreiding op 0.",
+              el("groundPlan").textContent + " Zet inbegrepen meerkosten op 0.",
             );
         }
         if (mode())
@@ -2951,6 +2998,9 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
               ]
             : []),
           ["Bruto investering", (x) => euro(x.gross)],
+          ...(preparing() && chosen.includes(1) ? [
+            ["Waarvan ruimere bron bij start", (x) => euro(preparationCost(chosen[a.indexOf(x)]))],
+          ] : []),
           [
             "Meerkosten uitbreiding (prijspeil nu)",
             (x) => euro(expansionCost(chosen[a.indexOf(x)])),

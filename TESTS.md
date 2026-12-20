@@ -45,3 +45,12 @@ Het rekenvoorbeeld geeft voor vier fancoils 4 × (€ 1.000 + € 375) + € 500
 ## 3.0-beta.7 · 20 december 2026
 
 Lokaal geslaagd in Chromium 156, Firefox 153 en WebKit 26.5 met per browser 228 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. Onder meer prijsvarianten, eigen invoer, opgeslagen bedragen, gedeelde bron, rapport en gesimuleerde Umami-gebeurtenissen getest. Schermafbeeldingen gemaakt bij 320, 390, 768 en 1440 pixels. Prijsblok visueel beoordeeld in Chromium bij 320 en 1440 pixels. Voorbeeldrapport opnieuw gegenereerd. Geen markttoets met echte offertes.
+
+## 3.0-beta.8 · 20 december 2026
+
+Chromium 156 en WebKit 26.5 doorliepen elk 242 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. Het testprofiel met warmtenet gebruikt 30 GJ inclusief 8 GJ tapwater, 40 m² extra en 35 kWh/m² per jaar. Afkoppeling staat voor deze prijsvergelijking op nul.
+
+- Direct uitbreiden geeft 5 kW en € 22.360 in het middenscenario.
+- Bij aanpassing in jaar 4 blijft de startprijs € 20.630. De kasstroom bevat pas in jaar 4 de € 1.730 meerprijs met drie jaar inflatie.
+- Voorbereiding verhoogt de investering direct met € 1.730. De latere automatische toeslag vervalt. Eigen bedragen bij start en bij uitbreiding, expliciet nul en verwijderen van de uitbreiding zijn gecontroleerd.
+- Schermbreedtes 320, 390, 768 en 1440 pixels getest. Het prijsblok is visueel gecontroleerd in Chromium op 320 en WebKit op 1440 pixels. De rapporttest volgt het warmtenetprofiel en controleert de afzonderlijke post voor de ruimere bron.

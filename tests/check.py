@@ -231,6 +231,21 @@ with sync_playwright() as pw:
     Object.assign(legacy,{'1_install':'13000','1_source':'17000',shared:0});
     localStorage.setItem(key,JSON.stringify(legacy));load();eq(model(1).gross,30000);
     localStorage.setItem(key,stored);load();set('0_emitter','Nieuwe fancoils');set('shared',0);
+    set('1_priceLevel','Midden');set('1_priceKw','');set('1_install','');set('1_source','');
+    set('kind','Warmtenet');set('disconnect',0);set('gj',30);set('dhw',8);set('extraHeat',35);
+    set('extra',40);set('extraYear',1);set('1_expCost','');
+    eq(estimatedKw(false),4);eq(futurePower(),5);eq(model(1).gross,22360);
+    set('extraYear',4);eq(model(1).gross,20630);eq(expansionCost(1),1730);
+    const deferred=model(1);set('1_expCost',0);
+    eq(model(1).cash[3],deferred.cash[3]);
+    eq(model(1).cash[4]-deferred.cash[4],1730*(1+v('inflation')/100)**3);
+    set('1_expCost','');set('sourcePlan','Nu al voorbereiden');
+    eq(model(1).gross,22360);eq(expansionCost(1),0);
+    set('prepareCost',1200);set('1_expCost',450);
+    eq(model(1).gross,21830);eq(expansionCost(1),450);
+    set('prepareCost',0);eq(model(1).gross,20630);
+    set('extra',0);eq(expansionCost(1),0);eq(preparationCost(1),0);
+    set('extra',40);set('prepareCost','');set('1_expCost','');
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -248,7 +263,7 @@ with sync_playwright() as pw:
         pdf=p.pdf(format='A4')
         Path('/tmp/beta-report.pdf').write_bytes(pdf)
         report=check_output(['pdftotext','-','-'],input=pdf).decode()
-        assert 'Netto investering' in report and 'Elektrisch' in report and 'Nieuwe fancoils' in report and 'Prijsscenario' in report
+        assert 'Netto investering' in report and 'Warmtenet' in report and 'Waarvan ruimere bron bij start' in report and 'Nieuwe fancoils' in report and 'Prijsscenario' in report
         assert not p.locator('details.panel[open]').count()
     # Intercept all requests, including the production URL and analytics.
     def mock(route):

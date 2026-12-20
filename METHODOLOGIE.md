@@ -97,3 +97,13 @@ Midden is het rekenkundig gemiddelde. We vermenigvuldigen met 1,033 × 1,033 voo
 We benaderen de installatie met de water-waterprijs zonder lus van € 9.000 tot € 11.000, midden € 10.000. Na omrekening ronden we totaal en installatie apart af op hele euro’s. Het verschil is een indicatie voor de bron. Bodemgesteldheid en boordiepte vereisen een lokale offerte. Bij een gedeelde bron vervangt de projectprijs gedeeld door minimaal twee woningen deze indicatie. Collectieve korting geldt alleen op de installatie. Splits bij korting de offerte om korting op de bron te voorkomen.
 
 De automatische schatting gebruikt de huidige ruimtewarmte en 1.800 vollasturen. Eigen prijsvermogen staat los van ISDE. Boven 15 kW waarschuwen we uit voorzorg voor extrapolatie. Een eigen bedrag inclusief nul vervangt de raming per onderdeel.
+
+### Uitbreiding bij bodem vanaf beta.8
+
+De basisprijs geldt voor de huidige woning. We tellen extra m² × de ingevoerde warmtevraag (standaard 35 kWh/m² per jaar) bij de jaarlijkse ruimtewarmte op. Voor het toekomstige vermogen gebruiken we dezelfde 1.800 vollasturen en afronding naar boven, met het huidige prijsvermogen als minimum. De automatische meerprijs is het verschil tussen beide modelprijzen in hetzelfde prijsscenario. Bij gelijk afgerond vermogen is dat € 0. De vaste installatiecomponent verandert in dit model niet.
+
+- In jaar 1 telt het verschil direct mee voor de investering. Het automatische subsidievermogen omvat de uitbreiding.
+- Bij latere uitbreiding zonder voorbereiding telt het verschil in het uitbreidingsjaar mee, met inflatie. De raming houdt geen rekening met extra voorrijkosten, opnieuw boren of vervanging van de pomp. Vul de totale meerprijs uit de offerte in als die bekend is.
+- Bij voorbereiding telt het verschil direct mee als meerprijs voor de bron. Eventuele aanpassing van de pomp later staat standaard op € 0. Beide posten zijn afzonderlijk te overschrijven. De pomp en automatische subsidie volgen bij installatie de huidige woning.
+
+De extra warmtevraag start steeds in het uitbreidingsjaar. Een investering vooraf blijft meetellen als de uitbreiding buiten de looptijd valt. Ook bij eigen offertes en gedeelde bronnen gebruikt de automatische meerprijs de modelprijs voor een eigen bron. Vul het werkelijk verschuldigde aandeel per woning in. De kosten van de verbouwing zelf vallen buiten de vergelijking.

@@ -26,3 +26,7 @@ Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
 
 - Bodemprijs volgt vermogen en drie prijsscenario’s. Eigen bedragen blijven behouden. De algemene toeslag voor overig werk bij bodem vervalt standaard.
 - Gedeelde bron gebruikt de ingevoerde projectprijs per aangesloten groep. Prijskeuze en vermogen staan ook in het rapport.
+
+## 3.0-beta.8
+
+Bij bodem vervangt het prijsverschil tussen huidig en toekomstig vermogen de evenredige toeslag per m². De calculator onderscheidt direct uitbreiden, een ruimere bron vooraf en later aanpassen. Investering en jaarlijkse kasstromen volgen de gekozen timing.
