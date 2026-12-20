@@ -51,3 +51,7 @@ Bij bodem kan passieve basiskoeling worden aangevuld met actieve piekkoeling. De
 ## 3.0-beta.13
 
 Nieuwe fancoils krijgen een raming voor regeling en condensbeveiliging per woning. Ventilatorstroom en extra onderhoud volgen het aantal bestaande of nieuwe toestellen. De calculator toont wanneer de koelmodule nog niet is begroot. Lege velden gebruiken ramingen en een zelf ingevulde nul blijft gelden.
+
+## 3.0-beta.14
+
+De introductie, paginatitel, deelteksten, README en rapporttitel leggen de nadruk op de onafhankelijke financiële vergelijking van verwarmen en koelen. De rekenregels zijn ongewijzigd.

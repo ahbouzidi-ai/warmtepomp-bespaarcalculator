@@ -3,8 +3,14 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Warmtepomp Bespaarcalculator</title
-  ><style>
+  />
+  <title>De onafhankelijke Warmtepomp Bespaarcalculator</title>
+  <meta name="description" content="Vergelijk lucht-water-, bodem- en PVT-warmtepompen voor uw woning. Bereken wat verwarmen en koelen u kunnen kosten, inclusief subsidie, financiering en onderhoud." />
+  <meta property="og:title" content="De onafhankelijke Warmtepomp Bespaarcalculator" />
+  <meta property="og:description" content="Vergelijk lucht-water-, bodem- en PVT-warmtepompen voor uw woning. Bereken wat verwarmen en koelen u kunnen kosten, inclusief subsidie, financiering en onderhoud." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="nl_NL" />
+  <style>
     * {
       box-sizing: border-box;
     }
@@ -21,7 +27,14 @@
       color: white;
       padding: 32px max(5%, calc((100% - 1200px) / 2));
     }
+    header p {
+      max-width: 74ch;
+      line-height: 1.5;
+      margin: 0.6em 0 0;
+    }
     h1 {
+      text-wrap: balance;
+      line-height: 1.15;
       font-size: clamp(25px, 4vw, 40px);
       margin: 8px 0;
     }
@@ -689,12 +702,16 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.13 / 20-12-2026</small
+        >NEDERLAND · 3.0-beta.14 · 20-12-2026</small
       >
-      <h1>Warmtepomp Bespaarcalculator</h1>
+      <h1>De onafhankelijke Warmtepomp Bespaarcalculator</h1>
       <p>
-        Vergelijk uw warmtevoorziening. Onafhankelijk, lokaal en zonder
-        registratie.
+        Vergelijk lucht-water-, bodem- en PVT-warmtepompen voor uw woning.
+        Bereken de kosten van verwarmen en koelen en uw mogelijke besparing.
+      </p>
+      <p>
+        Neem ook subsidie, financiering, onderhoud en een toekomstige uitbouw mee.
+        U rekent zonder registratie.
       </p>
     </header>
     <nav aria-label="Rekenstappen">
@@ -910,17 +927,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-14/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-14/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-14/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -2245,7 +2262,7 @@
  <div class="group-fields">${controls.slice(3).join("")}</div>
  <details><summary>Waarop zijn de fancoilbedragen gebaseerd?</summary>
  <p>De raming gebruikt 20 W × 750 equivalente vollasturen per jaar per fancoil.
- Zie de <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/METHODOLOGIE.md" target="_blank" rel="noopener">bron en rekenaannames</a>.
+ Zie de <a href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-14/METHODOLOGIE.md" target="_blank" rel="noopener">bron en rekenaannames</a>.
  De uren, € 500 voor regeling per woning en € 25 onderhoud per toestel per jaar zijn voorbeelden.
  Een eigen totaal, ook 0, vervangt de raming. Maak het veld leeg om weer automatisch te rekenen.</p></details>
  <p class="note" role="status" id="deliveryInfo${i}"></p></fieldset>`,

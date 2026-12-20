@@ -1,7 +1,10 @@
-# warmtepomp-bespaarcalculator
-Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
+# De onafhankelijke Warmtepomp Bespaarcalculator
 
-## 3.0-beta.13 · openbare bèta
+Vergelijk lucht-water-, bodem- en PVT-warmtepompen voor uw woning. Bekijk wat verwarmen en koelen u per jaar kunnen kosten als u overstapt van een warmtenet, aardgas of elektrische verwarming. Neem ook subsidie, financiering, onderhoud en een toekomstige uitbouw mee.
+
+Dit landelijke bewonersinitiatief heeft geen commercieel oogmerk. U kunt zonder registratie rekenen met uw eigen tarieven en offertes. De [rekenmethode en bronnen](METHODOLOGIE.md) zijn openbaar.
+
+## 3.0-beta.14 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.13](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 

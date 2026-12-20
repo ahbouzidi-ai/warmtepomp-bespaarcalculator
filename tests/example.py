@@ -11,6 +11,13 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
     p = browser.new_page()
     p.goto(f'http://127.0.0.1:{server.server_port}/')
+    assert p.title() == p.inner_text('header h1') == p.get_attribute('meta[property="og:title"]','content')
+    assert 'verwarmen en koelen' in p.get_attribute('meta[name="description"]','content')
+    for width in [320,390,768,1440]:
+        p.set_viewport_size(dict(width=width,height=820))
+        assert p.evaluate('document.documentElement.scrollWidth') == width
+        p.locator('header').screenshot(path=f'/tmp/header14-{width}.png')
+    p.set_viewport_size(dict(width=1280,height=800))
     p.select_option('#kind',label='Aardgas')
     p.click('#modeAdvanced')
     p.click('[data-step="0"]')

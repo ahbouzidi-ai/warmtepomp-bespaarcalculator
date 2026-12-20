@@ -84,3 +84,7 @@ De schermcontroles gebruiken breedtes van 320, 390, 768 en 1440 pixels. De Chrom
 Chromium en WebKit doorliepen elk 360 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. Voor lucht-water, bodem en PVT geven drie nieuwe fancoils een investering van € 4.625 exclusief module, € 3.000 vervanging, 45 kWh extra per jaar en € 75 extra onderhoud per jaar. Getest zijn ook wijziging van aantallen, bestaande convectoren, terugschakelen naar vloerkoeling, expliciete nullen, herstel van oude standaardnullen en een handmatige moduleprijs bij gecombineerde koeling.
 
 Bij de eerste Chromium-test behield een eerdere test een expliciete nul voor de ventilatorstroom. De test maakt dat veld nu leeg voordat de automatische schatting wordt gecontroleerd. De bediening is gecontroleerd bij 320, 390, 768 en 1440 pixels. De mobiele velden voor de drie nieuwe toestellen zijn visueel gecontroleerd in WebKit. Het fictieve rapport toont € 4.625 zonder extra module en € 5.625 met € 1.000 modulekosten. De tests valideren de formules, niet de hoogte van de prijsvoorbeelden.
+
+## 3.0-beta.14
+
+Met Chromium controleert tests/example.py de overeenkomst tussen de zichtbare kop, de paginatitel en de Open Graph-titel, plus de beschrijving en de paginabreedte bij 320, 390, 768 en 1440 pixels. Het script maakt schermafbeeldingen en genereert het fictieve voorbeeldrapport. De presentatie op externe deelplatforms is niet getest.
