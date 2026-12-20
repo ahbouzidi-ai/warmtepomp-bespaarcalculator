@@ -21,3 +21,8 @@ Versie 3.0-alpha.6 is vrijgegeven voor publicatie op GitHub Pages.
 - Beta.5 voegt een compacte afdruk met invoeroverzicht, tests in drie browserengines en openbare rekenvoorbeelden toe.
 
 - Beta.6 berekent per techniek de meerkosten voor koelafgifte, ventilatorstroom, onderhoud en vervanging. Bij onvoldoende koelcomfort valt het aircovoordeel weg.
+
+## 3.0-beta.7
+
+- Bodemprijs volgt vermogen en drie prijsscenario’s. Eigen bedragen blijven behouden. De algemene toeslag voor overig werk bij bodem vervalt standaard.
+- Gedeelde bron gebruikt de ingevoerde projectprijs per aangesloten groep. Prijskeuze en vermogen staan ook in het rapport.

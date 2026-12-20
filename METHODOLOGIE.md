@@ -66,7 +66,7 @@ De eerste vermeden vervanging valt na de levensduur of resterende levensduur. Da
 
 ## Aanvullingen bèta
 
-- [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/) noemt inclusief installatie en btw € 12.000 voor lucht-water (8 kW), € 30.000 voor bodem en € 35.000 voor PVT (beide 6 kW). Opsplitsing, aanvullend werk, onderhoud en rendementen blijven voorbeelden. De offerte is leidend. Het standaardbedrag van € 1.000 voor overig werk komt boven op de prijs. Zet dit op nul als de offerte alles omvat.
+- [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/) noemt inclusief installatie en btw € 12.000 voor lucht-water (8 kW), € 30.000 voor bodem en € 35.000 voor PVT (beide 6 kW). Opsplitsing, aanvullend werk, onderhoud en rendementen blijven voorbeelden. De offerte is leidend. Vanaf beta.7 blijft de bodemprijs hier een vergelijkingswaarde. Alleen bij lucht-water en PVT komt standaard € 1.000 voor overig werk boven op de prijs. Zet dit op nul als de offerte alles omvat.
 - Bij aardgas tellen ketelstroom en onderhoud mee vanaf jaar één. Een ketel bij aanvang verhoogt de vermeden kosten direct. Latere vervangingen volgen de opgegeven eerste termijn en levensduur, exclusief het slotjaar. Zonder ingevoerde bedragen is er geen voordeel. De prijs van de ketel en onderhoud volgen de inflatie. De toelage voor de pomp is begrensd op de bruto investering.
 - Twee kamers gebruiken als basis 180 kWh stroom van een multisplit volgens Milieu Centraal, dus 900 kWh koude bij SEER 5. Voor meer kamers extrapoleren we met 500 kWh koude per extra kamer. [Aircobrabant](https://aircobrabant.nl/multi-split-aircos/2-binnenunits/) noemt € 4.080 inclusief montage voor twee binnenunits. Voor meer kamers blijft dit het voorbeeldbedrag totdat u een offerte invult. Actieve koeling gebruikt standaard 4 voor lucht-water en bodem of 5 voor PVT. Passief gebruikt 12. Controleer technische geschiktheid en werkelijk rendement.
 - De rangschikking neemt de hoogste positieve NCW in het basisscenario, met lening zodra financiering is gekozen. Het bereik omvat de drie gecombineerde scenario’s. De afzonderlijke gevoeligheidstabel rekent zonder financiering. De kosten van behouden verwarming bevatten eventuele ketelaankopen. De warmtepompkosten zijn verminderd met de vermeden aircokosten.
@@ -81,3 +81,19 @@ De koeltechniek (actief of passief) en de afgifte (vloer of convectoren) zijn af
 - Jaarvoordeel is de vermeden aircostroom en het vermeden airco-onderhoud min de extra stroomkosten en het aanvullende onderhoud. Het totale koelvoordeel telt daarbij de vermeden aircoaankoop en vervangingen op en trekt de extra investering en vervangingen van de afgifte af. Dit is een nominale som vóór financiering. De NCW en kasstromen verwerken de posten in het bijbehorende jaar.
 - Een leeg vervangingsbedrag gebruikt alleen het aantal nieuwe convectoren maal de stukprijs. Leidingen blijven liggen. Voor een afwijkende offerte inclusief module vult u één totaalbedrag in. Het voorbeeld gebruikt een levensduur van 15 jaar. Onderhoud en vervangingen volgen de inflatie. In het slotjaar vindt geen vervanging plaats.
 - Bij onvoldoende comfort vervallen voor die techniek alle vermeden aircokosten, ook handmatige waarden. Koeluitgaven blijven staan. De calculator geeft dan geen financiële winnaar aan. Bij onbevestigde gelijkwaardigheid blijven de voordelen voorwaardelijk.
+
+### Bodemprijs vanaf beta.7
+
+[PBL, concept Startanalyse 2025, § 4.10.1, tabel 21](https://www.pbl.nl/downloads/pbl-2025-concept-verdiepend-rapport-startanalyse-2025-5630pdf) en [CE Delft, tabel 2](https://www.pbl.nl/downloads/pbl-2025-cedelft-advies-validatiesessies-individuele-installaties-en-warmtenetten-5864pdf) geven modelkosten op prijspeil 2023 exclusief belastingen. Voor vermogen P in kW gebruiken we de volgende bedragen met eigen bodemlus.
+
+| Scenario | Totaal 2023 in euro | Bij 6 kW inclusief btw, prijspeil 2025 |
+| --- | --- | --- |
+| Laag | 8.760 + 1.105 × P | € 19.871 |
+| Midden | 10.617,50 + 1.340 × P | € 24.090 |
+| Hoog | 12.475 + 1.575 × P | € 28.309 |
+
+Midden is het rekenkundig gemiddelde. We vermenigvuldigen met 1,033 × 1,033 voor [algemene CBS-inflatie in 2024 en 2025](https://www.cbs.nl/nl-nl/nieuws/2026/03/inflatie-3-3-procent-in-2025) en met 1,21 voor btw. Installatieprijzen kunnen anders verlopen. De tabel is vóór subsidie, korting, uitbreiding, koelapparatuur en bijkomende posten. Verwijdering van de oude ketel zit al in het model. Vul overig werk alleen in voor aanvullende kosten.
+
+We benaderen de installatie met de water-waterprijs zonder lus van € 9.000 tot € 11.000, midden € 10.000. Na omrekening ronden we totaal en installatie apart af op hele euro’s. Het verschil is een indicatie voor de bron. Bodemgesteldheid en boordiepte vereisen een lokale offerte. Bij een gedeelde bron vervangt de projectprijs gedeeld door minimaal twee woningen deze indicatie. Collectieve korting geldt alleen op de installatie. Splits bij korting de offerte om korting op de bron te voorkomen.
+
+De automatische schatting gebruikt de huidige ruimtewarmte en 1.800 vollasturen. Eigen prijsvermogen staat los van ISDE. Boven 15 kW waarschuwen we uit voorzorg voor extrapolatie. Een eigen bedrag inclusief nul vervangt de raming per onderdeel.

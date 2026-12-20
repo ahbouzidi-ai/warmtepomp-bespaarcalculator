@@ -642,6 +642,26 @@
         padding: 9px;
       }
     }
+    .ground-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .ground-option {
+      display: block;
+      border: 1px solid #c8dcd4;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .ground-option strong {
+      display: block;
+      font-size: 1.15em;
+    }
+    .ground-option.chosen {
+      background: #e5f4ed;
+      border: 2px solid #237a70;
+    }
   </style>
   <script>
     // Alleen het beoogde productiepad. Geen testverkeer of URL-parameters.
@@ -666,7 +686,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.6 / 19-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.7 / 20-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -888,17 +908,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-6/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-7/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-6/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-7/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-6/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-7/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -975,7 +995,7 @@
       const names = ["Lucht-water", "Bodem", "PVT"];
       const defaults = [
         [12000, 0, 3.8, 2.5, 180, 15, 8500],
-        [13000, 17000, 4.8, 2.8, 180, 20, 10000],
+        [0, 0, 4.8, 2.8, 180, 20, 10000],
         [16000, 19000, 4.2, 2.6, 180, 18, 10000],
       ];
       const coolingModes = [
@@ -1194,11 +1214,29 @@
           "a",
         ],
         ["batteryEff", "Batterijrendement (%)", 85, "a"],
-        ["participants", "Deelnemende woningen inkoop", 1, "a"],
-        ["groupDiscount", "Offertekorting installatie (%)", 0, "a"],
-        ["shared", "Gedeelde bodembron (0=nee, 1=ja)", 0, "a"],
-        ["sharedCost", "Totale gedeelde bronkosten (€)", 0, "a"],
-        ["sharedN", "Woningen gedeelde bron", 1, "a"],
+        ["participants", "Deelnemende woningen inkoop", 1, "n"],
+        [
+          "groupDiscount",
+          "Offertekorting installatie (%)",
+          0,
+          "n",
+          "Alleen bij meerdere deelnemers. Vul 0 in als de korting al in de offerte zit.",
+        ],
+        ["shared", "Gedeelde bodembron (0=nee, 1=ja)", 0, "n"],
+        [
+          "sharedCost",
+          "Totale gedeelde bronkosten (€)",
+          0,
+          "n",
+          "Projectofferte inclusief aansluiting en btw, zonder de toestellen.",
+        ],
+        [
+          "sharedN",
+          "Woningen gedeelde bron",
+          1,
+          "n",
+          "Leeg = aantal deelnemers. Vul het werkelijke aantal aangesloten woningen in als dit afwijkt.",
+        ],
       ];
       const sf = [
         ["install", "Installatie (€)"],
@@ -1429,7 +1467,8 @@
             m,
             o,
             (k) => field(...fields.find((f) => f[0] === k)),
-            j >= 4 && t !== "Financiering",
+            j >= 4 &&
+              !["Financiering", "Collectieve inkoop en bodembron"].includes(t),
           );
           return t === "Toekomstige uitbreiding"
             ? html.replace(
@@ -1458,21 +1497,29 @@
                   return field(
                     i + "_" + k,
                     sf[j][1],
-                    k === "seer" ? [4, 12, 5][i] : [...defaults[i], ...more][j],
+                    k === "seer"
+                      ? [4, 12, 5][i]
+                      : i === 1 && k === "other"
+                        ? 0
+                        : [...defaults[i], ...more][j],
                     j < 7 ? "n" : "a",
-                    k === "source"
-                      ? "Installatie plus bron is een voorbeeldbedrag. De verdeling is een aanname. Vul beide delen van de offerte afzonderlijk in."
-                      : k === "seer"
-                        ? "Kies voor actieve koeling het toestelrendement, bij passieve koeling het rendement inclusief pompen."
-                        : ["cool", "coolValue"].includes(k)
-                          ? "Leeg = automatisch. Een eigen waarde, ook 0, vervangt de berekening."
-                          : k === "airco"
-                            ? "Leeg = aanschafprijs uit Koeling. Vul 0 in als deze techniek de aankoop niet vervangt."
-                            : k === "expCost"
-                              ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
-                              : "",
+                    i === 1 && ["install", "source"].includes(k)
+                      ? "Leeg = raming. Vul de prijs inclusief btw in om dit deel te vervangen."
+                      : i === 1 && k === "other"
+                        ? "Alleen meerwerk buiten de raming. Standaarddemontage van de cv-ketel zit in het model."
+                        : k === "source"
+                          ? "Installatie plus bron is een voorbeeldbedrag. De verdeling is een aanname. Vul beide delen van de offerte afzonderlijk in."
+                          : k === "seer"
+                            ? "Kies voor actieve koeling het toestelrendement, bij passieve koeling het rendement inclusief pompen."
+                            : ["cool", "coolValue"].includes(k)
+                              ? "Leeg = automatisch. Een eigen waarde, ook 0, vervangt de berekening."
+                              : k === "airco"
+                                ? "Leeg = aanschafprijs uit Koeling. Vul 0 in als deze techniek de aankoop niet vervangt."
+                                : k === "expCost"
+                                  ? "Leeg = automatische schatting; vul 0 in voor geen meerkosten of een offertebedrag voor handmatige correctie."
+                                  : "",
                     [],
-                    optional,
+                    optional || (i === 1 && ["install", "source"].includes(k)),
                   );
                 }),
               )
@@ -1596,6 +1643,13 @@
         try {
           let d = JSON.parse(localStorage.getItem("warmtepomp-landelijk-v30"));
           if (!d) throw 0;
+          const legacyPrices = !Object.hasOwn(d, "1_priceLevel");
+          if (legacyPrices) {
+            d["1_priceLevel"] = "Midden";
+            d["1_priceKw"] = "";
+            if (!Object.hasOwn(d, "1_install")) d["1_install"] = "";
+            if (!Object.hasOwn(d, "1_source")) d["1_source"] = "";
+          }
           for (let i = 0; i < 3; i++)
             for (const [key] of deliveryFields) {
               const id = i + "_" + key;
@@ -1640,6 +1694,10 @@
             localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
           );
           Object.assign(origins, savedOrigins);
+          if (legacyPrices)
+            for (const id of ["1_install", "1_source"])
+              if (d[id] !== "" && savedOrigins[id] !== "own")
+                origins[id] = "legacy";
           for (const k of ["acPrice", "acReplace"])
             if (Number(d[k]) !== (Number(d.rooms) > 1 ? 4080 : 2100))
               origins[k] = "own";
@@ -1689,19 +1747,132 @@
           ),
         );
       }
+      // PBL ASA2025 table 21 and CE Delft table 2, household costs in euros of 2023.
+      const groundBounds = [
+        [8760, 1105, 9000],
+        [12475, 1575, 11000],
+      ];
+      const groundLevels = ["Laag", "Midden", "Hoog"];
+      const groundFactor = 1.21 * 1.033 ** 2;
+      const groundFields = [
+        [
+          "1_priceLevel",
+          "Prijsscenario",
+          "Midden",
+          "select",
+          "Kies een rekenvariant. Het midden is het rekenkundig gemiddelde.",
+          groundLevels,
+        ],
+        [
+          "1_priceKw",
+          "Vermogen huidige woning (kW)",
+          0,
+          "n",
+          "Leeg = geschatte ruimtewarmte gedeeld door 1.800 vollasturen. Uitbreiding en ISDE worden apart berekend.",
+          [],
+          true,
+        ],
+      ];
+      el("pump1")
+        .querySelector("fieldset")
+        .insertAdjacentHTML(
+          "beforebegin",
+          `<fieldset class="input-group" id="groundBudget"><legend>Prijs van de bodemwarmtepomp</legend>
+<div class="group-fields">${groundFields.map((f) => field(...f)).join("")}</div>
+<p id="groundPrices" role="status"></p>
+<small>Model van PBL en CE Delft, omgerekend naar prijspeil 2025 met algemene inflatie en 21% btw. De uitsplitsing is indicatief. Controleer lokale boordiepte, bodem en vergunning met een installateur.</small>
+<p>Eigen offerte? Vul hieronder installatie en bron apart in. Bij één totaalprijs voor een eigen systeem vult u het totaal bij installatie in en 0 bij bron. Laat een veld leeg om de raming te gebruiken.</p>
+</fieldset>`,
+        );
+      function groundEstimate(kw, level) {
+        const [fixed, rate, inside] = groundBounds[0].map(
+          (low, i) => low + ((groundBounds[1][i] - low) * level) / 2,
+        );
+        const total = Math.round((fixed + rate * kw) * groundFactor);
+        const install = Math.round(inside * groundFactor);
+        return { install, source: total - install, total };
+      }
+      function discountFactor() {
+        return v("participants") > 1 ? 1 - v("groupDiscount") / 100 : 1;
+      }
+      function systemCosts(i) {
+        const shared = i === 1 && v("shared") === 1;
+        return {
+          install: val(i, "install") * discountFactor(),
+          source: shared ? v("sharedCost") / v("sharedN") : val(i, "source"),
+        };
+      }
+      function updateGround() {
+        const shared = v("shared") === 1;
+        function auto(id, amount) {
+          fallback[id] = amount;
+          const input = el(id);
+          input.placeholder = Number.isFinite(amount) ? fmt(amount) : "—";
+          if (input.value === "") {
+            origins[id] = "estimate";
+            el("origin_" + id).textContent = "Berekende schatting";
+          } else if (origins[id] === "legacy")
+            el("origin_" + id).textContent = "Eerder opgeslagen bedrag";
+        }
+        auto("sharedN", v("participants"));
+        auto("1_priceKw", estimatedKw(false));
+        const kw = v("1_priceKw"),
+          level = el("1_priceLevel").selectedIndex;
+        const estimates = groundLevels.map((_, j) => groundEstimate(kw, j));
+        const selected = estimates[level];
+        auto("1_install", selected.install);
+        auto("1_source", selected.source);
+        for (const [id, show] of [
+          ["sharedCost", shared],
+          ["sharedN", shared],
+          ["1_source", !shared],
+        ]) {
+          el(id).disabled = !show;
+          el(id).closest("label").hidden = !show;
+        }
+        const out = el("groundPrices");
+        if (!(kw >= 1 && kw <= 70)) {
+          out.textContent = "Controleer het vermogen (1 tot 70 kW).";
+          return;
+        }
+        const costs = systemCosts(1);
+        if (
+          shared &&
+          !(
+            v("sharedCost") > 0 &&
+            Number.isInteger(v("sharedN")) &&
+            v("sharedN") >= 2
+          )
+        ) {
+          out.textContent =
+            "Vul bij Collectieve inkoop de projectprijs en minstens twee aangesloten woningen in.";
+          return;
+        }
+        if (!Number.isFinite(costs.install + costs.source)) {
+          out.textContent = "Controleer de offertebedragen.";
+          return;
+        }
+        const choices = estimates
+          .map((e, j) => {
+            const budget =
+              (el("1_install").value === ""
+                ? e.install * discountFactor()
+                : costs.install) +
+              (!shared && el("1_source").value === ""
+                ? e.source
+                : costs.source);
+            return `<span class="ground-option ${j === level ? "chosen" : ""}">${groundLevels[j]}<strong>${euro(budget)}</strong></span>`;
+          })
+          .join("");
+        out.innerHTML = `<strong>Per woning bij ${fmt(kw)} kW</strong><span class="ground-options">${choices}</span>Installatie na korting ${euro(costs.install)} + ${shared ? "bronaandeel (1 van " + v("sharedN") + ")" : "eigen bron"} ${euro(costs.source)}. Exclusief subsidie, uitbreiding, extra koeling en overige posten. ${el("1_install").value !== "" || (!shared && el("1_source").value !== "") ? "Ingevulde bedragen blijven in elk scenario gelijk." : ""}`;
+      }
       function expansionCost(i) {
         if (v("extra") <= 0) return 0;
         const manual = el(i + "_expCost").value.trim();
         if (manual !== "") return parseNumeric(manual);
         const base = (v("gj") * 1000) / 3.6,
           ratio = (v("extra") * v("extraHeat")) / Math.max(1, base),
-          source =
-            i === 1 && v("shared") === 1
-              ? v("sharedCost") / v("sharedN")
-              : val(i, "source"),
-          install =
-            val(i, "install") *
-            (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0));
+          { source, install } = systemCosts(i);
         return ratio * (0.5 * install + source);
       }
       function subsidy(i) {
@@ -2035,16 +2206,12 @@
           tap = (v("dhw") * 1000) / 3.6,
           cop = val(i, "cop") * (1 + sc * 0.1),
           wc = val(i, "water") * (1 + sc * 0.1),
-          source =
-            i === 1 && v("shared") === 1
-              ? v("sharedCost") / v("sharedN")
-              : val(i, "source"),
+          { source, install } = systemCosts(i),
           equipment = delivery(i),
           extraCooling = equipment.cost * (1 - sc * 0.1),
           avoidsAC = withAC() && sufficient(i),
           baseGross =
-            (val(i, "install") *
-              (1 - (v("participants") > 1 ? v("groupDiscount") / 100 : 0)) +
+            (install +
               source +
               v(network() ? "disconnect" : "exitCost") +
               val(i, "other") +
@@ -2191,6 +2358,8 @@
         fnpv -= balance / Math.pow(1 + v("discount") / 100, N);
         return {
           gross,
+          install,
+          source,
           baseGross,
           extraCooling,
           deliveryReplacements,
@@ -2228,6 +2397,13 @@
       function validate() {
         if (![0, 1].includes(v("shared")))
           return "Kies 0 of 1 voor de gedeelde bron.";
+        if (
+          el("pick1").checked &&
+          !(v("1_priceKw") >= 1 && v("1_priceKw") <= 70)
+        )
+          return "Controleer het prijsvermogen van de bodemwarmtepomp (1–70 kW).";
+        if (v("shared") === 1 && el("pick1").checked && v("sharedN") < 2)
+          return "Een gedeelde bron vereist minstens twee aangesloten woningen.";
         if (v("shared") === 1 && el("pick1").checked && v("sharedCost") === 0)
           return "Vul de totale prijs voor de gedeelde bron in of kies een eigen bron.";
 
@@ -2298,8 +2474,8 @@
           v("loanYears") % 1 ||
           v("extraYear") < 1 ||
           v("extraYear") % 1 ||
-          v("sharedN") < 1 ||
-          v("sharedN") % 1 ||
+          (v("shared") === 1 &&
+            (!Number.isInteger(v("sharedN")) || v("sharedN") < 1)) ||
           v("participants") < 1 ||
           v("participants") % 1 ||
           v("batteryEff") <= 0 ||
@@ -2415,6 +2591,13 @@
               el("origin_" + id).textContent,
             ]);
         }
+        if (el("pick1").checked)
+          for (const [id, title] of groundFields)
+            row(generalTable, [
+              title,
+              value(el(id)),
+              el("origin_" + id).textContent,
+            ]);
         root.append(generalTable);
         const active = names
           .map((_, i) => i)
@@ -2573,6 +2756,7 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
         }
 
         updateOrigins();
+        updateGround();
         coolingForm();
         for (let i = 0; i < 3; i++) {
           for (const [key, value] of [
@@ -2656,6 +2840,24 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           return;
         }
         const notes = [];
+        if (chosen.includes(1)) {
+          if (v("1_priceKw") > 15)
+            notes.push(
+              "Boven 15 kW is de woningraming extra onzeker. Vraag een projectspecifieke prijs op.",
+            );
+          if (
+            ["1_install", "1_source"].some(
+              (id) => !el(id).disabled && origins[id] === "legacy",
+            )
+          )
+            notes.push(
+              "Bodem gebruikt opgeslagen bedragen. Maak de prijsvelden leeg voor de actuele raming.",
+            );
+          if (v("extra") > 0)
+            notes.push(
+              "De bodemprijs betreft de huidige woning. Bij een offerte inclusief uitbreiding zet u de meerkosten voor uitbreiding op 0.",
+            );
+        }
         if (mode())
           for (const i of chosen) {
             const emitter = el(i + "_emitter").selectedIndex;
@@ -2711,25 +2913,8 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
                 ],
               ]
             : []),
-          [
-            "Installatie na groepskorting",
-            (x) =>
-              euro(
-                val(chosen[a.indexOf(x)], "install") *
-                  (v("participants") > 1 ? 1 - v("groupDiscount") / 100 : 1),
-              ),
-          ],
-          [
-            "Bron of PVT per woning",
-            (x) => {
-              const i = chosen[a.indexOf(x)];
-              return euro(
-                i === 1 && v("shared") === 1
-                  ? v("sharedCost") / v("sharedN")
-                  : val(i, "source"),
-              );
-            },
-          ],
+          ["Installatie na groepskorting", (x) => euro(x.install)],
+          ["Bron of PVT per woning", (x) => euro(x.source)],
           [
             "Overstap, extra apparatuur en werkzaamheden",
             (x) => {
@@ -2931,6 +3116,18 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
       }
       const links = [
         [
+          "PBL · Startanalyse 2025, conceptverdieping §4.10.1 tabel 21",
+          "https://www.pbl.nl/downloads/pbl-2025-concept-verdiepend-rapport-startanalyse-2025-5630pdf",
+        ],
+        [
+          "CE Delft · advies validatiesessies, tabel 2",
+          "https://www.pbl.nl/downloads/pbl-2025-cedelft-advies-validatiesessies-individuele-installaties-en-warmtenetten-5864pdf",
+        ],
+        [
+          "CBS · inflatie 2024 en 2025",
+          "https://www.cbs.nl/nl-nl/nieuws/2026/03/inflatie-3-3-procent-in-2025",
+        ],
+        [
           "Aircobrabant · twee kamers incl. montage vanaf € 4.080",
           "https://aircobrabant.nl/multi-split-aircos/2-binnenunits/",
         ],
@@ -3009,7 +3206,7 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
         ["DCMR – nog locatiespecifiek te controleren", "https://www.dcmr.nl/"],
       ];
       sources.innerHTML =
-        "<p>Voorbeeldprijzen Milieu Centraal inclusief installatie en btw voor lucht-water (8 kW), bodem en PVT (6 kW) zijn € 12.000, € 30.000 en € 35.000. De splitsing in toestel en bron is illustratief. Overige werkzaamheden komen er afzonderlijk bij. Controleer of ze al in uw offerte zitten. Het woningprofiel gebruikt waar mogelijk een gasgemiddelde voor vergelijkbare woningen. Bij onbekende combinaties geldt de oppervlakteschatting.</p><p>Broncontrole 19 december 2026. Milieu Centraal rekent voor 2026–2040 met € 1,37/m³, € 0,21/kWh en circa € 360 vervallend vastrecht. Dit zijn rekenprijzen. Het gemiddelde van 1.040 m³ gas geeft bij 9,77 kWh/m³ en 90% ketelrendement circa 9.145 kWh of 32,92 GJ. De schatting schaalt het deel boven 8 GJ tapwater met het oppervlak ten opzichte van 150 m². Woningfactoren en rendement zijn aannames.</p><p>Warmtenet Nederland gebruikt ACM-plafonds voor verwarming en warm water, inclusief meting en afleverset. Werkelijke tarieven kunnen lager zijn. Controleer bij RVO ook het toepasselijke jaar en overgangsrecht.</p><p>Alleen Pascalkwartier · Vattenfall contracttarieven volgens de eerdere versie bevestigd met een tarievenoverzicht van 17 december 2026 (CW4, inclusief btw): 2026 € 275,04 + € 33,73 + € 178,51 = € 487,28 per jaar; 2027 € 283,77 + € 35,51 + € 184,08 = € 503,36 per jaar. Variabel respectievelijk € 40,970600 en € 56,499982 per GJ. Controleer uw eigen contract. Het persoonlijke document wordt niet gepubliceerd.</p><p>Geraadpleegd 16 december 2026 (DCMR: verwijzing, niet inhoudelijk geverifieerd). Stadswarmte: Vattenfall Rotterdam, verwarming en warm tapwater t/m 49 kW, inclusief btw. Afkoppeling: ACM-maximum. Alle overige startwaarden zijn illustratief, geen offertes.</p>" +
+        "<p>Voorbeeldprijzen Milieu Centraal inclusief installatie en btw voor lucht-water (8 kW), bodem en PVT (6 kW) zijn € 12.000, € 30.000 en € 35.000. Voor bodem gebruiken we de vermogensafhankelijke PBL-raming. € 30.000 is alleen een vergelijkingswaarde. De verdeling over installatie en bron is indicatief. Overige werkzaamheden komen er afzonderlijk bij. Controleer of ze al in uw offerte zitten. Het woningprofiel gebruikt waar mogelijk een gasgemiddelde voor vergelijkbare woningen. Bij onbekende combinaties geldt de oppervlakteschatting.</p><p>Broncontrole 19 december 2026. Milieu Centraal rekent voor 2026–2040 met € 1,37/m³, € 0,21/kWh en circa € 360 vervallend vastrecht. Dit zijn rekenprijzen. Het gemiddelde van 1.040 m³ gas geeft bij 9,77 kWh/m³ en 90% ketelrendement circa 9.145 kWh of 32,92 GJ. De schatting schaalt het deel boven 8 GJ tapwater met het oppervlak ten opzichte van 150 m². Woningfactoren en rendement zijn aannames.</p><p>Warmtenet Nederland gebruikt ACM-plafonds voor verwarming en warm water, inclusief meting en afleverset. Werkelijke tarieven kunnen lager zijn. Controleer bij RVO ook het toepasselijke jaar en overgangsrecht.</p><p>Alleen Pascalkwartier · Vattenfall contracttarieven volgens de eerdere versie bevestigd met een tarievenoverzicht van 17 december 2026 (CW4, inclusief btw): 2026 € 275,04 + € 33,73 + € 178,51 = € 487,28 per jaar; 2027 € 283,77 + € 35,51 + € 184,08 = € 503,36 per jaar. Variabel respectievelijk € 40,970600 en € 56,499982 per GJ. Controleer uw eigen contract. Het persoonlijke document wordt niet gepubliceerd.</p><p>Geraadpleegd 16 december 2026 (DCMR: verwijzing, niet inhoudelijk geverifieerd). Stadswarmte: Vattenfall Rotterdam, verwarming en warm tapwater t/m 49 kW, inclusief btw. Afkoppeling: ACM-maximum. Alle overige startwaarden zijn illustratief, geen offertes.</p>" +
         links
           .map(
             ([n, u]) =>

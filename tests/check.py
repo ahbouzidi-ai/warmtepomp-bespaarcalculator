@@ -203,6 +203,34 @@ with sync_playwright() as pw:
     for(const k in old)if(k.endsWith('_module'))delete old[k];
     localStorage.setItem(key,JSON.stringify(old));load();eq(model(2).extraCooling,0);
     localStorage.setItem(key,stored);load();set('0_emitter','Nieuwe fancoils');
+    set('shared',0);set('1_priceKw',6);
+    for(const [level,price] of [['Laag',19871],['Midden',24090],['Hoog',28309]]){
+      set('1_priceLevel',level);
+      eq(model(1).install+model(1).source,price);
+      eq(model(1).gross,price);
+    }
+    set('1_priceLevel','Midden');set('1_priceKw',4);eq(model(1).gross,20630);
+    set('1_priceKw',8);eq(model(1).gross,27551);
+    set('1_priceKw',0);eq(!!validate(),true);
+    set('1_priceKw','');eq(v('1_priceKw'),estimatedKw(false));
+    set('1_install',12000);set('1_source',7500);eq(model(1).gross,19500);
+    set('1_priceLevel','Hoog');eq(model(1).gross,19500);
+    set('groupDiscount',10);eq(model(1).gross,19500);
+    set('participants',4);eq(model(1).gross,18300);
+    set('shared',1);set('sharedCost',24000);set('sharedN','');
+    eq(model(1).source,6000);eq(model(1).install,10800);
+    eq(model(1).gross,16800);set('participants',6);eq(model(1).gross,14800);
+    set('sharedN',3);eq(model(1).gross,18800);
+    set('sharedN',1);eq(!!validate(),true);set('sharedN',3);
+    set('shared',0);eq(model(1).source,7500);
+    set('1_source',0);eq(model(1).gross,10800);
+    set('1_install','');set('1_source','');set('1_priceKw',6);save();
+    set('1_priceLevel','Midden');load();eq(el('1_priceLevel').value,'Hoog');
+    eq(v('1_priceKw'),6);eq(val(1,'source'),28309-14203);
+    const legacy=JSON.parse(stored);delete legacy['1_priceLevel'];delete legacy['1_priceKw'];
+    Object.assign(legacy,{'1_install':'13000','1_source':'17000',shared:0});
+    localStorage.setItem(key,JSON.stringify(legacy));load();eq(model(1).gross,30000);
+    localStorage.setItem(key,stored);load();set('0_emitter','Nieuwe fancoils');set('shared',0);
     return checks;
     }"""), 'reken- en functiecontroles')
     for w in [320,390,768,1440]:
@@ -211,6 +239,7 @@ with sync_playwright() as pw:
         p.screenshot(path=str(Path(gettempdir())/f'landelijk-{w}.png'))
         assert p.evaluate('document.documentElement.scrollWidth') == w
         p.locator('#coolMode').locator('xpath=ancestor::fieldset').screenshot(path=str(Path(gettempdir())/f'cool-{w}.png'))
+        p.locator('#groundBudget').screenshot(path=str(Path(gettempdir())/f'ground-{engine}-{w}.png'))
         p.locator('#delivery0').screenshot(path=str(Path(gettempdir())/f'delivery-{engine}-{w}.png'))
         p.locator('#results').screenshot(path=str(Path(gettempdir())/f'result-{w}.png'))
     p.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=false)")
@@ -219,7 +248,7 @@ with sync_playwright() as pw:
         pdf=p.pdf(format='A4')
         Path('/tmp/beta-report.pdf').write_bytes(pdf)
         report=check_output(['pdftotext','-','-'],input=pdf).decode()
-        assert 'Netto investering' in report and 'Elektrisch' in report and 'Nieuwe fancoils' in report
+        assert 'Netto investering' in report and 'Elektrisch' in report and 'Nieuwe fancoils' in report and 'Prijsscenario' in report
         assert not p.locator('details.panel[open]').count()
     # Intercept all requests, including the production URL and analytics.
     def mock(route):

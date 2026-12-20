@@ -1,7 +1,7 @@
 # warmtepomp-bespaarcalculator
 Onafhankelijke landelijke calculator voor de financiële vergelijking van verwarmings- en koeltechnieken
 
-## 3.0-beta.6 · ter beoordeling
+## 3.0-beta.7 · ter beoordeling
 
 Start in deze map met `python -m http.server 8000 --bind 127.0.0.1` en open http://127.0.0.1:8000/. Er is geen bouwstap. [Open de liveversie 3.0-beta.5](https://ahbouzidi-ai.github.io/warmtepomp-bespaarcalculator/).
 
@@ -21,3 +21,9 @@ Bekijk het [fictieve voorbeeldrapport](Voorbeeldrapport.pdf) en de [praktijktoet
 Kies in onderdeel 1 een koelsituatie en het aantal kamers. Open in onderdeel 2 elke gewenste techniek en kies vloer, bestaande fancoils of nieuwe fancoils (koelconvectoren). Laat de installateur de capaciteit per kamer en eventuele ontvochtiging beoordelen. Controleer welke posten in de basisofferte zitten en voer alleen meerkosten in. De extra investering en het verschil ten opzichte van de eerste geselecteerde techniek staan in onderdeel 3.
 
 Het [voorbeeldrapport met vier kamers](Voorbeeldrapport.pdf) toont een fictieve vergelijking. Bij publicatie van Beta.6 moeten de documentatielinks in index.html terug naar main.
+
+### Bodemwarmtepomp
+
+Kies laag, midden of hoog. Het vermogen volgt de ruimtewarmte van de huidige woning of uw eigen invoer. Vul voor een eigen bron de offerte inclusief btw per onderdeel in. Bij één totaalprijs vult u die bij installatie in en € 0 bij bron. Laat beide velden leeg voor de automatische raming. Ook eerder opgeslagen bedragen blijven gelden totdat u ze wist.
+
+Voor een gedeelde bron vult u de totale bronprijs voor het project in en controleert u het aantal aangesloten woningen. De calculator verdeelt dat bedrag gelijk over de woningen.
