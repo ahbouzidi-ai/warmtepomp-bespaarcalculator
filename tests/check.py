@@ -23,6 +23,36 @@ with sync_playwright() as pw:
     check_benchmarks(reference)
     reference.close()
     p.click('[data-step="0"]')
+    p.fill('#area','120')
+    assert p.input_value('#gj')=='27.94'
+    p.select_option('#home',label='Appartement')
+    assert p.input_value('#gj')=='23.95'
+    p.select_option('#energyLabel',label='D')
+    assert p.input_value('#gj')=='26.34'
+    for label in 'DEFG':
+        p.select_option('#energyLabel',label=label)
+        assert p.locator('#insulationAdvice').is_visible()
+        assert p.inner_text('#adviceLabel')==label
+    for w in [320,1440]:
+        p.set_viewport_size(dict(width=w,height=850))
+        assert p.evaluate('document.documentElement.scrollWidth') == w
+        p.locator('#heatPreview').locator('..').screenshot(path=f'/tmp/advice-{engine}-{w}.png')
+    p.fill('#gj','25')
+    old_preview=p.inner_text('#heatPreview')
+    p.select_option('#energyLabel',label='C')
+    assert p.locator('#insulationAdvice').is_hidden()
+    assert p.input_value('#gj')=='25' and old_preview!=p.inner_text('#heatPreview')
+    p.click('#estimateHeat')
+    assert p.input_value('#gj')=='23.95'
+    for kind,field in [('Aardgas','gas'),('Elektrisch','electric')]:
+        p.select_option('#kind',label=kind)
+        previous=p.input_value('#'+field)
+        p.select_option('#energyLabel',label='A' if field=='gas' else 'B')
+        assert p.input_value('#'+field)!=previous
+        p.fill('#'+field,'900')
+        p.select_option('#energyLabel',label='Onbekend')
+        assert p.input_value('#'+field)=='900' and p.locator('#insulationAdvice').is_hidden()
+    p.select_option('#kind',label='Warmtenet')
     p.fill('#extra','40')
     assert p.locator('#extraYear').is_hidden() and p.locator('#expandLater').is_visible()
     p.set_viewport_size(dict(width=320,height=850))

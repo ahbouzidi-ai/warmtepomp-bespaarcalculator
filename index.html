@@ -233,6 +233,9 @@
       background: #235e50;
       color: white;
     }
+    #general > fieldset:first-child {
+      grid-column: 1 / -1;
+    }
     .input-group {
       min-width: 0;
       border: 1px solid #dce5e1;
@@ -686,7 +689,7 @@
   <body class="simple">
     <header>
       <small style="color: #c6e0d5"
-        >NEDERLAND · testversie 3.0-beta.10 / 20-12-2026</small
+        >NEDERLAND · testversie 3.0-beta.11 / 20-12-2026</small
       >
       <h1>Warmtepomp Bespaarcalculator</h1>
       <p>
@@ -781,10 +784,9 @@
         <p>
           Vul uw eigen woonoppervlak in (standaard 150 m²). Gebruik bij voorkeur
           uw werkelijke jaarlijkse energieverbruik zoals vermeld op uw
-          jaarafrekening.<br /><br />Is uw jaarverbruik niet bekend? Gebruik dan
-          de knop ‘Schat warmteverbruik’. Woningtype en energielabel zijn
-          optioneel en werken alleen via die knop. De schatting is geen
-          meting.<br /><br />De berekende warmtebehoefte is indicatief en kan
+          jaarafrekening.<br /><br />Bij een wijziging van uw woonoppervlak, woningtype of
+          energielabel past de schatting zich automatisch aan. Woningtype en
+          energielabel zijn optioneel. Zelf ingevuld verbruik blijft leidend.<br /><br />De berekende warmtebehoefte is indicatief en kan
           afwijken van uw werkelijke verbruik door onder andere isolatie,
           bewonersgedrag en weersomstandigheden. Controleer ook het bouwjaar en,
           indien relevant voor subsidie, de datum van de bouwvergunning.
@@ -908,17 +910,17 @@
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/PRIVACY.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-11/PRIVACY.md"
             >Privacy en zelf controleren</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/METHODOLOGIE.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-11/METHODOLOGIE.md"
             >Rekenmethodiek</a
           >
           ·
           <a
-            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/main/CHANGELOG.md"
+            href="https://github.com/ahbouzidi-ai/warmtepomp-bespaarcalculator/blob/ontwikkeling/beta-11/CHANGELOG.md"
             >Wijzigingen</a
           >
         </p>
@@ -1121,10 +1123,10 @@
         ],
         [
           "energyLabel",
-          "Energielabel (optioneel)",
+          "Energielabel woning (optioneel)",
           "Onbekend",
           "select",
-          "Alleen voor de schatting.",
+          "Voor de schatting en het isolatieadvies.",
           [
             "Onbekend",
             "A++++",
@@ -1699,6 +1701,8 @@
             localStorage.getItem("warmtepomp-landelijk-origins") || "{}",
           );
           Object.assign(origins, savedOrigins);
+          for (const id of ["gas", "gj", "electric"])
+            if (Object.hasOwn(d, id) && !savedOrigins[id]) origins[id] = "own";
           if (legacyPrices)
             for (const id of ["1_install", "1_source"])
               if (d[id] !== "" && savedOrigins[id] !== "own")
@@ -2979,10 +2983,11 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           }
         }
 
+        updateHomePreview();
         el("profileHelp").textContent = profileGas()
           ? "Milieu Centraal · vergelijkbare woningen gebruiken " +
             fmt(profileGas()) +
-            " m³ gas per jaar, vóór labelcorrectie."
+            " m³ gas per jaar, vóór labelcorrectie. Sommige woningtypen delen hetzelfde gemiddelde."
           : "Indicatie per m². Type en label zijn optioneel.";
         const extraKwh = v("extra") * v("extraHeat"),
           extraGj = extraKwh * 0.0036;
@@ -3086,6 +3091,8 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
                 "Passieve koeling met lucht-water vereist een aparte geschikte koudebron.",
               );
           }
+        if (!el("insulationAdvice").hidden)
+          notes.push("Woninglabel " + el("energyLabel").value + " · controleer eerst de isolatie en ventilatie. Laat het warmteverlies na verbeteringen opnieuw bepalen.");
         if (origins[meter()] !== "own")
           notes.push("Controleer het verbruik met uw jaarafrekening.");
         if (network() && tariffs === national && origins.heatPrice !== "own")
@@ -3430,9 +3437,20 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
         .closest("label")
         .insertAdjacentHTML(
           "afterend",
-          '<button type="button" class="secondary" id="estimateHeat">Schat warmteverbruik</button><small>Na klikken volgt het verbruik uw woninggegevens tot u zelf verbruik invult. <span id="profileHelp"></span></small>',
+          `<div style="grid-column:1/-1">
+            <div id="insulationAdvice" role="status" class="note" hidden>
+              <strong>Overweeg eerst te isoleren bij label <span id="adviceLabel"></span>.</strong>
+              Controleer dak, gevel, vloer en glas. Verbeter waar nodig de isolatie en zorg voor goede ventilatie.
+              Laat daarna het warmteverlies en de geschiktheid voor verwarmen op lage temperatuur beoordelen
+              voordat u een volledig elektrische warmtepomp kiest. Het label alleen bepaalt dit niet.
+              <a href="https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/" target="_blank" rel="noopener">Isolatieadvies van Milieu Centraal</a>
+            </div>
+            <p id="heatPreview" role="status"></p>
+            <small id="profileHelp"></small>
+            <button type="button" class="secondary" id="estimateHeat">Gebruik deze schatting</button>
+          </div>`,
         );
-      function estimateHome(manual = false) {
+      function homeEstimate() {
         const type = [1, 0.8, 0.95, 1.1, 1.15, 1.35][el("home").selectedIndex];
         const insulation = [
           1, 0.4, 0.45, 0.5, 0.6, 0.7, 0.85, 1, 1.15, 1.3, 1.45, 1.6,
@@ -3444,21 +3462,37 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           ? Math.max(0, gas * 9.77 * 0.9 * 0.0036 - 8)
           : intensity * v("area") * type;
         const total = v("dhw") + baseRoom * insulation;
-        if (!(
-          v("area") > 0 &&
-          v("dhw") >= 0 &&
-          unitHeat() > 0 &&
-          Number.isFinite(total)
-        ))
-          return (
-            manual && alert("Controleer oppervlak, tapwater en rendement.")
-          );
-        el(meter()).value = (total / 0.0036 / unitHeat()).toFixed(2);
+        const amount = total / 0.0036 / unitHeat();
+        return v("area") > 0 && v("dhw") >= 0 && unitHeat() > 0 &&
+          Number.isFinite(amount) ? amount.toFixed(2) : null;
+      }
+      function updateHomePreview() {
+        const label = el("energyLabel").value;
+        const warn = ["D", "E", "F", "G"].includes(label);
+        el("insulationAdvice").hidden = !warn;
+        if (warn) el("energyLabel").setAttribute("aria-describedby", "insulationAdvice");
+        else el("energyLabel").removeAttribute("aria-describedby");
+        el("adviceLabel").textContent = warn ? label : "";
+        const amount = homeEstimate();
+        const unit = network() ? "GJ warmte" : gasMode() ? "m³ gas" : "kWh stroom";
+        const own = origins[meter()] === "own";
+        el("heatPreview").textContent = amount === null
+          ? "Controleer woonoppervlak, tapwater en rendement."
+          : "Geschat jaarverbruik inclusief tapwater · " +
+            Number(amount).toLocaleString("nl-NL") + " " + unit + ". " +
+            (own ? "De berekening gebruikt uw eigen verbruik. Met de knop vervangt u dat door de schatting."
+                 : origins[meter()] === "estimate" ? "De berekening volgt deze schatting." : "U rekent met de startwaarde.");
+        el("estimateHeat").disabled = amount === null;
+      }
+      function estimateHome() {
+        const amount = homeEstimate();
+        if (amount === null) return;
+        el(meter()).value = amount;
         origins[meter()] = "estimate";
       }
       el("estimateHeat").onclick = () => {
         wpStart();
-        estimateHome(true);
+        estimateHome();
         render();
       };
       document.addEventListener("input", (e) => {
@@ -3484,7 +3518,10 @@ ${ranges.map((r) => `<div class="range"><strong>${names[r.i]}</strong><div class
           applyTariffYear(v("year"));
         }
         if (
-          origins[meter()] === "estimate" &&
+          (origins[meter()] === "estimate" ||
+            (origins[meter()] === "start" &&
+              (["area", "home", "energyLabel"].includes(e.target.id) ||
+               (e.target.id === "kind" && ["area", "home", "energyLabel"].some(id => origins[id] === "own"))))) &&
           [
             "area",
             "build",

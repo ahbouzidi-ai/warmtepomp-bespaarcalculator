@@ -66,3 +66,9 @@ Bij 15 extra boormeters à € 80 en € 500 pompaanpassing controleert de test 
 Chromium 156 en WebKit 26.5 doorliepen elk 284 reken- en functiecontroles en 10 onafhankelijke kasstroomschema’s. De nieuwe velden zijn getest bij 320, 390, 768 en 1440 pixels. De twee nieuwe invoergroepen zijn in Chromium visueel beoordeeld bij 320 en 1440 pixels. Het voorbeeldrapport is opnieuw gegenereerd en gecontroleerd op de vermogens- en paneelgegevens.
 
 Het voorbeeld van 4 naar 5 kW geeft automatisch € 694 extra voor lucht-water en € 3.800 voor drie extra PVT-panelen. Een opgegeven buitenunit van 6 kW voorkomt de automatische uitbreidingspost. Voor 13 panelen van 1,8 m² verschijnt een waarschuwing bij 23 m² bruikbaar dak en niet bij 23,4 m². Ook minimumvermogen, afwijkende paneelprijzen, offertes, uitstel en lokaal herstel zijn getest. Dit zijn modelcontroles zonder technische validatie van een specifieke woning.
+
+## 3.0-beta.11
+
+In Chromium en WebKit zijn de 284 reken- en functiecontroles en 10 kasstroomschema’s aangevuld met bedieningstests voor de woninggegevens. Zonder schatknop levert 120 m² bij de landelijke startwaarden 27,94 GJ per jaar op, een appartement 23,95 GJ en daarna label D 26,34 GJ. De test controleert het advies bij D, E, F en G en het verdwijnen bij C en onbekend.
+
+Na handmatige invoer blijft 25 GJ behouden terwijl de indicatie wijzigt. De schatknop neemt de actuele waarde weer over. Ook voor gas en elektrische verwarming zijn automatische aanpassing en behoud van handmatige invoer getest. Het advies is visueel gecontroleerd op 320 en 1440 pixels. Na verbreding van de woninggroep is de gerichte bedieningstest in Chromium herhaald.

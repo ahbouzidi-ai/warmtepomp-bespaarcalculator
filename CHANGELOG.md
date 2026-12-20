@@ -39,3 +39,7 @@ Bij bodem vervangt het prijsverschil tussen huidig en toekomstig vermogen de eve
 ## 3.0-beta.10
 
 Lucht-water en PVT krijgen vermogensafhankelijke begrotingen. De uitgebreide modus controleert het modulatiebereik en de beschikbare dakruimte voor PVT. Offertes voor aanpassing of vervanging kunnen per systeem worden ingevuld. De algemene toeslag voor overig werk staat bij lucht-water standaard op nul.
+
+## 3.0-beta.11
+
+De schatting reageert direct op het huidige oppervlak, het woningtype en het energielabel. Naast eigen jaarverbruik blijft de schatting zichtbaar ter vergelijking. Bij woninglabel D tot en met G verschijnt isolatieadvies onder de woninggegevens en bij de resultaten.

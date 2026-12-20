@@ -7,9 +7,9 @@ Broncontrole op 19 december 2026. Vul bij voorkeur uw eigen contract en jaarverb
 - [Milieu Centraal over volledige warmtepompen](https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/) gebruikt voor 2026–2040 € 1,37/m³, € 0,21/kWh en circa € 360 vervallende vaste gaskosten. Prijsgroei begint op nul. Bij behoud van gas vervalt het vastrecht niet.
 - [ACM](https://consument.acm.nl/stadsverwarming-en-blokverwarming/warmtetarieven) geeft maxima voor een standaard aansluiting met verwarming en tapwater. In 2027 rekenen we € 59,31/GJ en € 683,95 + € 35,51 + € 184,08 per jaar. In 2026 € 40,97/GJ en € 615,66 + € 33,73 + € 178,51. Definitieve afsluiting maximaal € 1.180,09 respectievelijk € 3.904,26. Het wijkprofiel gebruikt afwijkende contractprijzen. Controleer of de maxima op uw levering van toepassing zijn.
 
-## Schatting op verzoek
+## Automatische schatting
 
-Na de schatknop volgt de actieve schatting de woninggegevens totdat u een eigen verbruik invult. Het wijkprofiel behoudt de oorspronkelijke regel. Landelijk gebruiken we waar mogelijk de woninggroepen van [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/inzicht-in-je-energierekening/gemiddeld-energieverbruik/). Oud betekent vóór 1992. Klein is onder 100 m², middelgroot 100 tot 150 m² en groot vanaf 150 m².
+Een wijziging van het huidige woonoppervlak, woningtype of woninglabel activeert de schatting. Een eigen verbruik blijft per verwarmingsvorm behouden. De afzonderlijke indicatie blijft meerekenen. Met **Gebruik deze schatting** neemt u de indicatie over. Het wijkprofiel behoudt de oorspronkelijke regel. Landelijk gebruiken we waar mogelijk de woninggroepen van [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/inzicht-in-je-energierekening/gemiddeld-energieverbruik/). Oud betekent vóór 1992. Klein is onder 100 m², middelgroot 100 tot 150 m² en groot vanaf 150 m².
 
 Voor één bewoner rekenen we bij een klein appartement met 550 m³ (nieuw) of 690 m³ (oud), bij een oude tussen-, hoek- of twee-onder-een-kapwoning met 850 m³ (klein) of 1.010 m³ (middelgroot). Bij meerdere bewoners gebruiken we 860 m³ voor een oud klein appartement. Oude tussen- en hoekwoningen gebruiken 1.000, 1.110 of 1.520 m³ in oplopende grootte, een nieuwe middelgrote woning 900 m³ en een oude grote vrijstaande woning 1.850 m³. Na omzetting naar nuttige warmte trekken we 8 GJ af en corrigeren we alleen de ruimtewarmte voor het eventuele label. Daarna tellen we het gekozen tapwater op. De klassegrenzen geven sprongen en het label kan met het bouwjaar overlappen.
 
@@ -127,3 +127,9 @@ We rekenen met minimaal de huidige vermogensschatting. Een zwaardere opgegeven b
 Bij PVT telt het verschil tussen de afgeronde paneelkosten mee, plus de ingevoerde pompaanpassing. Een grotere pomp garandeert geen voldoende grote bron. De dakcontrole vergelijkt het benodigde paneeloppervlak met de ingevulde bruikbare ruimte. Zonder ingevuld oppervlak volgt geen geschiktheidsoordeel. Elektrische opbrengst wordt apart ingevoerd en verandert niet automatisch met het paneelaantal.
 
 Een handmatig totaal bij Meerkosten uitbreiding vervangt de losse uitbreidingsposten. Jaar 1 telt mee bij start, latere jaren met inflatie in het gekozen jaar. Vermogenswaarschuwingen wijzigen de ISDE of het rendement niet. Laat het ontwerp door een installateur controleren.
+
+## Isolatieadvies vanaf beta.11
+
+Bij woninglabel D, E, F of G toont de calculator een advies om eerst de isolatie, ventilatie en geschiktheid voor lage temperaturen te beoordelen. Deze lettergrens is een eigen signaleringskeuze. [Milieu Centraal](https://www.milieucentraal.nl/energie-besparen/duurzaam-verwarmen-en-koelen/volledige-warmtepomp/) adviseert voor een volledig elektrische warmtepomp een redelijk tot goed geïsoleerde woning. Het energielabel alleen kan die geschiktheid niet vaststellen. Het advies blokkeert de berekening niet en veronderstelt geen isolatiekosten of besparingen.
+
+Bij identieke bronprofielen kan de uitkomst gelijk blijven. Label C en onbekend gebruiken beide de neutrale correctiefactor 1. De schatting betreft de bestaande woning. Een uitbreiding behoudt haar eigen warmtevraag per m².
